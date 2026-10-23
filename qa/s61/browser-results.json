@@ -1,0 +1,169 @@
+{
+  "checks": [
+    {
+      "name": "grid: right-click shows all seven actions",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: Escape closes",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: outside click closes",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: copy internal URL",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: copy external URL",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: edit persists",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: copy uses new ID",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: delete has no confirm",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: Undo restores same ID with fresh edit timestamp",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: move to folder keeps ID, clears Group",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: move into Group keeps ID",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: move to root/ungrouped keeps ID",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: open uses current tab",
+      "result": "PASS"
+    },
+    {
+      "name": "grid: new-tab action opens separate tab",
+      "result": "PASS"
+    },
+    {
+      "name": "list: right-click shows all seven actions",
+      "result": "PASS"
+    },
+    {
+      "name": "list: Escape closes",
+      "result": "PASS"
+    },
+    {
+      "name": "list: outside click closes",
+      "result": "PASS"
+    },
+    {
+      "name": "list: copy internal URL",
+      "result": "PASS"
+    },
+    {
+      "name": "list: copy external URL",
+      "result": "PASS"
+    },
+    {
+      "name": "list: edit persists",
+      "result": "PASS"
+    },
+    {
+      "name": "list: copy uses new ID",
+      "result": "PASS"
+    },
+    {
+      "name": "list: delete has no confirm",
+      "result": "PASS"
+    },
+    {
+      "name": "list: Undo restores same ID with fresh edit timestamp",
+      "result": "PASS"
+    },
+    {
+      "name": "list: move to folder keeps ID, clears Group",
+      "result": "PASS"
+    },
+    {
+      "name": "list: move into Group keeps ID",
+      "result": "PASS"
+    },
+    {
+      "name": "list: move to root/ungrouped keeps ID",
+      "result": "PASS"
+    },
+    {
+      "name": "list: open uses current tab",
+      "result": "PASS"
+    },
+    {
+      "name": "list: new-tab action opens separate tab",
+      "result": "PASS"
+    },
+    {
+      "name": "Left click remains native current-tab navigation",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: mouse-position menu avoids right and bottom screen edges",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: mouse-position menu avoids right and bottom screen edges",
+      "result": "PASS"
+    },
+    {
+      "name": "Escape closes menu without clearing search",
+      "result": "PASS"
+    },
+    {
+      "name": "Keyboard context menu focuses first action",
+      "result": "PASS"
+    },
+    {
+      "name": "End focuses delete action",
+      "result": "PASS"
+    },
+    {
+      "name": "Arrow navigation reaches new-tab action",
+      "result": "PASS"
+    },
+    {
+      "name": "Escape returns focus to bookmark",
+      "result": "PASS"
+    },
+    {
+      "name": "Single internal URL is copied in external mode too",
+      "result": "PASS"
+    },
+    {
+      "name": "Tab closes menu and keeps focus in visible page controls",
+      "result": "PASS"
+    },
+    {
+      "name": "Duplicate action restores focus to its bookmark",
+      "result": "PASS"
+    },
+    {
+      "name": "Delete focuses the available Undo action",
+      "result": "PASS"
+    }
+  ],
+  "cleanup": {
+    "result": "PASS",
+    "testSpaceRemoved": true,
+    "originalSelectionRestored": true
+  }
+}

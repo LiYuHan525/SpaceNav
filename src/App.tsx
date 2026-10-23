@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookmarkContextMenu } from './BookmarkContextMenu';
+import type { BookmarkAction } from './BookmarkContextMenu';
 import type { DragEvent } from 'react';
 import type { Bookmark, Group, NavData, ViewMode } from './data';
 import { resolveUrl } from './data';
@@ -46,6 +48,14 @@ export default function App() {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [notice, setNotice] = useState('');
   const [undo, setUndo] = useState<Bookmark | null>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (undo) undoButton.current?.focus({ preventScroll: true }); }, [undo]);
+  const [bookmarkMenu, setBookmarkMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const bookmarkTrigger = useRef<HTMLElement | null>(null);
+  const closeBookmarkMenu = useCallback((restoreFocus = false) => {
+    setBookmarkMenu(null);
+    if (restoreFocus) bookmarkTrigger.current?.focus({ preventScroll: true });
+  }, []);
   const [manage, setManage] = useState<{ kind: 'space' | 'folder'; id: string; x: number; y: number } | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [draggingBookmark, setDraggingBookmark] = useState(false);
@@ -67,6 +77,10 @@ export default function App() {
   }));
   const currentGroups = sortOrder(groups.filter(item => item.spaceId === spaceId && item.folderId === folderId));
   const ungrouped = visible.filter(item => !item.groupId);
+  const menuBookmark = bookmarks.find(item => item.id === bookmarkMenu?.id);
+  const menuUrl = menuBookmark ? resolveUrl(menuBookmark, network) : undefined;
+  useEffect(() => { closeBookmarkMenu(); }, [spaceId, folderId, query, editor, closeBookmarkMenu]);
+  useEffect(() => { if (bookmarkMenu && !menuBookmark) closeBookmarkMenu(); }, [bookmarkMenu, menuBookmark, closeBookmarkMenu]);
   useEffect(() => { activeSpaceRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [spaceId, ready]);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -154,6 +168,37 @@ export default function App() {
     if (!neighbor) return;
     change(value => direction === -1 ? reorderGroup(value, group.id, neighbor.id) : reorderGroup(value, neighbor.id, group.id));
   }
+  function openBookmarkMenu(event: React.MouseEvent | React.KeyboardEvent, id: string) {
+    event.preventDefault(); event.stopPropagation();
+    const card = event.currentTarget as HTMLElement;
+    bookmarkTrigger.current = card.querySelector<HTMLElement>('.bookmark-card');
+    card.querySelector('details')?.removeAttribute('open');
+    const rect = card.getBoundingClientRect();
+    const pointer = 'clientX' in event && (event.clientX !== 0 || event.clientY !== 0);
+    setBookmarkMenu({ id, x: pointer ? event.clientX : rect.left, y: pointer ? event.clientY : rect.bottom });
+  }
+  async function bookmarkAction(action: BookmarkAction, id: string) {
+    closeBookmarkMenu(true);
+    const bookmark = bookmarks.find(item => item.id === id);
+    if (!bookmark) { setNotice('书签已不存在。'); return; }
+    if (action === 'edit') setEditor({ kind: 'bookmark', bookmarkId: id, groupId: bookmark.groupId ?? null });
+    else if (action === 'move') setEditor({ kind: 'move', bookmarkId: id });
+    else if (action === 'duplicate') {
+      const newId = crypto.randomUUID();
+      if (change(value => duplicateBookmark(value, id, newId))) setNotice('已复制书签');
+    } else if (action === 'delete') {
+      if (change(value => removeBookmark(value, id))) { setUndo(bookmark); setNotice(`已删除「${bookmark.name}」`); }
+    } else {
+      const url = resolveUrl(bookmark, network);
+      if (!url || !validUrl(url)) { setNotice('请先配置有效的网站地址。'); return; }
+      if (action === 'open') window.location.assign(url);
+      else if (action === 'open-tab') window.open(url, '_blank', 'noopener,noreferrer');
+      else {
+        try { await navigator.clipboard.writeText(url); setNotice('已复制当前 URL'); }
+        catch { setNotice('复制 URL 失败，请检查浏览器剪贴板权限后重试。'); }
+      }
+    }
+  }
   function bookmarkCard(bookmark: Bookmark, mode = view) {
     const selectedUrl = resolveUrl(bookmark, network);
     const url = selectedUrl && validUrl(selectedUrl) ? selectedUrl : undefined;
@@ -161,6 +206,8 @@ export default function App() {
     const groupName = groups.find(item => item.id === bookmark.groupId)?.name ?? '未分组';
     const details = <><SiteIcon bookmark={bookmark} url={url} /><span className="bookmark-text"><span className="bookmark-name">{bookmark.name}</span><span className={`bookmark-url ${url ? '' : 'unavailable-text'}`}>{url || '请编辑有效地址'}</span>{searching && <span className="folder-badge">{location} / {groupName}</span>}</span>{mode === 'list' && <span className="open-indicator" aria-hidden="true">↗</span>}</>;
     return <div key={bookmark.id} className="bookmark-item" data-bookmark-id={bookmark.id} draggable={!searching}
+      onContextMenu={event => openBookmarkMenu(event, bookmark.id)}
+      onKeyDown={event => { if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openBookmarkMenu(event, bookmark.id); }}
       onDragStart={event => {
         if ((event.target as HTMLElement).closest('details,button,input,select')) { event.preventDefault(); return; }
         startDrag(event, { type: 'bookmark', id: bookmark.id });
@@ -174,10 +221,10 @@ export default function App() {
       }}>
       {url ? <a className="bookmark-card" href={url} title={`${bookmark.name}\n${url}`}>{details}</a> : <button className="bookmark-card unavailable" onClick={() => setEditor({ kind: 'bookmark', bookmarkId: bookmark.id, groupId: bookmark.groupId ?? null })}>{details}</button>}
       <details className="bookmark-menu" onKeyDown={closeOnEscape}><summary title={`管理 ${bookmark.name}`} aria-label={`管理 ${bookmark.name}`}>⋯</summary><div className="action-menu">
-        <button onClick={event => { closeMenu(event); setEditor({ kind: 'bookmark', bookmarkId: bookmark.id, groupId: bookmark.groupId ?? null }); }}>编辑</button>
-        <button onClick={event => { closeMenu(event); const id = crypto.randomUUID(); change(value => duplicateBookmark(value, bookmark.id, id)); }}>复制</button>
-        <button onClick={event => { closeMenu(event); setEditor({ kind: 'move', bookmarkId: bookmark.id }); }}>移动到…</button>
-        <button className="danger-text" onClick={event => { closeMenu(event); change(value => removeBookmark(value, bookmark.id)); setUndo(bookmark); setNotice(`已删除「${bookmark.name}」`); }}>删除</button>
+        <button onClick={event => { closeMenu(event); void bookmarkAction('edit', bookmark.id); }}>编辑</button>
+        <button onClick={event => { closeMenu(event); void bookmarkAction('duplicate', bookmark.id); }}>复制</button>
+        <button onClick={event => { closeMenu(event); void bookmarkAction('move', bookmark.id); }}>移动到…</button>
+        <button className="danger-text" onClick={event => { closeMenu(event); void bookmarkAction('delete', bookmark.id); }}>删除</button>
       </div></details>
     </div>;
   }
@@ -231,7 +278,8 @@ export default function App() {
         </div>
       </section>
     </main>
-    <div className={`toast ${notice ? 'visible' : ''}`} role="status" aria-live="polite">{notice}{undo && <button onClick={() => { if (change(value => restoreBookmark(value, undo))) { setUndo(null); setNotice('已撤销删除'); } }}>撤销</button>}</div>
+    <div className={`toast ${notice ? 'visible' : ''}`} role="status" aria-live="polite">{notice}{undo && <button ref={undoButton} onClick={() => { if (change(value => { const deletedAt = (value as NavData & { tombstones?: { id: string; deletedAt: number }[] }).tombstones?.find(item => item.id === undo.id)?.deletedAt ?? 0; return restoreBookmark(value, { ...undo, updatedAt: Math.max(Date.now(), deletedAt + 1) }); })) { setUndo(null); setNotice('已撤销删除'); } }}>撤销</button>}</div>
+    {bookmarkMenu && menuBookmark && <BookmarkContextMenu key={bookmarkMenu.id} x={bookmarkMenu.x} y={bookmarkMenu.y} name={menuBookmark.name} hasUrl={!!menuUrl && validUrl(menuUrl)} onAction={action => { void bookmarkAction(action, bookmarkMenu.id); }} onClose={closeBookmarkMenu} />}
     {manage && <div className="management-backdrop" onClick={() => setManage(null)} onKeyDown={event => { if (event.key === 'Escape') setManage(null); }}><div className="action-menu management-menu" style={{ left: manage.x, top: manage.y }} role="menu" aria-label={manage.kind === 'space' ? 'Space 操作' : '文件夹操作'}>
       <button autoFocus onClick={() => { setEditor(manage.kind === 'space' ? { kind: 'space', spaceId: manage.id } : { kind: 'folder', folderId: manage.id }); }}>编辑</button>
       {([-1, 1] as const).map(direction => <button key={direction} onClick={() => change(value => {
