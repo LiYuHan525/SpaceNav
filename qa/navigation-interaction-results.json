@@ -1,0 +1,27 @@
+[
+  {
+    "name": "顶部添加默认当前文件夹未分组",
+    "pass": true
+  },
+  {
+    "name": "按当前指针能力显示或弱化操作",
+    "pass": true
+  },
+  {
+    "name": "键盘聚焦标题显示分组操作",
+    "pass": true
+  },
+  {
+    "name": "键盘使用组内快捷添加并预选对应组",
+    "pass": true
+  },
+  {
+    "name": "未分类根目录与未分组含义明确",
+    "pass": true
+  },
+  {
+    "name": "触屏媒体规则",
+    "pass": true,
+    "emulationSupported": true
+  }
+]

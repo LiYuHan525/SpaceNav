@@ -1,0 +1,191 @@
+{
+  "extensionId": "ahaccjjplmgpedlnbkleicggonifnppc",
+  "version": 2,
+  "qaSpaceId": "d13914d4-16b9-4735-b58c-5ef788f6348f",
+  "results": [
+    {
+      "name": "Space creation/edit/drag order",
+      "result": "PASS"
+    },
+    {
+      "name": "Folder creation/rename/drag order",
+      "result": "PASS"
+    },
+    {
+      "name": "Group creation/rename/empty/drag order",
+      "result": "PASS"
+    },
+    {
+      "name": "Independent Group list view",
+      "result": "PASS"
+    },
+    {
+      "name": "Search collapsed Group and preserve data",
+      "result": "PASS"
+    },
+    {
+      "name": "Internal and external URL selection",
+      "result": "PASS"
+    },
+    {
+      "name": "Real extension favicon endpoint",
+      "result": "PASS"
+    },
+    {
+      "name": "Bookmark copy/delete without confirmation/undo",
+      "result": "PASS"
+    },
+    {
+      "name": "Bookmark move across Groups",
+      "result": "PASS"
+    },
+    {
+      "name": "Group deletion confirmation preserves books",
+      "result": "PASS"
+    },
+    {
+      "name": "Reload persistence",
+      "result": "PASS"
+    },
+    {
+      "name": "Bookmark native drag across Groups",
+      "result": "PASS"
+    },
+    {
+      "name": "Cross-folder drag clears Group",
+      "result": "PASS"
+    },
+    {
+      "name": "Single URL fallback and manual icon",
+      "result": "PASS"
+    },
+    {
+      "name": "Native bookmark click opens current tab",
+      "result": "PASS"
+    },
+    {
+      "name": "Folder delete confirmation offers move default",
+      "result": "PASS"
+    },
+    {
+      "name": "Folder deletion keeps bookmark in Space root ungrouped",
+      "result": "PASS"
+    },
+    {
+      "name": "Space search isolation",
+      "result": "PASS"
+    },
+    {
+      "name": "Two real extension tabs serialize pending independent changes",
+      "result": "PASS"
+    },
+    {
+      "name": "Folder/Group view configuration persists",
+      "result": "PASS"
+    },
+    {
+      "name": "No orphan bookmarks or invalid Group refs",
+      "result": "PASS"
+    },
+    {
+      "name": "Top add-bookmark defaults to ungrouped",
+      "result": "PASS"
+    },
+    {
+      "name": "Both blank URLs rejected visibly",
+      "result": "PASS"
+    },
+    {
+      "name": "Malformed URL rejected by input validity",
+      "result": "PASS"
+    },
+    {
+      "name": "Non HTTP URL rejected by business rule",
+      "result": "PASS"
+    },
+    {
+      "name": "Independent collapsed state persists on reload",
+      "result": "PASS"
+    },
+    {
+      "name": "Folder cascade delete removes only contained bookmark and Group",
+      "result": "PASS"
+    },
+    {
+      "name": "Space delete confirmation reports contained bookmark count",
+      "result": "PASS"
+    },
+    {
+      "name": "Space cascade cleanup preserves original 21 books and 3 Spaces",
+      "result": "PASS"
+    },
+    {
+      "name": "Real new-tab override renders SpaceNav",
+      "result": "PASS"
+    },
+    {
+      "name": "Both viewport sizes avoid overflow, lists capped at 960px and grid fixed at 108px / 20px",
+      "result": "PASS"
+    },
+    {
+      "name": "Concurrent deletion conflict is visible; confirmed discard recovers latest data and subsequent saves",
+      "result": "PASS"
+    }
+  ],
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "listWidth": 960,
+      "mode": "groups"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "listWidth": 960,
+      "mode": "groups"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "itemWidths": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+      ],
+      "columnGap": "20px",
+      "justifyContent": "start",
+      "mode": "grid"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "itemWidths": [
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108,
+        108
+      ],
+      "columnGap": "20px",
+      "justifyContent": "start",
+      "mode": "grid"
+    }
+  ]
+}

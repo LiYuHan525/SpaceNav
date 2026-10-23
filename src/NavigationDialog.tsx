@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react';
+import type { NavData } from './data';
+import { folderKey } from './model';
+import { Icon } from './Icon';
+
+export type Editor =
+  | { kind: 'space'; spaceId?: string }
+  | { kind: 'folder'; folderId?: string }
+  | { kind: 'group'; groupId?: string }
+  | { kind: 'bookmark'; bookmarkId?: string; groupId: string | null }
+  | { kind: 'move'; bookmarkId: string }
+  | { kind: 'deleteGroup'; groupId: string }
+  | { kind: 'deleteSpace'; spaceId: string }
+  | { kind: 'deleteFolder'; folderId: string };
+
+const spaceIconOptions = [
+  { value: 'work', label: '工作' },
+  { value: 'home', label: '生活' },
+  { value: 'book', label: '学习' },
+] as const;
+
+export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onSave }: {
+  editor: Editor; data: NavData; spaceId: string; folderId: string | null;
+  onClose: () => void; onSave: (form: FormData, destination?: { spaceId: string; folderId: string | null }) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState('');
+  const bookmark = 'bookmarkId' in editor ? data.bookmarks.find(item => item.id === editor.bookmarkId) : undefined;
+  const group = 'groupId' in editor ? data.groups.find(item => item.id === editor.groupId) : undefined;
+  const space = editor.kind === 'space' && editor.spaceId ? data.spaces.find(item => item.id === editor.spaceId) : undefined;
+  const folder = editor.kind === 'folder' && editor.folderId ? data.folders.find(item => item.id === editor.folderId) : undefined;
+  const itemSpace = bookmark?.spaceId ?? spaceId;
+  const itemFolder = bookmark ? bookmark.folderId : folderId;
+  const destinations = data.spaces.flatMap(spaceItem => [
+    { key: folderKey(spaceItem.id, null), spaceId: spaceItem.id, folderId: null as string | null, label: `${spaceItem.name} / 未分类` },
+    ...data.folders.filter(item => item.spaceId === spaceItem.id).map(item => ({ key: folderKey(spaceItem.id, item.id), spaceId: spaceItem.id, folderId: item.id, label: `${spaceItem.name} / ${item.name}` })),
+  ]);
+  const [destinationKey, setDestinationKey] = useState(() => destinations.find(item => item.spaceId === itemSpace && item.folderId === itemFolder)?.key ?? destinations[0]?.key ?? '');
+  const destination = destinations.find(item => item.key === destinationKey)
+    ?? destinations.find(item => item.spaceId === itemSpace && item.folderId === itemFolder)
+    ?? destinations[0];
+  const movedFolder = !destination || destination.spaceId !== itemSpace || destination.folderId !== itemFolder;
+  const availableGroups = data.groups.filter(item => item.spaceId === itemSpace && item.folderId === itemFolder).sort((a, b) => a.order - b.order);
+  const spaceToDelete = editor.kind === 'deleteSpace' ? data.spaces.find(item => item.id === editor.spaceId) : undefined;
+  const folderToDelete = editor.kind === 'deleteFolder' ? data.folders.find(item => item.id === editor.folderId) : undefined;
+  const folderBookCount = editor.kind === 'deleteFolder' ? data.bookmarks.filter(item => item.folderId === editor.folderId).length : 0;
+  const folderGroupCount = editor.kind === 'deleteFolder' ? data.groups.filter(item => item.folderId === editor.folderId).length : 0;
+  const titles: Record<Editor['kind'], string> = {
+    space: space ? '编辑 Space' : '新建 Space',
+    folder: folder ? '重命名文件夹' : '新建文件夹',
+    group: group ? '重命名分组' : '新建分组',
+    bookmark: bookmark ? '编辑书签' : '添加书签',
+    move: '移动书签',
+    deleteGroup: '删除分组',
+    deleteSpace: '删除 Space',
+    deleteFolder: '删除文件夹',
+  };
+  const destructive = editor.kind === 'deleteGroup' || editor.kind === 'deleteSpace' || editor.kind === 'deleteFolder';
+  useEffect(() => { ref.current?.showModal(); }, []);
+
+  return <dialog ref={ref} onCancel={onClose} aria-labelledby="dialog-title"><form onSubmit={event => {
+    event.preventDefault();
+    try {
+      if (editor.kind === 'move' && !destination) throw new Error('没有可用的目标文件夹。');
+      onSave(new FormData(event.currentTarget), destination);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
+  }}>
+    <div className="dialog-heading"><h2 id="dialog-title">{titles[editor.kind]}</h2><button type="button" className="icon-button" aria-label="关闭弹窗" onClick={onClose}><Icon name="close" /></button></div>
+    {editor.kind === 'deleteGroup' ? <p className="muted">删除「{group?.name ?? '分组'}」分组？其中的 <strong>{data.bookmarks.filter(item => item.groupId === group?.id).length}</strong> 个书签将全部移入当前文件夹的「未分组」，不会删除任何书签。</p>
+      : editor.kind === 'deleteSpace' ? <p className="muted">删除「{spaceToDelete?.name ?? 'Space'}」？其中的 <strong>{data.folders.filter(item => item.spaceId === editor.spaceId).length}</strong> 个文件夹、<strong>{data.groups.filter(item => item.spaceId === editor.spaceId).length}</strong> 个分组和 <strong>{data.bookmarks.filter(item => item.spaceId === editor.spaceId).length}</strong> 个书签都会被删除。此操作无法撤销；至少需要保留一个 Space。</p>
+        : editor.kind === 'deleteFolder' ? <>
+          <p className="muted">删除「{folderToDelete?.name ?? '文件夹'}」文件夹？其中的 <strong>{folderGroupCount}</strong> 个分组也会被删除。</p>
+          <label>处理此文件夹中的 {folderBookCount} 个书签<select name="deleteBookmarks" defaultValue="move"><option value="move">移至 Space 根目录并设为未分组</option><option value="delete">删除这些书签</option></select></label>
+        </>
+          : editor.kind === 'move' ? <>
+            <p className="muted">移动「{bookmark?.name ?? '书签'}」</p>
+            <label>目标文件夹<select aria-label="目标文件夹" value={destination?.key ?? ''} onChange={event => setDestinationKey(event.target.value)}>{destinations.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
+            {!movedFolder ? <label>目标分组<select name="groupId" defaultValue={bookmark?.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label> : <p className="field-hint">跨文件夹移动后自动进入「未分组」，清除原分组归属。</p>}
+          </> : <>
+            <label>名称<input name="name" autoFocus required maxLength={60} defaultValue={space?.name ?? folder?.name ?? bookmark?.name ?? group?.name ?? ''} placeholder="输入名称" /></label>
+            {editor.kind === 'space' && <label>图标<select name="icon" defaultValue={space?.icon ?? 'work'}>{spaceIconOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
+            {editor.kind === 'bookmark' && <>
+              <p className="field-hint">位置：{data.spaces.find(item => item.id === itemSpace)?.name} / {data.folders.find(item => item.id === itemFolder && item.spaceId === itemSpace)?.name ?? '未分类（Space 根目录）'}。未分组表示当前文件夹内尚未归组的书签。</p>
+              <div className="url-fields"><label>内网 URL<input name="internalUrl" type="url" defaultValue={bookmark?.internalUrl ?? ''} placeholder="http://nas.local" /></label><label>外网 URL<input name="externalUrl" type="url" defaultValue={bookmark?.externalUrl ?? ''} placeholder="https://example.com" /></label></div>
+              <p className="field-hint">至少填写一个地址；仅有一个地址时，内外网模式均使用该地址。</p>
+              <label>所属分组<select name="groupId" defaultValue={bookmark?.groupId ?? editor.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <label>图标文字<input name="icon" maxLength={4} defaultValue={bookmark?.icon === 'auto' ? '' : bookmark?.icon ?? ''} placeholder="留空自动获取网站图标" /></label>
+              <p className="field-hint">手动填写后保留自定义图标；自动图标不可用时显示名称缩写。</p>
+            </>}
+          </>}
+    {error && <p role="alert" className="error">{error}</p>}
+    <div className="dialog-actions"><button type="button" className="button" onClick={onClose}>取消</button><button className={`button ${destructive ? 'danger' : 'primary'}`} type="submit">{editor.kind === 'deleteGroup' ? '删除分组并保留书签' : editor.kind === 'deleteSpace' ? '删除 Space' : editor.kind === 'deleteFolder' ? '确认删除' : editor.kind === 'move' ? '移动' : space || folder || group || bookmark ? '保存' : '创建'}</button></div>
+  </form></dialog>;
+}

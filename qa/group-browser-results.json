@@ -1,0 +1,134 @@
+[
+  {
+    "name": "空分组保留且默认展开",
+    "pass": true
+  },
+  {
+    "name": "分组重命名",
+    "pass": true
+  },
+  {
+    "name": "书签移动至指定分组",
+    "pass": true
+  },
+  {
+    "name": "分组内添加书签并继承归属",
+    "pass": true
+  },
+  {
+    "name": "分组归属折叠和新增书签刷新后恢复",
+    "pass": true
+  },
+  {
+    "name": "搜索折叠分组仍命中并显示归属",
+    "pass": true
+  },
+  {
+    "name": "分组列表覆盖不影响其他分组",
+    "pass": true
+  },
+  {
+    "name": "全局视图逐层继承",
+    "pass": true
+  },
+  {
+    "name": "Space 覆盖全局但不覆盖 Group 设置",
+    "pass": true
+  },
+  {
+    "name": "文件夹覆盖 Space",
+    "pass": true
+  },
+  {
+    "name": "原生拖拽调整分组顺序",
+    "pass": true
+  },
+  {
+    "name": "原生拖拽跨组移动书签",
+    "pass": true
+  },
+  {
+    "name": "原生拖拽书签分组内排序",
+    "pass": true
+  },
+  {
+    "name": "拖回系统未分组",
+    "pass": true
+  },
+  {
+    "name": "跨文件夹拖拽清除原分组",
+    "pass": true
+  },
+  {
+    "name": "一级文件夹支持独立 Group",
+    "pass": true
+  },
+  {
+    "name": "跨文件夹移动说明与分组清除",
+    "pass": true
+  },
+  {
+    "name": "不同 Space 分组隔离",
+    "pass": true
+  },
+  {
+    "name": "恢复每个 Space 的目录且不串分组",
+    "pass": true
+  },
+  {
+    "name": "删除确认明确书签数量及保留规则",
+    "pass": true
+  },
+  {
+    "name": "删除分组保留全部书签并转未分组",
+    "pass": true
+  },
+  {
+    "name": "书签编辑与手动图标保留",
+    "pass": true
+  },
+  {
+    "name": "书签复制保留原项",
+    "pass": true
+  },
+  {
+    "name": "单书签立即删除且无确认",
+    "pass": true
+  },
+  {
+    "name": "外网双地址优先及内网单地址通用",
+    "pass": true
+  },
+  {
+    "name": "内网双地址优先及外网单地址通用",
+    "pass": true
+  },
+  {
+    "name": "未分组无内容时隐藏且不提供管理菜单",
+    "pass": true
+  },
+  {
+    "name": "真实页面加载旧数据并保留书签与 ID",
+    "pass": true
+  },
+  {
+    "name": "未来版本阻止操作且不会被初始数据覆盖",
+    "pass": true
+  },
+  {
+    "name": "恢复验收数据后各分组及排序可重读",
+    "pass": true
+  },
+  {
+    "name": "拖拽顺序及 Group 独立视图刷新后恢复",
+    "pass": true
+  },
+  {
+    "name": "1440×900 固定网格、混合分组及无页面溢出",
+    "pass": true
+  },
+  {
+    "name": "1920×1080 固定网格、混合分组及无页面溢出",
+    "pass": true
+  }
+]

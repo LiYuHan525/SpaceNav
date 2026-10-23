@@ -1,0 +1,92 @@
+[
+  {
+    "name": "1440 布局无水平溢出",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "未分类仅显示本目录 10 条",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "默认跨当前 Space 目录搜索并显示归属",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "仅当前文件夹搜索为空",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "URL 匹配",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "Space 隔离且清空搜索",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "目录筛选",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "列表为单列",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "切换目录不改变其视图",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "原目录恢复内存视图",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "外网专属和通用 URL",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "缺失外网不回退内网",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "无地址提示且无跳转",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "内网 URL 与原生链接",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "斜杠聚焦",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "空搜索态",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "Esc 清空并退出搜索框",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "1920 布局无水平溢出",
+    "pass": true,
+    "value": true
+  }
+]

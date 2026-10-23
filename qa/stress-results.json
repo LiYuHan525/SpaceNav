@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Escape 关闭模态框",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "新建 Space 数据隔离和空态",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "Space 单行横向滚动并显示活动项",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "目录独立滚动且长名称不溢出",
+    "pass": true,
+    "value": true
+  }
+]

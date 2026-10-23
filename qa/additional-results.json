@@ -1,0 +1,37 @@
+[
+  {
+    "name": "拒绝非 HTTP(S) URL",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "新书签默认加入当前目录且长内容不溢出",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "未分类与新建目录书签隔离",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "刷新恢复原始模拟数据",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "设置入口仅说明阶段状态",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "列表仅书签区滚动",
+    "pass": true,
+    "value": true
+  },
+  {
+    "name": "390 窄窗主要操作无水平溢出",
+    "pass": true,
+    "value": true
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "fixedWidths": true,
+    "cardHeights": [
+      104
+    ],
+    "gap": "12px",
+    "actualGap": 12.000015258789062,
+    "leftAligned": true,
+    "sidebarWidth": 190,
+    "searchHeight": 34,
+    "topRowUnchanged": true,
+    "debugRemoved": true,
+    "overflow": false
+  },
+  {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "fixedWidths": true,
+    "cardHeights": [
+      104
+    ],
+    "gap": "12px",
+    "actualGap": 12,
+    "leftAligned": true,
+    "sidebarWidth": 200,
+    "searchHeight": 34,
+    "topRowUnchanged": true,
+    "debugRemoved": true,
+    "overflow": false
+  }
+]

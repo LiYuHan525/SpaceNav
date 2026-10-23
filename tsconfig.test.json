@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "skipLibCheck": true, "outDir": ".test-build",
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/data.ts", "src/model.ts", "src/storage.ts", "src/chrome.d.ts"]
+}

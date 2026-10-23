@@ -1,0 +1,38 @@
+[
+  {
+    "name": "窄容器固定宽度自然换行",
+    "pass": true
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "widths": [
+      108
+    ],
+    "columnGap": "20px",
+    "rowGap": "12px",
+    "actualGap": 20.000015258789062,
+    "alignment": "start",
+    "leftAligned": true,
+    "listWidth": 960,
+    "overflow": false
+  },
+  {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "widths": [
+      108
+    ],
+    "columnGap": "20px",
+    "rowGap": "12px",
+    "actualGap": 20,
+    "alignment": "start",
+    "leftAligned": true,
+    "listWidth": 960,
+    "overflow": false
+  }
+]

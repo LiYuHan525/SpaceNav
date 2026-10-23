@@ -1,0 +1,48 @@
+[
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "titleFont": "14px",
+    "titleWeight": "500",
+    "weakCount": true,
+    "listWidth": 960,
+    "listLeftAligned": true,
+    "gridWidths": [
+      120
+    ],
+    "gridGap": "12px",
+    "groupSpacing": "24px",
+    "titleContentGap": "10px",
+    "emptyRowHeight": 24,
+    "clearAddLabel": true,
+    "arrowFirst": true,
+    "independentViews": true,
+    "ungroupedPreserved": true,
+    "overflow": false
+  },
+  {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "titleFont": "14px",
+    "titleWeight": "500",
+    "weakCount": true,
+    "listWidth": 960,
+    "listLeftAligned": true,
+    "gridWidths": [
+      120
+    ],
+    "gridGap": "12px",
+    "groupSpacing": "24px",
+    "titleContentGap": "10px",
+    "emptyRowHeight": 24,
+    "clearAddLabel": true,
+    "arrowFirst": true,
+    "independentViews": true,
+    "ungroupedPreserved": true,
+    "overflow": false
+  }
+]

@@ -1,0 +1,21 @@
+import { readFile, access } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const dist = path.join(root, 'dist');
+const manifest = JSON.parse(await readFile(path.join(dist, 'manifest.json'), 'utf8'));
+assert.equal(manifest.manifest_version, 3);
+assert.equal(manifest.chrome_url_overrides.newtab, 'index.html');
+assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
+assert.deepEqual(manifest.permissions, ['storage', 'favicon']);
+assert.equal(manifest.host_permissions, undefined);
+const html = await readFile(path.join(dist, manifest.chrome_url_overrides.newtab), 'utf8');
+const files = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^\"]+)"/g)].map((match) => match[1]);
+assert.ok(files.some((file) => file.endsWith('.js')));
+assert.ok(files.some((file) => file.endsWith('.css')));
+assert.ok(!/<script[^>]*>\s*[^<\s]/.test(html), 'No inline script');
+assert.ok(!/(?:src|href)="https?:/.test(html), 'No remote executable assets');
+for (const file of files) await access(path.resolve(dist, file));
+console.log(JSON.stringify({ result: 'PASS', manifestVersion: 3, newtab: manifest.chrome_url_overrides.newtab, assets: files, permissions: manifest.permissions, note: 'Static package validation; actual Chrome loading remains a separate check.' }, null, 2));
