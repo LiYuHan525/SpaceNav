@@ -1,4 +1,4 @@
-import type { Bookmark, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network } from './data.js';
+import type { AppTheme, Bookmark, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network } from './data.js';
 import { folderKey, getDisplayOverrides, migrateData } from './model.js';
 import type { WebDavConfig } from './storage.js';
 
@@ -24,6 +24,7 @@ export interface SyncedNavData {
     globalShowUrl?: boolean;
     displayUpdatedAt?: number;
     network: Network;
+    theme?: AppTheme;
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
   };
@@ -243,6 +244,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
     preferences: {
       ...globalDisplayPreferences(data.preferences),
       network: data.preferences.network,
+      theme: data.preferences.theme ?? 'ocean-glass',
       folderViews: { ...data.preferences.folderViews },
       ungroupedCollapsed: { ...(data.preferences.ungroupedCollapsed ?? {}) },
     },
@@ -333,6 +335,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
     preferences: {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
+      theme: remote.preferences?.theme ?? local.preferences.theme ?? 'ocean-glass',
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
       folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews),
@@ -357,6 +360,7 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
     preferences: {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
+      theme: remote.preferences?.theme ?? local.preferences.theme ?? 'ocean-glass',
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
       folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews, true),

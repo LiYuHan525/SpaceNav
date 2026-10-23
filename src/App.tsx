@@ -3,7 +3,7 @@ import { BookmarkContextMenu } from './BookmarkContextMenu';
 import type { BookmarkAction } from './BookmarkContextMenu';
 import type { CSSProperties, DragEvent } from 'react';
 import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode } from './data';
-import { resolveUrl } from './data';
+import { resolveUrl, THEMES } from './data';
 import type { SearchScope } from './search';
 import { searchBookmarks } from './search';
 import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, updateGroup, updateSpace, updateFolder, validUrl } from './model';
@@ -64,6 +64,14 @@ export default function App() {
   const { data, setData, ready, error: storageError, retry, discardPending } = useNavigation();
   const { spaces, folders, groups, bookmarks, preferences } = data;
   const { spaceId, network, selectedFolders } = preferences;
+  const theme = preferences.theme ?? 'ocean-glass';
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('spacenav_theme', theme);
+    } catch {}
+  }, [theme]);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<SearchScope>('space');
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -187,6 +195,7 @@ export default function App() {
     groups.map(g => `${g.id}:${g.name}:${g.order}:${g.collapsed}:${JSON.stringify(getDisplayOverrides(g))}:${g.updatedAt}`).join(','),
     bookmarks.map(b => `${b.id}:${b.name}:${b.folderId}:${b.groupId}:${b.order}:${b.internalUrl}:${b.externalUrl}:${b.updatedAt}`).join(','),
     preferences.network,
+    preferences.theme ?? 'ocean-glass',
     preferences.globalView,
     JSON.stringify([preferences.globalListColumns, preferences.globalListDensity, preferences.globalShowUrl, preferences.displayUpdatedAt]),
     JSON.stringify(preferences.folderViews),
@@ -703,6 +712,26 @@ export default function App() {
         )}
       </div>
       <div className="top-tools"><div className="network-control" role="group" aria-label="网络模式"><button aria-label="内网" title="内网" aria-pressed={network === 'internal'} onClick={() => setPreference({ network: 'internal' })}>内</button><button aria-label="外网" title="外网" aria-pressed={network === 'external'} onClick={() => setPreference({ network: 'external' })}>外</button></div><button type="button" className="sync-tool-button" title="WebDAV 云同步" aria-label="WebDAV 云同步" onClick={() => setShowWebDav(true)}><Icon name="cloud" size={16} /></button><details ref={settingsRef} className="settings-info" onKeyDown={closeOnEscape}><summary aria-label="设置" title="设置"><Icon name="settings" /></summary><div className="settings-panel">
+        <strong>外观与主题</strong>
+        <div className="theme-options-grid" role="radiogroup" aria-label="主题选择">
+          {THEMES.map(t => (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={theme === t.id}
+              className={`theme-option-card ${theme === t.id ? 'active' : ''}`}
+              onClick={() => setPreference({ theme: t.id, updatedAt: Date.now() })}
+              title={t.name}
+            >
+              <div className="theme-preview-palette" style={{ background: t.previewBg }}>
+                <span className="palette-dot" style={{ background: t.primaryColor }} />
+                <span className="palette-dot" style={{ background: t.accentColor }} />
+              </div>
+              <span className="theme-name">{t.name}</span>
+            </button>
+          ))}
+        </div>
         <strong>默认展示设置</strong>
         <DisplaySettings label="全局默认" overrides={globalDisplay} effective={globalDisplay} onChange={patch => changeDisplay({ kind: 'global' }, patch)} />
         <DisplaySettings label={`Space · ${space.name}`} overrides={getDisplayOverrides(space)} effective={resolveSpaceDisplay(data, spaceId)} inherited={globalDisplay} inheritLabel="全局" onChange={patch => changeDisplay({ kind: 'space', spaceId }, patch)} />

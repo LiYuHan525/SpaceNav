@@ -132,7 +132,7 @@ test('WebDAV push and pull retain per-field display inheritance and whitelist sh
     assert.equal(pulled.data.version, 2);
     assert.equal(pulled.data.updatedAt, 100);
     assert.deepEqual(Object.keys(server.payload.preferences).sort(), [
-      'displayUpdatedAt', 'folderViews', 'globalListColumns', 'globalListDensity', 'globalShowUrl', 'globalView', 'network', 'ungroupedCollapsed',
+      'displayUpdatedAt', 'folderViews', 'globalListColumns', 'globalListDensity', 'globalShowUrl', 'globalView', 'network', 'theme', 'ungroupedCollapsed',
     ].sort());
     const uploadedText = JSON.stringify(server.payload);
     for (const secret of [config.username, config.password, 'machine-secret', 'searchEngine', 'selectedFolders', 'browserToken']) {
@@ -281,6 +281,7 @@ test('display edits and clears made while an earlier sync result is pending surv
     incoming.folders[0].name = 'Downloaded folder';
     incoming.bookmarks[0].name = 'Downloaded bookmark';
     incoming.preferences.network = 'external';
+    incoming.preferences.theme = 'graphite-glass';
     let finishRequest;
     const pendingResult = new Promise(resolve => { finishRequest = resolve; });
     let current = beforeRequest;
@@ -293,6 +294,7 @@ test('display edits and clears made while an earlier sync result is pending surv
     assert.equal(result.folders[0].name, 'Downloaded folder');
     assert.equal(result.bookmarks[0].name, 'Downloaded bookmark');
     assert.equal(result.preferences.network, 'external');
+    assert.equal(result.preferences.theme, 'graphite-glass');
     assert.equal(result.preferences.displayUpdatedAt, current.preferences.displayUpdatedAt);
     assert.deepEqual(result.preferences.folderViews['work:dev'], current.preferences.folderViews['work:dev']);
     assert.equal(result.spaces[0].displayUpdatedAt, current.spaces[0].displayUpdatedAt);

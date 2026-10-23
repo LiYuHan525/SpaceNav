@@ -238,15 +238,15 @@ export function WebDavDialog({
           <span>启用自动双向同步（打开新标签页及本地数据修改后自动同步）</span>
         </label>
 
-        <div className="sync-status-panel" style={{ background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', marginTop: '10px', border: '1px solid #e2e8f0', fontSize: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}>
+        <div className="sync-status-panel">
+          <div className="sync-status-header">
             <span>上次同步时间：{lastSync ? new Date(lastSync).toLocaleString() : '尚未同步'}</span>
-            <span style={{ color: syncStatus?.status === 'error' ? '#ef4444' : syncStatus?.status === 'success' ? '#10b981' : '#64748b' }}>
+            <span className={`sync-status-indicator status-${syncStatus?.status ?? 'idle'}`}>
               {syncStatus?.status === 'syncing' ? '同步中…' : syncStatus?.status === 'success' ? '已同步' : syncStatus?.status === 'error' ? '同步失败' : '空闲'}
             </span>
           </div>
           {syncStatus?.status === 'error' && (
-            <div style={{ marginTop: '6px', color: '#dc2626', wordBreak: 'break-all' }}>
+            <div className="sync-status-error">
               错误详情：{syncStatus.message}
             </div>
           )}
@@ -270,8 +270,7 @@ export function WebDavDialog({
           </button>
           <button
             type="button"
-            className="button"
-            style={{ marginLeft: 'auto', fontSize: '11px', color: '#778499' }}
+            className="button button-text-subtle"
             onClick={() => setShowAdvanced(!showAdvanced)}
           >
             {showAdvanced ? '收起高级选项' : '高级覆盖选项 ▾'}
@@ -279,7 +278,7 @@ export function WebDavDialog({
         </div>
 
         {showAdvanced && (
-          <div className="webdav-advanced" style={{ marginTop: '16px', padding: '12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+          <div className="webdav-advanced">
             <p className="field-hint" style={{ marginBottom: '10px' }}>单向强制覆盖（日常使用推荐「立即双向同步」自动合并）：</p>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button

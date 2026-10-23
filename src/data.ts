@@ -84,6 +84,41 @@ export const SEARCH_ENGINES: Record<SearchEngine, SearchEngineItem> = {
   },
 };
 
+export type AppTheme = 'warm-gray' | 'ocean-glass' | 'graphite-glass';
+export const DEFAULT_THEME: AppTheme = 'ocean-glass';
+
+export interface ThemeMeta {
+  id: AppTheme;
+  name: string;
+  previewBg: string;
+  primaryColor: string;
+  accentColor: string;
+}
+
+export const THEMES: ThemeMeta[] = [
+  {
+    id: 'ocean-glass',
+    name: '深海青液态玻璃',
+    previewBg: 'linear-gradient(135deg, #253D40 0%, #17252E 50%, #30484A 100%)',
+    primaryColor: '#E4ECEA',
+    accentColor: '#78B8AD',
+  },
+  {
+    id: 'graphite-glass',
+    name: '石墨液态玻璃',
+    previewBg: 'linear-gradient(135deg, #353B42 0%, #222832 50%, #41464B 100%)',
+    primaryColor: '#E3E6E8',
+    accentColor: '#92A9BB',
+  },
+  {
+    id: 'warm-gray',
+    name: '暖灰护眼',
+    previewBg: '#F1F0EB',
+    primaryColor: '#35443D',
+    accentColor: '#648A76',
+  },
+];
+
 export interface NavData {
   version: 2;
   spaces: Space[];
@@ -100,6 +135,7 @@ export interface NavData {
     selectedFolders: Record<string, string | null>;
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
+    theme?: AppTheme;
     searchEngine?: SearchEngine;
     updatedAt?: number;
   };

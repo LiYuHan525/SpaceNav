@@ -100,6 +100,7 @@ test('extractSyncPayload includes network mode and excludes machine-local prefer
   assert.deepEqual(payload.spaces, data.spaces);
   assert.deepEqual(payload.bookmarks, data.bookmarks);
   assert.equal(payload.preferences.network, 'external'); // Synced across devices
+  assert.equal(payload.preferences.theme, 'ocean-glass'); // Synced across devices
   assert.equal('spaceId' in payload.preferences, false); // Machine-local
   assert.equal('selectedFolders' in payload.preferences, false); // Machine-local
 });

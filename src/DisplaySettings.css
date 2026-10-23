@@ -1,15 +1,16 @@
-.display-popover { position: fixed; z-index: 150; width: 300px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; color: #536178; background: #fff; border: 1px solid #dce2eb; border-radius: 9px; box-shadow: 0 8px 24px #17213620; font-size: 12px; }
+.display-popover { position: fixed; z-index: 150; width: 300px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; color: var(--text-secondary); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 9px; box-shadow: var(--dropdown-shadow); font-size: 12px; }
 .display-popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.display-popover-heading strong { color: #202632; font-size: 13px; }
+.display-popover-heading strong { color: var(--text-primary); font-size: 13px; }
 .display-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
-.display-fields legend { font-size: 12px; font-weight: 600; color: #536178; padding: 0; margin-bottom: 8px; max-width: 100%; overflow-wrap: anywhere; }
-.display-fields .display-field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px; padding: 0; color: #7c8799; font-size: 11px; }
-.display-fields select { width: 100%; min-width: 0; padding: 7px 8px; background: #fff; color: #536178; border: 1px solid #dce2eb; border-radius: 5px; font-size: 12px; }
-.display-effective { font-size: 11px; color: #8791a1; line-height: 1.6; margin: 2px 0 8px; }
-.display-reset { border: 0; background: none; padding: 4px 0; color: #5e83d0; font-size: 11px; }
+.display-fields legend { font-size: 12px; font-weight: 600; color: var(--text-primary); padding: 0; margin-bottom: 8px; max-width: 100%; overflow-wrap: anywhere; }
+.display-fields .display-field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px; padding: 0; color: var(--text-secondary); font-size: 11px; }
+.display-fields select { width: 100%; min-width: 0; padding: 7px 8px; background: var(--dialog-input-bg); color: var(--text-primary); border: 1px solid var(--dialog-input-border); border-radius: 5px; font-size: 12px; }
+.display-effective { font-size: 11px; color: var(--text-muted); line-height: 1.6; margin: 2px 0 8px; }
+.display-reset { border: 0; background: none; padding: 4px 0; color: var(--accent-color); font-size: 11px; cursor: pointer; }
 .display-reset:disabled { opacity: .45; cursor: default; }
-.display-help { color: #8a95a6; font-size: 11px; line-height: 1.6; margin: 10px 0 0; }
+.display-help { color: var(--text-muted); font-size: 11px; line-height: 1.6; margin: 10px 0 0; }
 .settings-panel:has(.display-fields) { width: 300px; max-height: min(720px, calc(100dvh - 120px)); overflow-y: auto; overscroll-behavior: contain; }
-.settings-panel .display-fields + .display-fields { border-top: 1px solid #edf0f5; margin-top: 14px; padding-top: 14px; }
+.settings-panel .display-fields + .display-fields { border-top: 1px solid var(--card-border); margin-top: 14px; padding-top: 14px; }
 .settings-panel .display-fields legend { float: left; width: 100%; }
 .settings-panel .display-fields legend + .display-field { clear: both; }
+
