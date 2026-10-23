@@ -1,0 +1,290 @@
+{
+  "environment": "real Chrome extension; chrome.storage.local; per-page offline, no WebDAV server traffic",
+  "sort": [
+    {
+      "name": "列表组",
+      "expected": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A"
+      ],
+      "writes": 1,
+      "tracked": true,
+      "overflow": false,
+      "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "writes": 1,
+      "tracked": true,
+      "overflow": false,
+      "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "writes": 0,
+      "tracked": true,
+      "overflow": false,
+      "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+    },
+    {
+      "name": "图标组",
+      "expected": [
+        "I2",
+        "I1"
+      ],
+      "writes": 1,
+      "tracked": true,
+      "overflow": false,
+      "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+    },
+    {
+      "name": "未分组",
+      "expected": [
+        "U2",
+        "U1"
+      ],
+      "writes": 1,
+      "tracked": true,
+      "overflow": false,
+      "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "writes": 0,
+      "tracked": true,
+      "overflow": false,
+      "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+    }
+  ],
+  "responsive": [
+    {
+      "layout": {
+        "width": 1440,
+        "available": 1144.666748046875,
+        "columns": 4
+      },
+      "sort": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "tracked": true,
+        "overflow": false,
+        "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+      }
+    },
+    {
+      "layout": {
+        "width": 1920,
+        "available": 1454.666748046875,
+        "columns": 4
+      },
+      "sort": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "tracked": true,
+        "overflow": false,
+        "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+      }
+    },
+    {
+      "layout": {
+        "width": 1200,
+        "available": 904.6666870117188,
+        "columns": 3
+      },
+      "sort": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "tracked": true,
+        "overflow": false,
+        "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+      }
+    },
+    {
+      "layout": {
+        "width": 960,
+        "available": 664.6666870117188,
+        "columns": 2
+      },
+      "sort": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "tracked": true,
+        "overflow": false,
+        "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+      }
+    },
+    {
+      "layout": {
+        "width": 680,
+        "available": 442.66668701171875,
+        "columns": 1
+      },
+      "sort": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "tracked": true,
+        "overflow": false,
+        "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "expected": [
+        "图标组",
+        "空组",
+        "列表组"
+      ],
+      "writes": 1
+    },
+    {
+      "expected": [
+        "空组",
+        "图标组",
+        "列表组"
+      ],
+      "writes": 1
+    },
+    {
+      "expected": [
+        "列表组",
+        "空组",
+        "图标组"
+      ],
+      "writes": 1
+    },
+    {
+      "expected": [
+        "列表组",
+        "空组",
+        "图标组"
+      ],
+      "writes": 0
+    }
+  ],
+  "cancel": {
+    "name": "列表组",
+    "expected": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ],
+    "writes": 0,
+    "tracked": true,
+    "overflow": false,
+    "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+  },
+  "refresh": {
+    "name": "列表组",
+    "expected": [
+      "A",
+      "G",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "writes": 0,
+    "tracked": true,
+    "overflow": false,
+    "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+  },
+  "newTabDocument": {
+    "name": "列表组",
+    "expected": [
+      "A",
+      "G",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "writes": 0,
+    "tracked": true,
+    "overflow": false,
+    "url": "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?focus=true"
+  }
+}

@@ -239,3 +239,27 @@ serialTest('skipUnchanged avoids a no-op write while initialization still persis
     assert.deepEqual(api.read(), createInitialData());
   });
 });
+
+serialTest('replaying an already-committed drag sort produces no additional storage write', async () => {
+  const api = extensionStorage(sortData());
+  const navigatorMock = { locks: { request(_name, _options, work) { return Promise.resolve(work()); } } };
+  await withGlobals({ chrome: api.chrome, navigator: navigatorMock }, async () => {
+    const sorted = await transactNavigation(current => reorderBookmark(current, 'a', 'c', 'after'), { skipUnchanged: true });
+    assert.equal(api.calls.set.length, 1);
+    assert.deepEqual(idsInOrder(sorted.bookmarks), ['b', 'c', 'a']);
+
+    // The transaction reloads/migrates storage before replaying the action. An
+    // identical target must remain a no-op even with fresh object references.
+    const replayed = await transactNavigation(current => reorderBookmark(current, 'a', 'c', 'after'), { skipUnchanged: true });
+    assert.equal(api.calls.set.length, 1);
+    assert.deepEqual(replayed, sorted);
+
+    const groupsSorted = await transactNavigation(current => reorderGroup(current, 'g-a', 'g-c', 'after'), { skipUnchanged: true });
+    assert.equal(api.calls.set.length, 2);
+    assert.deepEqual(idsInOrder(groupsSorted.groups), ['g-b', 'g-c', 'g-a']);
+    const groupsReplayed = await transactNavigation(current => reorderGroup(current, 'g-a', 'g-c', 'after'), { skipUnchanged: true });
+    assert.equal(api.calls.set.length, 2);
+    assert.deepEqual(groupsReplayed, groupsSorted);
+    assert.deepEqual(groupsReplayed.bookmarks, sorted.bookmarks);
+  });
+});
