@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookmarkContextMenu } from './BookmarkContextMenu';
 import type { BookmarkAction } from './BookmarkContextMenu';
-import type { DragEvent } from 'react';
-import type { Bookmark, Group, NavData, ViewMode } from './data';
+import type { CSSProperties, DragEvent } from 'react';
+import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode } from './data';
 import { resolveUrl } from './data';
 import type { SearchScope } from './search';
 import { searchBookmarks } from './search';
-import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, resolveView, saveBookmark, updateGroup, updateSpace, updateFolder, validUrl } from './model';
+import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, updateGroup, updateSpace, updateFolder, validUrl } from './model';
 import { Icon } from './Icon';
+import { DisplaySettings } from './DisplaySettings';
+import { DisplaySettingsPopover } from './DisplaySettingsPopover';
 import { NavigationDialog } from './NavigationDialog';
 import type { Editor } from './NavigationDialog';
 import { WebDavDialog } from './WebDavDialog';
 import { isExtension, loadLastSyncTime, loadSyncStatus, loadWebDavConfig, saveLastSyncTime, saveSyncStatus } from './storage';
-import { syncWebDav } from './webdav';
+import { retainNewerDisplay, syncWebDav } from './webdav';
 import { useNavigation } from './useNavigation';
 
 import { bookmarkDropTarget } from './bookmarkDrop';
@@ -34,6 +36,7 @@ function startDrag(event: DragEvent, item: DragItem) {
   event.dataTransfer.setData(DRAG_TYPE, JSON.stringify(item));
   event.dataTransfer.effectAllowed = 'move';
 }
+type DisplayMenuScope = Extract<DisplayScope, { kind: 'folder' | 'group' }>;
 const sortOrder = <T extends { order?: number }>(items: T[]) => [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 function SiteIcon({ bookmark, url }: { bookmark: Bookmark; url?: string }) {
@@ -88,12 +91,20 @@ export default function App() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const activeSpaceRef = useRef<HTMLButtonElement>(null);
   const settingsRef = useRef<HTMLDetailsElement>(null);
+  const [displayMenu, setDisplayMenu] = useState<{ scope: DisplayMenuScope; anchor: HTMLElement } | null>(null);
+  const displayAnchor = useRef<HTMLElement | null>(null);
+  const closeDisplayMenu = useCallback((restoreFocus = true) => {
+    setDisplayMenu(null);
+    if (restoreFocus) displayAnchor.current?.focus({ preventScroll: true });
+  }, []);
   const folderId = selectedFolders[spaceId] ?? null;
   const space = spaces.find(item => item.id === spaceId) ?? spaces[0];
   const currentFolders = folders.filter(item => item.spaceId === spaceId);
   const folderName = currentFolders.find(item => item.id === folderId)?.name ?? '未分类';
   const key = folderKey(spaceId, folderId);
-  const view = resolveView(data, spaceId, folderId);
+  const globalDisplay = resolveGlobalDisplay(data);
+  const folderDisplay = resolveDisplay(data, spaceId, folderId);
+  const view = folderDisplay.view;
   const searching = query.trim().length > 0;
   const spaceBookmarks = bookmarks.filter(item => item.spaceId === spaceId);
   const currentFolderBookmarks = sortOrder(spaceBookmarks.filter(item => item.folderId === folderId));
@@ -101,6 +112,11 @@ export default function App() {
   const ungrouped = currentFolderBookmarks.filter(item => !item.groupId);
   const menuBookmark = bookmarks.find(item => item.id === bookmarkMenu?.id);
   const menuUrl = menuBookmark ? resolveUrl(menuBookmark, network) : undefined;
+  const displayScope = displayMenu?.scope;
+  const displayGroup = displayScope?.kind === 'group' ? groups.find(group => group.id === displayScope.groupId) : undefined;
+  const displayLabel = displayScope?.kind === 'group' ? `分组 · ${displayGroup?.name ?? ''}` : `文件夹 · ${folders.find(folder => folder.id === displayScope?.folderId)?.name ?? '未分类'}`;
+  useEffect(() => { setDisplayMenu(null); }, [spaceId, folderId, editor, showWebDav]);
+  useEffect(() => { if (displayScope?.kind === 'group' && !displayGroup) setDisplayMenu(null); }, [displayScope, displayGroup]);
 
   const searchResults = searchBookmarks(bookmarks, { query, scope, spaceId, folderId });
 
@@ -166,12 +182,13 @@ export default function App() {
   const syncTimerRef = useRef<number | null>(null);
 
   const contentSignature = [
-    spaces.map(s => `${s.id}:${s.name}:${s.icon}:${s.view}`).join(','),
+    spaces.map(s => `${s.id}:${s.name}:${s.icon}:${JSON.stringify(getDisplayOverrides(s))}:${s.displayUpdatedAt ?? 0}`).join(','),
     folders.map(f => `${f.id}:${f.spaceId}:${f.name}`).join(','),
-    groups.map(g => `${g.id}:${g.name}:${g.order}:${g.collapsed}:${g.view}:${g.updatedAt}`).join(','),
+    groups.map(g => `${g.id}:${g.name}:${g.order}:${g.collapsed}:${JSON.stringify(getDisplayOverrides(g))}:${g.updatedAt}`).join(','),
     bookmarks.map(b => `${b.id}:${b.name}:${b.folderId}:${b.groupId}:${b.order}:${b.internalUrl}:${b.externalUrl}:${b.updatedAt}`).join(','),
     preferences.network,
     preferences.globalView,
+    JSON.stringify([preferences.globalListColumns, preferences.globalListDensity, preferences.globalShowUrl, preferences.displayUpdatedAt]),
     JSON.stringify(preferences.folderViews),
     JSON.stringify(preferences.ungroupedCollapsed),
     (data.tombstones ?? []).length,
@@ -190,7 +207,7 @@ export default function App() {
                   saveLastSyncTime(res.timestamp);
                   saveSyncStatus({ lastSyncTime: res.timestamp, status: 'success', message: res.message, etag: res.etag });
                   if (res.mergedData) {
-                    setData(current => retainNewerSorts(current, res.mergedData!));
+                    setData(current => retainNewerSorts(current, retainNewerDisplay(current, res.mergedData!)));
                   }
                 })
                 .catch(err => {
@@ -214,7 +231,7 @@ export default function App() {
                   saveLastSyncTime(res.timestamp);
                   saveSyncStatus({ lastSyncTime: res.timestamp, status: 'success', message: res.message, etag: res.etag });
                   if (res.mergedData) {
-                    setData(current => retainNewerSorts(current, res.mergedData!));
+                    setData(current => retainNewerSorts(current, retainNewerDisplay(current, res.mergedData!)));
                   }
                 })
                 .catch(err => {
@@ -376,7 +393,13 @@ export default function App() {
       },
     }));
   }
-  function setFolderView(mode: ViewMode) { change(value => ({ ...value, preferences: { ...value.preferences, folderViews: { ...value.preferences.folderViews, [key]: mode } } })); }
+  function changeDisplay(scope: DisplayScope, patch: DisplayPatch) { change(value => updateDisplay(value, scope, patch)); }
+  function setFolderView(mode: ViewMode) { changeDisplay({ kind: 'folder', spaceId, folderId }, { view: mode }); }
+  function openDisplayMenu(scope: DisplayMenuScope, anchor: HTMLElement) {
+    if (displayMenu?.anchor === anchor) { closeDisplayMenu(); return; }
+    displayAnchor.current = anchor;
+    closeBookmarkMenu(); setManage(null); setDisplayMenu({ scope, anchor });
+  }
   function openManage(event: React.MouseEvent | React.KeyboardEvent, kind: 'space' | 'folder', id: string) {
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
@@ -426,6 +449,7 @@ export default function App() {
   }
 
   function beginSortDrag(event: DragEvent, item: SortDrag) {
+    setDisplayMenu(null);
     event.stopPropagation(); event.dataTransfer.clearData(); startDrag(event, item);
     sortDragRef.current = item; setSortDrag(item); setSortTarget(null);
     if (item.type === 'bookmark') suppressedBookmarkClick.current = { id: item.id, until: Infinity };
@@ -524,7 +548,7 @@ export default function App() {
   function bookmarkCard(bookmark: Bookmark, mode = view) {
     const selectedUrl = resolveUrl(bookmark, network);
     const url = selectedUrl && validUrl(selectedUrl) ? selectedUrl : undefined;
-    const details = <><SiteIcon bookmark={bookmark} url={url} /><span className="bookmark-text"><span className="bookmark-name">{bookmark.name}</span><span className={`bookmark-url ${url ? '' : 'unavailable-text'}`}>{url || '请编辑有效地址'}</span></span>{mode === 'list' && <span className="open-indicator" aria-hidden="true">↗</span>}</>;
+    const details = <><SiteIcon bookmark={bookmark} url={url} /><span className="bookmark-text"><span className="bookmark-name">{bookmark.name}</span><span className={`bookmark-url ${url ? '' : 'unavailable-text'}`} title={url}>{url || '请编辑有效地址'}</span></span>{mode === 'list' && <span className="open-indicator" aria-hidden="true">↗</span>}</>;
     return <div key={bookmark.id} className={`bookmark-item ${sortDrag?.type === 'bookmark' && sortDrag.id === bookmark.id ? 'is-dragging' : ''}`} data-bookmark-id={bookmark.id} data-drop-edge={sortDrag?.type === 'bookmark' && sortTarget?.id === bookmark.id ? sortTarget.edge : undefined} draggable={true}
       onClickCapture={event => {
         const suppressed = suppressedBookmarkClick.current;
@@ -550,7 +574,8 @@ export default function App() {
     const id = group?.id ?? 'ungrouped';
     const items = group ? currentFolderBookmarks.filter(item => item.groupId === group.id) : ungrouped;
     const collapsed = group?.collapsed ?? ungroupedCollapsed[key] ?? false;
-    const mode = resolveView(data, spaceId, folderId, group?.id);
+    const display = resolveDisplay(data, spaceId, folderId, group?.id);
+    const mode = display.view;
     return <section key={id} className={`bookmark-group ${sortDrag?.type === 'group' && sortDrag.id === id ? 'is-dragging' : ''}`} data-group-id={id} data-sort-edge={sortDrag?.type === 'group' && sortTarget?.id === id ? sortTarget.edge : undefined}
       onDragOver={event => onSectionDragOver(event, group?.id ?? null)}
       onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSortTarget(null); }}
@@ -561,7 +586,7 @@ export default function App() {
         </button>
         <div className="group-actions">{group && <button className="group-drag" draggable title="拖动分组排序" aria-label={`拖动分组 ${group.name}`} onDragStart={event => beginSortDrag(event, { type: 'group', id: group.id })} onDragEnd={endSortDrag}>⠿</button>}{group && <button className="icon-button" aria-label={`在 ${group?.name ?? '未分组'} 添加书签`} title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: group?.id ?? null })}><Icon name="plus" size={16} /></button>}
           {group && <details onKeyDown={closeOnEscape}><summary className="group-menu-trigger" title="分组操作" aria-label={`${group.name} 分组操作`}>⋯</summary><div className="action-menu group-action-menu">
-            <label>展示模式<select aria-label={`${group.name} 展示模式`} value={group.view} onChange={event => { const view = event.target.value as ViewMode; change(value => updateGroup(value, group.id, { view })); }}><option value="inherit">继承文件夹</option><option value="grid">图标网格</option><option value="list">紧凑列表</option></select></label>
+            <button onClick={event => { const anchor = event.currentTarget.closest('details')!.querySelector<HTMLElement>('summary')!; closeMenu(event); openDisplayMenu({ kind: 'group', spaceId, folderId, groupId: group.id }, anchor); }}>展示设置…</button>
             <button onClick={event => { closeMenu(event); setEditor({ kind: 'group', groupId: group.id }); }}>重命名</button>
             <button disabled={currentGroups[0]?.id === group.id} onClick={event => { closeMenu(event); moveGroupBy(group, -1); }}>上移</button>
             <button disabled={currentGroups[currentGroups.length - 1]?.id === group.id} onClick={event => { closeMenu(event); moveGroupBy(group, 1); }}>下移</button>
@@ -569,7 +594,7 @@ export default function App() {
           </div></details>}
         </div>
       </div>
-      {!collapsed && (items.length ? <div className={`bookmarks ${mode}`} aria-label={`${group?.name ?? '未分组'} 的书签`}>{items.map(item => bookmarkCard(item, mode))}</div> : <div className="group-empty">暂无书签 <button onClick={() => setEditor({ kind: 'bookmark', groupId: group?.id ?? null })}>添加书签</button></div>)}
+      {!collapsed && (items.length ? <div className={`bookmarks ${mode}`} style={{ '--list-column-limit': display.listColumns === 'auto' ? 4 : display.listColumns } as CSSProperties} data-density={display.listDensity} data-show-url={display.showUrl} aria-label={`${group?.name ?? '未分组'} 的书签`}>{items.map(item => bookmarkCard(item, mode))}</div> : <div className="group-empty">暂无书签 <button onClick={() => setEditor({ kind: 'bookmark', groupId: group?.id ?? null })}>添加书签</button></div>)}
     </section>;
   }
 
@@ -677,7 +702,11 @@ export default function App() {
           </div>
         )}
       </div>
-      <div className="top-tools"><div className="network-control" role="group" aria-label="网络模式"><button aria-label="内网" title="内网" aria-pressed={network === 'internal'} onClick={() => setPreference({ network: 'internal' })}>内</button><button aria-label="外网" title="外网" aria-pressed={network === 'external'} onClick={() => setPreference({ network: 'external' })}>外</button></div><button type="button" className="sync-tool-button" title="WebDAV 云同步" aria-label="WebDAV 云同步" onClick={() => setShowWebDav(true)}><Icon name="cloud" size={16} /></button><details ref={settingsRef} className="settings-info" onKeyDown={closeOnEscape}><summary aria-label="设置" title="设置"><Icon name="settings" /></summary><div className="settings-panel"><strong>展示设置</strong><label>全局默认<select aria-label="全局默认视图" value={preferences.globalView} onChange={event => setPreference({ globalView: event.target.value as 'grid' | 'list' })}><option value="grid">图标网格</option><option value="list">紧凑列表</option></select></label><label>当前 Space<select aria-label="Space 展示模式" value={space.view ?? 'inherit'} onChange={event => { const view = event.target.value as ViewMode; change(value => updateSpace(value, spaceId, { view })); }}><option value="inherit">继承全局</option><option value="grid">图标网格</option><option value="list">紧凑列表</option></select></label><label>当前文件夹<select aria-label="文件夹展示模式" value={preferences.folderViews[key] ?? 'inherit'} onChange={event => setFolderView(event.target.value as ViewMode)}><option value="inherit">继承 Space</option><option value="grid">图标网格</option><option value="list">紧凑列表</option></select></label><button type="button" className="webdav-open-button" onClick={event => { closeMenu(event); setShowWebDav(true); }}><Icon name="cloud" size={14} /> WebDAV 云同步设置</button></div></details></div>
+      <div className="top-tools"><div className="network-control" role="group" aria-label="网络模式"><button aria-label="内网" title="内网" aria-pressed={network === 'internal'} onClick={() => setPreference({ network: 'internal' })}>内</button><button aria-label="外网" title="外网" aria-pressed={network === 'external'} onClick={() => setPreference({ network: 'external' })}>外</button></div><button type="button" className="sync-tool-button" title="WebDAV 云同步" aria-label="WebDAV 云同步" onClick={() => setShowWebDav(true)}><Icon name="cloud" size={16} /></button><details ref={settingsRef} className="settings-info" onKeyDown={closeOnEscape}><summary aria-label="设置" title="设置"><Icon name="settings" /></summary><div className="settings-panel">
+        <strong>默认展示设置</strong>
+        <DisplaySettings label="全局默认" overrides={globalDisplay} effective={globalDisplay} onChange={patch => changeDisplay({ kind: 'global' }, patch)} />
+        <DisplaySettings label={`Space · ${space.name}`} overrides={getDisplayOverrides(space)} effective={resolveSpaceDisplay(data, spaceId)} inherited={globalDisplay} inheritLabel="全局" onChange={patch => changeDisplay({ kind: 'space', spaceId }, patch)} />
+        <button type="button" className="webdav-open-button" onClick={event => { closeMenu(event); setShowWebDav(true); }}><Icon name="cloud" size={14} /> WebDAV 云同步设置</button></div></details></div>
     </div></header>
     {storageError && <div className="storage-error" role="alert">{storageError}<button onClick={retry}>重试保存</button><button onClick={() => { if (window.confirm('放弃本页所有尚未保存的修改并重新读取本地数据？已保存的数据不会删除。')) { discardPending(); setUndo(null); setNotice(''); setEditor(null); } }}>放弃未保存更改</button></div>}
     <main className="workspace">
@@ -685,13 +714,18 @@ export default function App() {
         const dragged = readDrag(event); if (dragged?.type === 'folder' && folder.id) { event.preventDefault(); change(value => reorderFolder(value, dragged.id, folder.id!)); return; } if (dragged?.type === 'bookmark' || dragged?.type === 'group') { event.preventDefault(); endSortDrag(); }
       }}><Icon name={folder.id === null ? 'bookmark' : 'folder'} /><span>{folder.name}</span><small>{spaceBookmarks.filter(item => item.folderId === folder.id).length}</small></button>)}</nav><button className="new-folder" onClick={() => setEditor({ kind: 'folder' })}><Icon name="plus" size={18} />新建文件夹</button></aside>
       <section className="content" aria-labelledby="content-title"><h1 id="content-title" className="sr-only">{folderName}</h1>
-        <div className="content-heading"><div className="view-control" role="group" aria-label="展示模式"><button aria-label="图标视图" title="文件夹使用图标视图" aria-pressed={view === 'grid'} onClick={() => setFolderView('grid')}><Icon name="grid" size={16} /></button><button aria-label="列表视图" title="文件夹使用列表视图" aria-pressed={view === 'list'} onClick={() => setFolderView('list')}><Icon name="list" size={18} /></button></div><div className="navigation-actions"><button className="new-group-button" onClick={() => setEditor({ kind: 'group' })}><Icon name="plus" size={14} />新建分组</button><button className="button add-bookmark" aria-label="添加书签" title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}><Icon name="plus" size={18} />添加书签</button></div></div>
+        <div className="content-heading"><div className="view-control" role="group" aria-label="展示模式"><button aria-label="图标视图" title="文件夹使用图标视图" aria-pressed={view === 'grid'} onClick={() => setFolderView('grid')}><Icon name="grid" size={16} /></button><button aria-label="列表视图" title="文件夹使用列表视图" aria-pressed={view === 'list'} onClick={() => setFolderView('list')}><Icon name="list" size={18} /></button><button aria-label="文件夹展示设置" title="展示设置" aria-haspopup="dialog" aria-expanded={displayMenu?.scope.kind === 'folder'} onClick={event => openDisplayMenu({ kind: 'folder', spaceId, folderId }, event.currentTarget)}><Icon name="sliders" size={17} /></button></div><div className="navigation-actions"><button className="new-group-button" onClick={() => setEditor({ kind: 'group' })}><Icon name="plus" size={14} />新建分组</button><button className="button add-bookmark" aria-label="添加书签" title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}><Icon name="plus" size={18} />添加书签</button></div></div>
         <div className="bookmark-scroll">
           {currentGroups.map(groupSection)}{ungrouped.length > 0 && groupSection(null)}{!currentGroups.length && !ungrouped.length && <div className="empty-state"><Icon name="folder" size={36} /><h2>文件夹还是空的</h2><p>添加书签，或创建分组整理网站。</p><button className="button" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}>添加第一个书签</button></div>}
         </div>
       </section>
     </main>
     <div className={`toast ${notice ? 'visible' : ''}`} role="status" aria-live="polite">{notice}{undo && <button ref={undoButton} onClick={() => { if (change(value => { const deletedAt = (value as NavData & { tombstones?: { id: string; deletedAt: number }[] }).tombstones?.find(item => item.id === undo.id)?.deletedAt ?? 0; return restoreBookmark(value, { ...undo, updatedAt: Math.max(Date.now(), deletedAt + 1) }); })) { setUndo(null); setNotice('已撤销删除'); } }}>撤销</button>}</div>
+    {displayMenu && displayScope && <DisplaySettingsPopover anchor={displayMenu.anchor} label={displayLabel}
+      overrides={getDisplayOverrides(displayScope.kind === 'group' ? displayGroup : preferences.folderViews[folderKey(displayScope.spaceId, displayScope.folderId)])}
+      effective={resolveDisplay(data, displayScope.spaceId, displayScope.folderId, displayScope.kind === 'group' ? displayScope.groupId : undefined)}
+      inherited={displayScope.kind === 'group' ? resolveDisplay(data, displayScope.spaceId, displayScope.folderId) : resolveSpaceDisplay(data, displayScope.spaceId)}
+      inheritLabel={displayScope.kind === 'group' ? '文件夹' : 'Space'} onChange={patch => changeDisplay(displayScope, patch)} onClose={closeDisplayMenu} />}
     {bookmarkMenu && menuBookmark && <BookmarkContextMenu key={bookmarkMenu.id} x={bookmarkMenu.x} y={bookmarkMenu.y} name={menuBookmark.name} hasUrl={!!menuUrl && validUrl(menuUrl)} onAction={action => { void bookmarkAction(action, bookmarkMenu.id); }} onClose={closeBookmarkMenu} />}
     {manage && <div className="management-backdrop" onClick={() => setManage(null)} onKeyDown={event => { if (event.key === 'Escape') setManage(null); }}><div className="action-menu management-menu" style={{ left: manage.x, top: manage.y }} role="menu" aria-label={manage.kind === 'space' ? 'Space 操作' : '文件夹操作'}>
       <button autoFocus onClick={() => { setEditor(manage.kind === 'space' ? { kind: 'space', spaceId: manage.id } : { kind: 'folder', folderId: manage.id }); }}>编辑</button>

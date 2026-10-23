@@ -1,12 +1,46 @@
 import { initialBookmarks, initialFolders, initialSpaces } from './data.js';
-import type { Bookmark, Group, NavData, SearchEngine, Space, Tombstone, View, ViewMode } from './data.js';
+import type { Bookmark, DisplayOptions, DisplayOverrides, DisplayPatch, DisplayScope, FolderView, Group, ListColumns, ListDensity, NavData, SearchEngine, Space, Tombstone, View, ViewMode } from './data.js';
 
 export const folderKey = (spaceId: string, folderId: string | null) => `${spaceId}:${folderId ?? 'uncategorized'}`;
 const isMode = (value: unknown): value is ViewMode => value === 'grid' || value === 'list' || value === 'inherit';
+const isListColumns = (value: unknown): value is ListColumns => value === 'auto' || value === 1 || value === 2 || value === 3 || value === 4;
+const isListDensity = (value: unknown): value is ListDensity => value === 'compact' || value === 'standard';
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const string = (value: unknown, fallback = '') => typeof value === 'string' ? value : fallback;
 const number = (value: unknown, fallback = 0) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 const ordered = <T extends { order?: number }>(items: T[]) => [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const displayFields = ['view', 'listColumns', 'listDensity', 'showUrl'] as const;
+const defaultDisplay: DisplayOptions = { view: 'grid', listColumns: 'auto', listDensity: 'compact', showUrl: false };
+const timestamp = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+
+export function getDisplayOverrides(value?: ViewMode | DisplayOverrides): DisplayOverrides {
+  const item = typeof value === 'string' ? { view: value } : record(value);
+  return {
+    ...(isMode(item.view) ? { view: item.view } : {}),
+    ...(isListColumns(item.listColumns) ? { listColumns: item.listColumns } : {}),
+    ...(isListDensity(item.listDensity) ? { listDensity: item.listDensity } : {}),
+    ...(typeof item.showUrl === 'boolean' ? { showUrl: item.showUrl } : {}),
+  };
+}
+
+function applyDisplay(parent: DisplayOptions, value?: ViewMode | DisplayOverrides): DisplayOptions {
+  const { view, ...overrides } = getDisplayOverrides(value);
+  return { ...parent, ...overrides, ...(view && view !== 'inherit' ? { view } : {}) };
+}
+
+export function resolveGlobalDisplay(data: NavData): DisplayOptions {
+  return applyDisplay(defaultDisplay, { view: data.preferences.globalView, listColumns: data.preferences.globalListColumns, listDensity: data.preferences.globalListDensity, showUrl: data.preferences.globalShowUrl });
+}
+
+export function resolveSpaceDisplay(data: NavData, spaceId: string): DisplayOptions {
+  return applyDisplay(resolveGlobalDisplay(data), data.spaces.find(space => space.id === spaceId));
+}
+
+export function resolveDisplay(data: NavData, spaceId: string, folderId: string | null, groupId?: string | null): DisplayOptions {
+  const folderDisplay = applyDisplay(resolveSpaceDisplay(data, spaceId), data.preferences.folderViews[folderKey(spaceId, folderId)]);
+  return applyDisplay(folderDisplay, data.groups.find(group => group.id === groupId && group.spaceId === spaceId && group.folderId === folderId));
+}
+
 export function validUrl(value: string): boolean {
   try { return !/[\s\u0000-\u001f\u007f]/.test(value) && /^https?:\/\//i.test(value) && ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }
@@ -26,9 +60,10 @@ export function migrateData(input: unknown): NavData {
     if (typeof value !== 'string' || !value || ids.has(value)) throw new Error('导航数据 ID 无效或重复，现有数据未被覆盖。');
     ids.add(value); return value;
   }
-  const spaces = raw.spaces.map(value => {
+  const spaces: Space[] = raw.spaces.map(value => {
     const item = record(value);
-    return { id: id(item.id), name: string(item.name, 'Space'), icon: string(item.icon, 'work'), view: isMode(item.view) ? item.view : 'inherit' as const };
+    const displayUpdatedAt = timestamp(item.displayUpdatedAt);
+    return { id: id(item.id), name: string(item.name, 'Space'), icon: string(item.icon, 'work'), ...getDisplayOverrides(item), view: isMode(item.view) ? item.view : 'inherit', ...(displayUpdatedAt !== undefined ? { displayUpdatedAt } : {}) };
   });
   const folders = raw.folders.map(value => {
     const item = record(value);
@@ -44,7 +79,7 @@ export function migrateData(input: unknown): NavData {
   }
   const groups: Group[] = (raw.version === 2 && Array.isArray(raw.groups) ? raw.groups : []).map((value, index) => {
     const item = record(value);
-    return { id: id(item.id), ...location(item), name: string(item.name, '分组'), order: number(item.order, index), collapsed: item.collapsed === true, view: isMode(item.view) ? item.view : 'inherit', createdAt: number(item.createdAt), updatedAt: number(item.updatedAt) };
+    return { id: id(item.id), ...location(item), name: string(item.name, '分组'), order: number(item.order, index), collapsed: item.collapsed === true, ...getDisplayOverrides(item), view: isMode(item.view) ? item.view : 'inherit', createdAt: number(item.createdAt), updatedAt: number(item.updatedAt) };
   });
   const bookmarks = raw.bookmarks.map((value, index): Bookmark => {
     const item = record(value);
@@ -59,10 +94,20 @@ export function migrateData(input: unknown): NavData {
   const selectedFolders: Record<string, string | null> = {};
   const oldSelected = record(prefs.selectedFolders ?? raw.selectedFolders);
   for (const space of spaces) selectedFolders[space.id] = folders.some(folder => folder.id === oldSelected[space.id] && folder.spaceId === space.id) ? string(oldSelected[space.id]) : null;
-  const folderViews: Record<string, ViewMode> = {};
+  const folderViews: Record<string, FolderView> = {};
   const ungroupedCollapsed: Record<string, boolean> = {};
   for (const [key, value] of Object.entries(record(prefs.ungroupedCollapsed))) if (typeof value === 'boolean') ungroupedCollapsed[key] = value;
-  for (const [key, value] of Object.entries(record(prefs.folderViews ?? raw.views))) if (isMode(value)) folderViews[key] = value;
+  for (const [key, value] of Object.entries(record(prefs.folderViews ?? raw.views))) {
+    if (isMode(value)) folderViews[key] = value;
+    else {
+      const item = record(value);
+      const display = getDisplayOverrides(item);
+      const updatedAt = timestamp(item.updatedAt);
+      if (Object.keys(display).length || updatedAt !== undefined) folderViews[key] = { ...display, ...(updatedAt !== undefined ? { updatedAt } : {}) };
+    }
+  }
+  const globalDisplay = getDisplayOverrides({ listColumns: prefs.globalListColumns, listDensity: prefs.globalListDensity, showUrl: prefs.globalShowUrl } as DisplayOverrides);
+  const displayUpdatedAt = timestamp(prefs.displayUpdatedAt);
   const searchEngine = ['baidu', 'google', 'bing', 'github'].includes(string(prefs.searchEngine)) ? (prefs.searchEngine as SearchEngine) : undefined;
   const updatedAt = typeof prefs.updatedAt === 'number' && Number.isFinite(prefs.updatedAt) ? prefs.updatedAt : undefined;
   const tombstones: Tombstone[] = Array.isArray(raw.tombstones)
@@ -75,7 +120,7 @@ export function migrateData(input: unknown): NavData {
         }))
         .filter(t => !!t.id && t.deletedAt > Date.now() - 90 * 86400 * 1000)
     : [];
-  return { version: 2, spaces, folders, groups, bookmarks, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
+  return { version: 2, spaces, folders, groups, bookmarks, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', ...(globalDisplay.listColumns !== undefined ? { globalListColumns: globalDisplay.listColumns } : {}), ...(globalDisplay.listDensity !== undefined ? { globalListDensity: globalDisplay.listDensity } : {}), ...(globalDisplay.showUrl !== undefined ? { globalShowUrl: globalDisplay.showUrl } : {}), ...(displayUpdatedAt !== undefined ? { displayUpdatedAt } : {}), network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
 }
 
 export function addTombstones(data: NavData, items: { id: string; type: Tombstone['type'] }[]): Tombstone[] {
@@ -259,10 +304,89 @@ export function duplicateBookmark(data: NavData, id: string, newId: string): Nav
   if (!item) throw new Error('书签不存在。');
   return saveBookmark(data, { ...item, id: newId, name: `${item.name} 副本`, order: undefined, createdAt: undefined });
 }
+function patchDisplay<T extends DisplayOverrides>(value: T, patch: DisplayPatch): T {
+  const next = { ...value };
+  for (const field of displayFields) {
+    const setting = patch[field];
+    if (setting === undefined) continue;
+    if (setting === null || setting === 'inherit') delete next[field];
+    else Object.assign(next, { [field]: setting });
+  }
+  return next;
+}
+
+export function updateDisplay(data: NavData, scope: DisplayScope, patch: DisplayPatch): NavData {
+  let current: DisplayOverrides;
+  let configTime: number | undefined;
+  switch (scope.kind) {
+    case 'global':
+      current = resolveGlobalDisplay(data);
+      configTime = data.preferences.displayUpdatedAt;
+      break;
+    case 'space': {
+      const space = data.spaces.find(item => item.id === scope.spaceId);
+      if (!space) throw new Error('Space 不存在。');
+      current = getDisplayOverrides(space);
+      configTime = space.displayUpdatedAt;
+      break;
+    }
+    case 'folder': {
+      assertLocation(data, scope.spaceId, scope.folderId);
+      const value = data.preferences.folderViews[folderKey(scope.spaceId, scope.folderId)];
+      current = getDisplayOverrides(value);
+      configTime = typeof value === 'object' ? value.updatedAt : undefined;
+      break;
+    }
+    case 'group': {
+      assertLocation(data, scope.spaceId, scope.folderId);
+      const group = data.groups.find(item => item.id === scope.groupId && item.spaceId === scope.spaceId && item.folderId === scope.folderId);
+      if (!group) throw new Error('目标分组不存在或不属于当前文件夹。');
+      current = getDisplayOverrides(group);
+      configTime = group.updatedAt;
+      break;
+    }
+    default: throw new Error('展示设置范围无效。');
+  }
+  if ((patch.view !== undefined && patch.view !== null && !isMode(patch.view)) ||
+      (patch.listColumns !== undefined && patch.listColumns !== null && !isListColumns(patch.listColumns)) ||
+      (patch.listDensity !== undefined && patch.listDensity !== null && !isListDensity(patch.listDensity)) ||
+      (patch.showUrl !== undefined && patch.showUrl !== null && typeof patch.showUrl !== 'boolean')) throw new Error('展示设置无效。');
+  const overrides = patchDisplay(current, patch);
+  const next = scope.kind === 'global' ? applyDisplay(defaultDisplay, overrides) : overrides;
+  if (displayFields.every(field => (current[field] === 'inherit' ? undefined : current[field]) === (next[field] === 'inherit' ? undefined : next[field]))) return data;
+  const time = Math.max(Date.now(), number(data.preferences.updatedAt) + 1, number(configTime) + 1);
+  const preferences = { ...data.preferences, updatedAt: time };
+  switch (scope.kind) {
+    case 'global': {
+      const display = next as DisplayOptions;
+      if (patch.view !== undefined) preferences.globalView = display.view;
+      if (patch.listColumns !== undefined) {
+        if (patch.listColumns === null) delete preferences.globalListColumns;
+        else preferences.globalListColumns = patch.listColumns;
+      }
+      if (patch.listDensity !== undefined) {
+        if (patch.listDensity === null) delete preferences.globalListDensity;
+        else preferences.globalListDensity = patch.listDensity;
+      }
+      if (patch.showUrl !== undefined) {
+        if (patch.showUrl === null) delete preferences.globalShowUrl;
+        else preferences.globalShowUrl = patch.showUrl;
+      }
+      return { ...data, preferences: { ...preferences, displayUpdatedAt: time } };
+    }
+    case 'space':
+      return { ...data, preferences, spaces: data.spaces.map(space => space.id === scope.spaceId ? { ...patchDisplay(space, patch), displayUpdatedAt: time } : space) };
+    case 'folder':
+      return { ...data, preferences: { ...preferences, folderViews: { ...preferences.folderViews, [folderKey(scope.spaceId, scope.folderId)]: { ...next, updatedAt: time } } } };
+    case 'group':
+      return { ...data, preferences, groups: data.groups.map(group => {
+        if (group.id !== scope.groupId) return group;
+        const display = patchDisplay(group, patch);
+        return { ...display, view: display.view ?? 'inherit', updatedAt: time };
+      }) };
+  }
+}
+
 export function resolveView(data: NavData, spaceId: string, folderId: string | null, groupId?: string | null): View {
-  const spaceView = data.spaces.find(space => space.id === spaceId)?.view;
-  const folderView = data.preferences.folderViews[folderKey(spaceId, folderId)];
-  const groupView = data.groups.find(group => group.id === groupId && group.spaceId === spaceId && group.folderId === folderId)?.view;
-  for (const mode of [groupView, folderView, spaceView, data.preferences.globalView]) if (mode && mode !== 'inherit') return mode;
-  return 'grid';
+  return resolveDisplay(data, spaceId, folderId, groupId).view;
 }

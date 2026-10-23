@@ -1,5 +1,5 @@
-import type { Bookmark, Folder, Group, NavData, Space, Tombstone, View, ViewMode, Network } from './data.js';
-import { migrateData } from './model.js';
+import type { Bookmark, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network } from './data.js';
+import { folderKey, getDisplayOverrides, migrateData } from './model.js';
 import type { WebDavConfig } from './storage.js';
 
 export class WebDavPreconditionError extends Error {
@@ -19,8 +19,12 @@ export interface SyncedNavData {
   tombstones?: Tombstone[];
   preferences: {
     globalView: View;
+    globalListColumns?: ListColumns;
+    globalListDensity?: ListDensity;
+    globalShowUrl?: boolean;
+    displayUpdatedAt?: number;
     network: Network;
-    folderViews: Record<string, ViewMode>;
+    folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
   };
 }
@@ -136,6 +140,97 @@ export async function ensureWebDavDir(dirUrl: string, auth: string): Promise<voi
   }
 }
 
+type GlobalDisplayPreferences = Pick<NavData['preferences'], 'globalView' | 'globalListColumns' | 'globalListDensity' | 'globalShowUrl' | 'displayUpdatedAt'>;
+
+function globalDisplayPreferences(preferences: GlobalDisplayPreferences): GlobalDisplayPreferences {
+  return {
+    globalView: preferences.globalView,
+    ...(preferences.globalListColumns !== undefined ? { globalListColumns: preferences.globalListColumns } : {}),
+    ...(preferences.globalListDensity !== undefined ? { globalListDensity: preferences.globalListDensity } : {}),
+    ...(preferences.globalShowUrl !== undefined ? { globalShowUrl: preferences.globalShowUrl } : {}),
+    ...(preferences.displayUpdatedAt !== undefined ? { displayUpdatedAt: preferences.displayUpdatedAt } : {}),
+  };
+}
+
+function mergeGlobalDisplay(local: NavData['preferences'], remote?: SyncedNavData['preferences']): GlobalDisplayPreferences {
+  const winner = (local.displayUpdatedAt ?? 0) > (remote?.displayUpdatedAt ?? 0) ? local : remote ?? local;
+  return globalDisplayPreferences(winner);
+}
+
+function folderDisplayTimestamp(value?: FolderView): number {
+  return typeof value === 'object' ? value.updatedAt ?? 0 : 0;
+}
+
+function mergeFolderViews(
+  local: Record<string, FolderView>,
+  remote?: Record<string, FolderView>,
+  replace = false,
+): Record<string, FolderView> {
+  const merged = replace && remote ? { ...remote } : { ...local, ...remote };
+  for (const [key, value] of Object.entries(local)) {
+    if (folderDisplayTimestamp(value) > folderDisplayTimestamp(remote?.[key])) merged[key] = value;
+  }
+  return merged;
+}
+
+function mergeSpaceDisplay(local: Space | undefined, remote: Space): Space {
+  if (!local || (local.displayUpdatedAt ?? 0) <= (remote.displayUpdatedAt ?? 0)) return remote;
+  const merged = { ...remote };
+  for (const key of ['view', 'listColumns', 'listDensity', 'showUrl', 'displayUpdatedAt'] as const) delete merged[key];
+  return {
+    ...merged,
+    ...getDisplayOverrides(local),
+    ...(local.displayUpdatedAt !== undefined ? { displayUpdatedAt: local.displayUpdatedAt } : {}),
+  };
+}
+
+// Automatic sync results may arrive after a local display edit. Retain newer
+// display revisions without bringing back resources removed by that result.
+export function retainNewerDisplay(current: NavData, incoming: NavData): NavData {
+  let retained = false;
+  let preferences = incoming.preferences;
+  if ((current.preferences.displayUpdatedAt ?? 0) > (incoming.preferences.displayUpdatedAt ?? 0)) {
+    preferences = { ...preferences };
+    for (const key of ['globalListColumns', 'globalListDensity', 'globalShowUrl', 'displayUpdatedAt'] as const) delete preferences[key];
+    Object.assign(preferences, mergeGlobalDisplay(current.preferences, incoming.preferences));
+    retained = true;
+  }
+
+  const folderKeys = new Set([
+    ...incoming.spaces.map(space => folderKey(space.id, null)),
+    ...incoming.folders.map(folder => folderKey(folder.spaceId, folder.id)),
+  ]);
+  const localFolderViews = Object.fromEntries(Object.entries(current.preferences.folderViews).filter(([key]) => folderKeys.has(key)));
+  if (Object.entries(localFolderViews).some(([key, value]) => folderDisplayTimestamp(value) > folderDisplayTimestamp(incoming.preferences.folderViews[key]))) {
+    preferences = { ...preferences, folderViews: mergeFolderViews(localFolderViews, incoming.preferences.folderViews, true) };
+    retained = true;
+  }
+
+  const spaces = incoming.spaces.map(space => {
+    const merged = mergeSpaceDisplay(current.spaces.find(item => item.id === space.id), space);
+    if (merged !== space) retained = true;
+    return merged;
+  });
+  const groups = incoming.groups.map(group => {
+    const latest = current.groups.find(item => item.id === group.id);
+    if (latest && latest.spaceId === group.spaceId && latest.folderId === group.folderId && latest.updatedAt > group.updatedAt) {
+      const latestDisplay = getDisplayOverrides(latest);
+      const incomingDisplay = getDisplayOverrides(group);
+      if ((['view', 'listColumns', 'listDensity', 'showUrl'] as const).some(key => latestDisplay[key] !== incomingDisplay[key])) {
+        retained = true;
+        return latest;
+      }
+    }
+    return group;
+  });
+  return retained ? {
+    ...incoming,
+    spaces,
+    groups,
+    preferences: { ...preferences, updatedAt: Math.max(current.preferences.updatedAt ?? 0, incoming.preferences.updatedAt ?? 0) },
+  } : incoming;
+}
+
 export function extractSyncPayload(data: NavData, timestamp = Date.now()): SyncedNavData {
   return {
     version: 2,
@@ -146,7 +241,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
     bookmarks: data.bookmarks,
     tombstones: data.tombstones,
     preferences: {
-      globalView: data.preferences.globalView,
+      ...globalDisplayPreferences(data.preferences),
       network: data.preferences.network,
       folderViews: { ...data.preferences.folderViews },
       ungroupedCollapsed: { ...(data.preferences.ungroupedCollapsed ?? {}) },
@@ -181,7 +276,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
   for (const s of local.spaces) if (!isDeleted(s.id)) spaceMap.set(s.id, s);
   for (const s of remote.spaces) {
     if (isDeleted(s.id)) continue;
-    spaceMap.set(s.id, s);
+    spaceMap.set(s.id, mergeSpaceDisplay(spaceMap.get(s.id), s));
   }
   const spaces = Array.from(spaceMap.values());
   if (!spaces.length && local.spaces.length) spaces.push(local.spaces[0]);
@@ -236,11 +331,11 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
     bookmarks,
     ...(tombstones.length ? { tombstones } : {}),
     preferences: {
-      globalView: remote.preferences?.globalView ?? local.preferences.globalView,
+      ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
-      folderViews: { ...local.preferences.folderViews, ...(remote.preferences?.folderViews ?? {}) },
+      folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews),
       ungroupedCollapsed: { ...(local.preferences.ungroupedCollapsed ?? {}), ...(remote.preferences?.ungroupedCollapsed ?? {}) },
       updatedAt: Math.max(local.preferences.updatedAt ?? 0, remote.updatedAt ?? 0, Date.now()),
     },
@@ -254,17 +349,17 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
 
   return migrateData({
     version: 2,
-    spaces: remote.spaces,
+    spaces: remote.spaces.map(space => mergeSpaceDisplay(local.spaces.find(item => item.id === space.id), space)),
     folders: remote.folders,
     groups: remote.groups,
     bookmarks: remote.bookmarks,
     ...(remote.tombstones ? { tombstones: remote.tombstones } : {}),
     preferences: {
-      globalView: remote.preferences?.globalView ?? local.preferences.globalView,
+      ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
-      folderViews: remote.preferences?.folderViews ?? local.preferences.folderViews,
+      folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews, true),
       ungroupedCollapsed: remote.preferences?.ungroupedCollapsed ?? local.preferences.ungroupedCollapsed,
       updatedAt: remote.updatedAt,
     },
@@ -326,7 +421,7 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
       bookmarks: migrated.bookmarks,
       tombstones: migrated.tombstones,
       preferences: {
-        globalView: migrated.preferences.globalView,
+        ...globalDisplayPreferences(migrated.preferences),
         network: migrated.preferences.network,
         folderViews: migrated.preferences.folderViews,
         ungroupedCollapsed: migrated.preferences.ungroupedCollapsed,

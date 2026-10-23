@@ -11,6 +11,7 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     plus: <path d="M12 5v14M5 12h14" />,
     grid: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="3" width="6" height="6" rx="1" /><rect x="3" y="15" width="6" height="6" rx="1" /><rect x="15" y="15" width="6" height="6" rx="1" /></>,
     list: <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" />,
+    sliders: <><path d="M3 6h5M12 6h9M3 12h11M18 12h3M3 18h3M10 18h11M8 3v6M16 9v6M8 15v6" /></>,
     close: <path d="m6 6 12 12M6 18 18 6" />,
     settings: <><path d="m9 3-1 3-3 1-2 5 2 5 3 1 1 3h6l1-3 3-1 2-5-2-5-3-1-1-3H9Z" /><circle cx="12" cy="12" r="3" /></>,
     cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,

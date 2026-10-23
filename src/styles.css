@@ -90,16 +90,20 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid #dfe3ea; backgrou
 .unavailable { cursor: help; }
 .unavailable-text { color: #a07743; }
 .folder-badge { color: #667892; background: #f1f4f9; border-radius: 4px; padding: 3px 6px; font-size: 10px; align-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bookmarks.list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 14px; row-gap: 10px; width: 100%; justify-content: start; align-content: start; }
+.bookmarks.list { --list-available-columns: 4; display: grid; grid-template-columns: repeat(min(var(--list-column-limit, 4), var(--list-available-columns)), minmax(0, 1fr)); column-gap: 14px; row-gap: 10px; width: 100%; justify-content: start; align-content: start; }
 .list .bookmark-card { min-height: 50px; padding: 8px 12px; gap: 10px; text-align: left; }
 .list .site-icon { width: 28px; height: 28px; font-size: 14px; border-radius: 7px; }
 .list .bookmark-text { gap: 0; }
 .list .bookmark-name { line-height: 18px; }
 .list .bookmark-url, .list .open-indicator { display: none; }
+.bookmarks.list[data-density="standard"] { row-gap: 12px; }
+.list[data-density="standard"] .bookmark-card { min-height: 64px; padding: 12px 14px; gap: 12px; }
+.list[data-show-url="true"] .bookmark-url { display: block; line-height: 16px; margin-top: 2px; }
+.list[data-density="standard"][data-show-url="true"] .bookmark-text { gap: 2px; }
 .list .folder-badge { align-self: flex-start; padding: 0 4px; line-height: 14px; }
-@container (width < 922px) { .bookmarks.list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (width < 688px) { .bookmarks.list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (width < 454px) { .bookmarks.list { grid-template-columns: minmax(0, 1fr); } }
+@container (width < 922px) { .bookmarks.list { --list-available-columns: 3; } }
+@container (width < 688px) { .bookmarks.list { --list-available-columns: 2; } }
+@container (width < 454px) { .bookmarks.list { --list-available-columns: 1; } }
 .open-indicator { color: #a0adbf; font-size: 20px; padding: 0 6px; }
 .empty-state { display: flex; min-height: 290px; height: 85%; justify-content: center; align-items: center; flex-direction: column; text-align: center; color: #a0aabd; padding: 20px; }
 .empty-state h2 { font-size: 17px; color: #526078; font-weight: 500; margin: 18px 0 0; }

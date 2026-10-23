@@ -1,9 +1,35 @@
 export type Network = 'internal' | 'external';
 export type View = 'grid' | 'list';
 export type ViewMode = View | 'inherit';
-export interface Space { id: string; name: string; icon: string; view?: ViewMode }
+export type ListColumns = 'auto' | 1 | 2 | 3 | 4;
+export type ListDensity = 'compact' | 'standard';
+export interface DisplayOverrides {
+  view?: ViewMode;
+  listColumns?: ListColumns;
+  listDensity?: ListDensity;
+  showUrl?: boolean;
+}
+export interface DisplayOptions {
+  view: View;
+  listColumns: ListColumns;
+  listDensity: ListDensity;
+  showUrl: boolean;
+}
+export type FolderView = ViewMode | (DisplayOverrides & { updatedAt?: number });
+export type DisplayScope =
+  | { kind: 'global' }
+  | { kind: 'space'; spaceId: string }
+  | { kind: 'folder'; spaceId: string; folderId: string | null }
+  | { kind: 'group'; spaceId: string; folderId: string | null; groupId: string };
+export interface DisplayPatch {
+  view?: ViewMode | null;
+  listColumns?: ListColumns | null;
+  listDensity?: ListDensity | null;
+  showUrl?: boolean | null;
+}
+export interface Space extends DisplayOverrides { id: string; name: string; icon: string; displayUpdatedAt?: number }
 export interface Folder { id: string; spaceId: string; name: string }
-export interface Group {
+export interface Group extends DisplayOverrides {
   id: string; spaceId: string; folderId: string | null; name: string;
   order: number; collapsed: boolean; view: ViewMode; createdAt: number; updatedAt: number;
 }
@@ -67,8 +93,12 @@ export interface NavData {
   tombstones?: Tombstone[];
   preferences: {
     globalView: View; network: Network; spaceId: string;
+    globalListColumns?: ListColumns;
+    globalListDensity?: ListDensity;
+    globalShowUrl?: boolean;
+    displayUpdatedAt?: number;
     selectedFolders: Record<string, string | null>;
-    folderViews: Record<string, ViewMode>;
+    folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
     searchEngine?: SearchEngine;
     updatedAt?: number;

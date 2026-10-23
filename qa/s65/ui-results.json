@@ -1,0 +1,92 @@
+[
+  "1440 columns 1: 1",
+  "1440 columns 2: 2",
+  "1440 columns 3: 3",
+  "1440 columns 4: 4",
+  "1440 columns auto: 4",
+  "standard height and internal URL/title pass",
+  "network URL immediate switch pass",
+  "toggle/outside/Escape/focus pass",
+  "independent group mode + list caps do not affect grid pass",
+  "Global updates descendants; Space per-field override and clear pass",
+  "collapsed-group search + expand pass",
+  "native bookmark drag in configured list pass",
+  "drag order and display settings persist after refresh pass",
+  {
+    "viewport": 1920,
+    "width": 1455,
+    "cols": 4,
+    "overflow": false,
+    "cardWidths": [
+      353.16668701171875,
+      353.16668701171875,
+      353.16668701171875,
+      353.16668701171875,
+      353.16668701171875,
+      353.16668701171875,
+      353.16668701171875
+    ]
+  },
+  {
+    "viewport": 1440,
+    "width": 1145,
+    "cols": 4,
+    "overflow": false,
+    "cardWidths": [
+      275.66668701171875,
+      275.66668701171875,
+      275.66668701171875,
+      275.66668701171875,
+      275.66668701171875,
+      275.66668701171875,
+      275.66668701171875
+    ]
+  },
+  {
+    "viewport": 1100,
+    "width": 805,
+    "cols": 3,
+    "overflow": false,
+    "cardWidths": [
+      258.88543701171875,
+      258.88543701171875,
+      258.8958435058594,
+      258.88543701171875,
+      258.88543701171875,
+      258.8958435058594,
+      258.88543701171875
+    ]
+  },
+  {
+    "viewport": 850,
+    "width": 623,
+    "cols": 2,
+    "overflow": false,
+    "cardWidths": [
+      304.3333435058594,
+      304.3333435058594,
+      304.3333435058594,
+      304.3333435058594,
+      304.3333435058594,
+      304.3333435058594,
+      304.3333435058594
+    ]
+  },
+  {
+    "viewport": 650,
+    "width": 413,
+    "cols": 1,
+    "overflow": false,
+    "cardWidths": [
+      412.66668701171875,
+      412.66668701171875,
+      412.66668701171875,
+      412.66668701171875,
+      412.66668701171875,
+      412.66668701171875,
+      412.66668701171875
+    ]
+  },
+  "Folder scope isolation / switch closes popup / quick mode buttons pass",
+  "Preview fixture removed and global effective values restored"
+]

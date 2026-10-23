@@ -1,0 +1,38 @@
+{
+  "runtime": "ahaccjjplmgpedlnbkleicggonifnppc",
+  "refreshPersisted": true,
+  "count": 10,
+  "groups": [
+    {
+      "name": "代码管理",
+      "view": "inherit"
+    },
+    {
+      "name": "图标工具",
+      "view": "grid"
+    }
+  ],
+  "metrics": [
+    {
+      "width": 1920,
+      "columns": 4,
+      "overflow": false,
+      "density": "standard",
+      "url": "true"
+    },
+    {
+      "width": 1440,
+      "columns": 4,
+      "overflow": false,
+      "density": "standard",
+      "url": "true"
+    },
+    {
+      "width": 650,
+      "columns": 1,
+      "overflow": false,
+      "density": "standard",
+      "url": "true"
+    }
+  ]
+}
