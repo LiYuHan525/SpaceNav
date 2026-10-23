@@ -1,0 +1,463 @@
+{
+  "environment": {
+    "space": "SpaceNav S1 (11)",
+    "origin": "http://127.0.0.1:4178",
+    "source": "isolated ui-qa copy; pre-task compiling search with S6.2.1 drag handlers, current CSS/model/storage",
+    "storage": "localStorage fallback; not real chrome.storage.local",
+    "nativeCancel": "CDP Input.cancelDragging; ego Escape did not cancel its intercepted drag",
+    "realWebDAV": "not tested; automated tests mock fetch"
+  },
+  "bookmark": [
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "G",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "G",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "A"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "G",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "G",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "writes": 0,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "G",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "writes": 0,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "图标组",
+      "expected": [
+        "I3",
+        "I1",
+        "I2"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "未分组",
+      "expected": [
+        "U2",
+        "U3",
+        "U1"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    },
+    {
+      "name": "列表组",
+      "expected": [
+        "A",
+        "G",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "writes": 0,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": false,
+      "url": "http://127.0.0.1:4178/?focus=true",
+      "overflow": false
+    }
+  ],
+  "group": [
+    {
+      "groups": [
+        "空组",
+        "图标组",
+        "列表组"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": true
+    },
+    {
+      "groups": [
+        "图标组",
+        "空组",
+        "列表组"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": true
+    },
+    {
+      "groups": [
+        "列表组",
+        "图标组",
+        "空组"
+      ],
+      "writes": 1,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": true
+    },
+    {
+      "groups": [
+        "列表组",
+        "图标组",
+        "空组"
+      ],
+      "writes": 0,
+      "sourceFeedback": true,
+      "bookmarkIndicator": true,
+      "groupIndicator": true
+    },
+    {
+      "restoredAfterToolEscAttempt": [
+        "B",
+        "C",
+        "D",
+        "A",
+        "G",
+        "E",
+        "F"
+      ]
+    },
+    {
+      "nativeCancel": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "writes": 0,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    }
+  ],
+  "responsive": [
+    {
+      "layout": {
+        "width": 1920,
+        "available": 1454.666748046875,
+        "columns": 4,
+        "overflow": false
+      },
+      "moved": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "layout": {
+        "width": 1440,
+        "available": 1144.666748046875,
+        "columns": 4,
+        "overflow": false
+      },
+      "moved": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "layout": {
+        "width": 1200,
+        "available": 904.6666870117188,
+        "columns": 3,
+        "overflow": false
+      },
+      "moved": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "layout": {
+        "width": 960,
+        "available": 654.6666870117188,
+        "columns": 2,
+        "overflow": false
+      },
+      "moved": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "layout": {
+        "width": 680,
+        "available": 442.66668701171875,
+        "columns": 1,
+        "overflow": false
+      },
+      "moved": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    }
+  ],
+  "persistence": [
+    {
+      "crossFolder": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "writes": 0,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "crossFolderGroup": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "writes": 0,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "outsideGutter": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "writes": 0,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "beforeReload": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 1,
+        "sourceFeedback": true,
+        "bookmarkIndicator": true,
+        "groupIndicator": true,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "afterReload": {
+        "name": "列表组",
+        "expected": [
+          "A",
+          "G",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "writes": 0,
+        "sourceFeedback": false,
+        "bookmarkIndicator": false,
+        "groupIndicator": false,
+        "url": "http://127.0.0.1:4178/?focus=true",
+        "overflow": false
+      }
+    },
+    {
+      "normalClickCurrentTab": true,
+      "url": "http://127.0.0.1:4178/?focus=true#bookmark-A"
+    }
+  ]
+}

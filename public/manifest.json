@@ -4,6 +4,7 @@
   "version": "0.2.0",
   "description": "按 Space、文件夹及分组组织固定网站的本地新标签页导航。",
   "permissions": ["storage", "favicon"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
   "chrome_url_overrides": { "newtab": "index.html" },
   "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
 }

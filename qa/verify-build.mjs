@@ -10,6 +10,7 @@ assert.equal(manifest.manifest_version, 3);
 assert.equal(manifest.chrome_url_overrides.newtab, 'index.html');
 assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
 assert.deepEqual(manifest.permissions, ['storage', 'favicon']);
+assert.deepEqual(manifest.optional_host_permissions, ['https://*/*', 'http://*/*']);
 assert.equal(manifest.host_permissions, undefined);
 const html = await readFile(path.join(dist, manifest.chrome_url_overrides.newtab), 'utf8');
 const files = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^\"]+)"/g)].map((match) => match[1]);

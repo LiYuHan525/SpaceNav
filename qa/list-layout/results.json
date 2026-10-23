@@ -1,0 +1,1322 @@
+{
+  "countCases": [
+    {
+      "count": 1,
+      "columns": "310.667px 310.667px 310.667px",
+      "items": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "count": 2,
+      "columns": "310.667px 310.667px 310.667px",
+      "items": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 324.6667022705078,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "count": 3,
+      "columns": "310.667px 310.667px 310.667px",
+      "items": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 324.6667022705078,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 649.3333282470703,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "count": 4,
+      "columns": "310.667px 310.667px 310.667px",
+      "items": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 324.6667022705078,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 649.3333282470703,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 0,
+          "y": 56,
+          "w": 310.66668701171875,
+          "h": 46
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "count": 7,
+      "columns": "310.667px 310.667px 310.667px",
+      "items": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 324.6667022705078,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 649.3333282470703,
+          "y": 0,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 0,
+          "y": 56,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 324.6667022705078,
+          "y": 56,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 649.3333282470703,
+          "y": 56,
+          "w": 310.66668701171875,
+          "h": 46
+        },
+        {
+          "x": 0,
+          "y": 112,
+          "w": 310.66668701171875,
+          "h": 46
+        }
+      ],
+      "result": "PASS"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "containerWidth": 1455,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 324.66668701171875,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 649.3333129882812,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 0,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 324.66668701171875,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 649.3333129882812,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 112,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 324.66668701171875,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 649.3333129882812,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 0,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "开发文档",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "MDN",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Swagger / OpenAPI specification with an extremely long title",
+              "x": 324.66668701171875,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式",
+          "mode": "grid",
+          "columns": 11,
+          "gap": "20px",
+          "rowGap": "12px",
+          "width": 1454.666748046875,
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "Vite",
+              "x": 128,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 256,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        }
+      ],
+      "sectionSpacing": [
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "containerWidth": 1135,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 324.6667022705078,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 649.3333282470703,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 0,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 324.6667022705078,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 649.3333282470703,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 112,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 324.6667022705078,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 649.3333282470703,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 0,
+              "y": 56,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "开发文档",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "MDN",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Swagger / OpenAPI specification with an extremely long title",
+              "x": 324.6667022705078,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式",
+          "mode": "grid",
+          "columns": 9,
+          "gap": "20px",
+          "rowGap": "12px",
+          "width": 1134.666748046875,
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "Vite",
+              "x": 128.00001525878906,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 256.00001525878906,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组",
+          "mode": "list",
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 960,
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "width": 310.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        }
+      ],
+      "sectionSpacing": [
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "width": 900,
+      "height": 900,
+      "containerWidth": 663,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具",
+          "mode": "list",
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 662.6666870117188,
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 338.3333282470703,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 0,
+              "y": 56,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 338.3333282470703,
+              "y": 56,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 112,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 338.3333282470703,
+              "y": 112,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 168,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管",
+          "mode": "list",
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 662.6666870117188,
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 338.3333282470703,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 0,
+              "y": 56,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 338.3333282470703,
+              "y": 56,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "开发文档",
+          "mode": "list",
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 662.6666870117188,
+          "items": [
+            {
+              "name": "MDN",
+              "x": 0,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Swagger / OpenAPI specification with an extremely long title",
+              "x": 338.3333282470703,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式",
+          "mode": "grid",
+          "columns": 5,
+          "gap": "20px",
+          "rowGap": "12px",
+          "width": 662.6666870117188,
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "Vite",
+              "x": 128.00001525878906,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 256.00001525878906,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组",
+          "mode": "list",
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 662.6666870117188,
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "width": 324.3333435058594,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        }
+      ],
+      "sectionSpacing": [
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "width": 640,
+      "height": 900,
+      "containerWidth": 403,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 402.66668701171875,
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 0,
+              "y": 56,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 0,
+              "y": 112,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 0,
+              "y": 168,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 224,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 0,
+              "y": 280,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 336,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 402.66668701171875,
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 0,
+              "y": 56,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 0,
+              "y": 112,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 0,
+              "y": 168,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "开发文档",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 402.66668701171875,
+          "items": [
+            {
+              "name": "MDN",
+              "x": 0,
+              "y": 0,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Swagger / OpenAPI specification with an extremely long title",
+              "x": 0,
+              "y": 56,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式",
+          "mode": "grid",
+          "columns": 3,
+          "gap": "20px",
+          "rowGap": "12px",
+          "width": 402.66668701171875,
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "Vite",
+              "x": 128.00001525878906,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 256.00001525878906,
+              "y": 0,
+              "width": 108,
+              "height": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 402.66668701171875,
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "width": 402.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        }
+      ],
+      "sectionSpacing": [
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "containerWidth": 271,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 270.66668701171875,
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 0,
+              "y": 56,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 0,
+              "y": 112,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 0,
+              "y": 168,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 224,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 0,
+              "y": 280,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 336,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 270.66668701171875,
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 0,
+              "y": 56,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 0,
+              "y": 112,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 0,
+              "y": 168,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "开发文档",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 270.66668701171875,
+          "items": [
+            {
+              "name": "MDN",
+              "x": 0,
+              "y": 0,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            },
+            {
+              "name": "Swagger / OpenAPI specification with an extremely long title",
+              "x": 0,
+              "y": 56,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式",
+          "mode": "grid",
+          "columns": 2,
+          "gap": "20px",
+          "rowGap": "12px",
+          "width": 270.66668701171875,
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "width": 108,
+              "height": 100,
+              "span": "auto"
+            },
+            {
+              "name": "Vite",
+              "x": 128,
+              "y": 0,
+              "width": 108,
+              "height": 100,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 0,
+              "y": 112,
+              "width": 108,
+              "height": 100,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组",
+          "mode": "list",
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "width": 270.66668701171875,
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "width": 270.66668701171875,
+              "height": 46,
+              "span": "auto"
+            }
+          ]
+        }
+      ],
+      "sectionSpacing": [
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    }
+  ],
+  "contentQueries": [
+    {
+      "viewport": 1920,
+      "actualWidth": 592,
+      "columns": 2
+    },
+    {
+      "viewport": 1920,
+      "actualWidth": 392,
+      "columns": 1
+    }
+  ],
+  "checks": [
+    {
+      "name": "1920: actual container uses 3 list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: row-major order, equal cells and 46px height",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: independent Group heights and spacing",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: original icon grid preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: actual container uses 3 list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: row-major order, equal cells and 46px height",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: independent Group heights and spacing",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: original icon grid preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "900: actual container uses 2 list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "900: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "900: row-major order, equal cells and 46px height",
+      "result": "PASS"
+    },
+    {
+      "name": "900: independent Group heights and spacing",
+      "result": "PASS"
+    },
+    {
+      "name": "900: original icon grid preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "640: actual container uses 1 list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "640: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "640: row-major order, equal cells and 46px height",
+      "result": "PASS"
+    },
+    {
+      "name": "640: independent Group heights and spacing",
+      "result": "PASS"
+    },
+    {
+      "name": "640: original icon grid preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "360: actual container uses 1 list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "360: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "360: row-major order, equal cells and 46px height",
+      "result": "PASS"
+    },
+    {
+      "name": "360: independent Group heights and spacing",
+      "result": "PASS"
+    },
+    {
+      "name": "360: original icon grid preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "Empty Group retains compact add entry",
+      "result": "PASS"
+    },
+    {
+      "name": "URL subtitles hidden; long names ellipsized with full title",
+      "result": "PASS"
+    },
+    {
+      "name": "Same 1920px viewport responds to actual content width (2 then 1 columns)",
+      "result": "PASS"
+    },
+    {
+      "name": "Collapse removes only own bookmark region",
+      "result": "PASS"
+    },
+    {
+      "name": "Expand restores identical row-major layout",
+      "result": "PASS"
+    },
+    {
+      "name": "Bookmark drag order persists after reload",
+      "result": "PASS"
+    },
+    {
+      "name": "Group drag order still persists",
+      "result": "PASS"
+    },
+    {
+      "name": "Cross-Group bookmark drag preserves compact cells",
+      "result": "PASS"
+    },
+    {
+      "name": "Hover operation menu remains accessible",
+      "result": "PASS"
+    },
+    {
+      "name": "Bookmark operation menu still opens",
+      "result": "PASS"
+    },
+    {
+      "name": "Search uses compact list and retains folder/group badge",
+      "result": "PASS"
+    },
+    {
+      "name": "Search does not alter ownership or sorting",
+      "result": "PASS"
+    },
+    {
+      "name": "Independent view options remain same two modes plus inheritance",
+      "result": "PASS"
+    },
+    {
+      "name": "Group override wins over Folder while other Groups inherit",
+      "result": "PASS"
+    }
+  ],
+  "cleanup": {
+    "result": "PASS",
+    "description": "Only the dedicated test Space was deleted through UI; original active Space/folder restored."
+  }
+}

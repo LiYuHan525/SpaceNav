@@ -1,0 +1,967 @@
+{
+  "checks": [
+    {
+      "name": "1440: 4 equal list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: full parent width without 960px cap",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: 50px cells, 14px/10px gaps, row-major flow and no spans",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "1440: original icon grid unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: 4 equal list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: full parent width without 960px cap",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: 50px cells, 14px/10px gaps, row-major flow and no spans",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "1920: original icon grid unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "1100: 3 equal list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "1100: full parent width without 960px cap",
+      "result": "PASS"
+    },
+    {
+      "name": "1100: 50px cells, 14px/10px gaps, row-major flow and no spans",
+      "result": "PASS"
+    },
+    {
+      "name": "1100: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "1100: original icon grid unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "900: 2 equal list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "900: full parent width without 960px cap",
+      "result": "PASS"
+    },
+    {
+      "name": "900: 50px cells, 14px/10px gaps, row-major flow and no spans",
+      "result": "PASS"
+    },
+    {
+      "name": "900: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "900: original icon grid unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "640: 1 equal list columns",
+      "result": "PASS"
+    },
+    {
+      "name": "640: full parent width without 960px cap",
+      "result": "PASS"
+    },
+    {
+      "name": "640: 50px cells, 14px/10px gaps, row-major flow and no spans",
+      "result": "PASS"
+    },
+    {
+      "name": "640: no horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "640: original icon grid unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "Container queries choose 3/2/1 at the same viewport width",
+      "result": "PASS"
+    },
+    {
+      "name": "Fold removes only its own grid",
+      "result": "PASS"
+    },
+    {
+      "name": "Expand restores four columns",
+      "result": "PASS"
+    },
+    {
+      "name": "Bookmark drag order persists after reload",
+      "result": "PASS"
+    },
+    {
+      "name": "Groups retain independent vertical heights and existing spacing",
+      "result": "PASS"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "containerWidth": 1145,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具 的书签",
+          "mode": "list",
+          "width": 1144.666748046875,
+          "parentWidth": 1144.666748046875,
+          "columns": 4,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 289.6667022705078,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 579.3333282470703,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 869.0000762939453,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 60,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 289.6667022705078,
+              "y": 60,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 579.3333282470703,
+              "y": 60,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管 的书签",
+          "mode": "list",
+          "width": 1144.666748046875,
+          "parentWidth": 1144.666748046875,
+          "columns": 4,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 289.6667022705078,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 579.3333282470703,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 869.0000762939453,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式 的书签",
+          "mode": "grid",
+          "width": 1144.666748046875,
+          "parentWidth": 1144.666748046875,
+          "columns": 9,
+          "gap": "20px",
+          "rowGap": "12px",
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 128.00001525878906,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组 的书签",
+          "mode": "list",
+          "width": 1144.666748046875,
+          "parentWidth": 1144.666748046875,
+          "columns": 4,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "w": 275.66668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "containerWidth": 1455,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具 的书签",
+          "mode": "list",
+          "width": 1454.666748046875,
+          "parentWidth": 1454.666748046875,
+          "columns": 4,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 367.16668701171875,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 734.3333129882812,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 1101.5000610351562,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 60,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 367.16668701171875,
+              "y": 60,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 734.3333129882812,
+              "y": 60,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管 的书签",
+          "mode": "list",
+          "width": 1454.666748046875,
+          "parentWidth": 1454.666748046875,
+          "columns": 4,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 367.16668701171875,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 734.3333129882812,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 1101.5000610351562,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式 的书签",
+          "mode": "grid",
+          "width": 1454.666748046875,
+          "parentWidth": 1454.666748046875,
+          "columns": 11,
+          "gap": "20px",
+          "rowGap": "12px",
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 128,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组 的书签",
+          "mode": "list",
+          "width": 1454.666748046875,
+          "parentWidth": 1454.666748046875,
+          "columns": 4,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "w": 353.16668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1100,
+      "height": 900,
+      "containerWidth": 795,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具 的书签",
+          "mode": "list",
+          "width": 794.6666870117188,
+          "parentWidth": 794.6666870117188,
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 269.5520782470703,
+              "y": 0,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 539.1042022705078,
+              "y": 0,
+              "w": 255.5625,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 0,
+              "y": 60,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 269.5520782470703,
+              "y": 60,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 539.1042022705078,
+              "y": 60,
+              "w": 255.5625,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 120,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管 的书签",
+          "mode": "list",
+          "width": 794.6666870117188,
+          "parentWidth": 794.6666870117188,
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 269.5520782470703,
+              "y": 0,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 539.1042022705078,
+              "y": 0,
+              "w": 255.5625,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 0,
+              "y": 60,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式 的书签",
+          "mode": "grid",
+          "width": 794.6666870117188,
+          "parentWidth": 794.6666870117188,
+          "columns": 6,
+          "gap": "20px",
+          "rowGap": "12px",
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 128.00001525878906,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组 的书签",
+          "mode": "list",
+          "width": 794.6666870117188,
+          "parentWidth": 794.6666870117188,
+          "columns": 3,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "w": 255.55209350585938,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 900,
+      "containerWidth": 663,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具 的书签",
+          "mode": "list",
+          "width": 662.6666870117188,
+          "parentWidth": 662.6666870117188,
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 338.3333282470703,
+              "y": 0,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 0,
+              "y": 60,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 338.3333282470703,
+              "y": 60,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 120,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 338.3333282470703,
+              "y": 120,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 180,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管 的书签",
+          "mode": "list",
+          "width": 662.6666870117188,
+          "parentWidth": 662.6666870117188,
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 338.3333282470703,
+              "y": 0,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 0,
+              "y": 60,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 338.3333282470703,
+              "y": 60,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式 的书签",
+          "mode": "grid",
+          "width": 662.6666870117188,
+          "parentWidth": 662.6666870117188,
+          "columns": 5,
+          "gap": "20px",
+          "rowGap": "12px",
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 128.00001525878906,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组 的书签",
+          "mode": "list",
+          "width": 662.6666870117188,
+          "parentWidth": 662.6666870117188,
+          "columns": 2,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "w": 324.3333435058594,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 640,
+      "height": 900,
+      "containerWidth": 403,
+      "overflow": false,
+      "groups": [
+        {
+          "name": "部署工具 的书签",
+          "mode": "list",
+          "width": 402.66668701171875,
+          "parentWidth": 402.66668701171875,
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "Jenkins",
+              "x": 0,
+              "y": 0,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Docker",
+              "x": 0,
+              "y": 60,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Portainer",
+              "x": 0,
+              "y": 120,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Harbor",
+              "x": 0,
+              "y": 180,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Kubernetes",
+              "x": 0,
+              "y": 240,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Argo CD",
+              "x": 0,
+              "y": 300,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Nginx",
+              "x": 0,
+              "y": 360,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "代码托管 的书签",
+          "mode": "list",
+          "width": 402.66668701171875,
+          "parentWidth": 402.66668701171875,
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "GitHub",
+              "x": 0,
+              "y": 0,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "GitLab",
+              "x": 0,
+              "y": 60,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitea",
+              "x": 0,
+              "y": 120,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            },
+            {
+              "name": "Gitee",
+              "x": 0,
+              "y": 180,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "图标模式 的书签",
+          "mode": "grid",
+          "width": 402.66668701171875,
+          "parentWidth": 402.66668701171875,
+          "columns": 3,
+          "gap": "20px",
+          "rowGap": "12px",
+          "items": [
+            {
+              "name": "Figma",
+              "x": 0,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            },
+            {
+              "name": "React",
+              "x": 128.00001525878906,
+              "y": 0,
+              "w": 108,
+              "h": 104,
+              "span": "auto"
+            }
+          ]
+        },
+        {
+          "name": "未分组 的书签",
+          "mode": "list",
+          "width": 402.66668701171875,
+          "parentWidth": 402.66668701171875,
+          "columns": 1,
+          "gap": "14px",
+          "rowGap": "10px",
+          "items": [
+            {
+              "name": "未分组示例",
+              "x": 0,
+              "y": 0,
+              "w": 402.66668701171875,
+              "h": 50,
+              "span": "auto"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "contentQueries": [
+    {
+      "windowWidth": 1920,
+      "containerWidth": 802,
+      "columns": 3
+    },
+    {
+      "windowWidth": 1920,
+      "containerWidth": 602,
+      "columns": 2
+    },
+    {
+      "windowWidth": 1920,
+      "containerWidth": 392,
+      "columns": 1
+    }
+  ],
+  "cleanup": {
+    "result": "PASS",
+    "originalSelectionRestored": true
+  }
+}

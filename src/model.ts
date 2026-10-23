@@ -1,5 +1,5 @@
 import { initialBookmarks, initialFolders, initialSpaces } from './data.js';
-import type { Bookmark, Group, NavData, Space, View, ViewMode } from './data.js';
+import type { Bookmark, Group, NavData, SearchEngine, Space, Tombstone, View, ViewMode } from './data.js';
 
 export const folderKey = (spaceId: string, folderId: string | null) => `${spaceId}:${folderId ?? 'uncategorized'}`;
 const isMode = (value: unknown): value is ViewMode => value === 'grid' || value === 'list' || value === 'inherit';
@@ -63,7 +63,35 @@ export function migrateData(input: unknown): NavData {
   const ungroupedCollapsed: Record<string, boolean> = {};
   for (const [key, value] of Object.entries(record(prefs.ungroupedCollapsed))) if (typeof value === 'boolean') ungroupedCollapsed[key] = value;
   for (const [key, value] of Object.entries(record(prefs.folderViews ?? raw.views))) if (isMode(value)) folderViews[key] = value;
-  return { version: 2, spaces, folders, groups, bookmarks, preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed } };
+  const searchEngine = ['baidu', 'google', 'bing', 'github'].includes(string(prefs.searchEngine)) ? (prefs.searchEngine as SearchEngine) : undefined;
+  const updatedAt = typeof prefs.updatedAt === 'number' && Number.isFinite(prefs.updatedAt) ? prefs.updatedAt : undefined;
+  const tombstones: Tombstone[] = Array.isArray(raw.tombstones)
+    ? raw.tombstones
+        .filter((t): t is Record<string, unknown> => typeof t === 'object' && t !== null)
+        .map(t => ({
+          id: string(t.id),
+          type: (['space', 'folder', 'group', 'bookmark'].includes(string(t.type)) ? string(t.type) : 'bookmark') as Tombstone['type'],
+          deletedAt: number(t.deletedAt, Date.now()),
+        }))
+        .filter(t => !!t.id && t.deletedAt > Date.now() - 90 * 86400 * 1000)
+    : [];
+  return { version: 2, spaces, folders, groups, bookmarks, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
+}
+
+export function addTombstones(data: NavData, items: { id: string; type: Tombstone['type'] }[]): Tombstone[] {
+  const now = Date.now();
+  const current = data.tombstones ?? [];
+  const map = new Map<string, Tombstone>();
+  for (const t of current) map.set(t.id, t);
+  for (const item of items) {
+    map.set(item.id, { id: item.id, type: item.type, deletedAt: now });
+  }
+  return Array.from(map.values());
+}
+
+export function removeTombstones(data: NavData, ids: string[]): Tombstone[] {
+  const removeSet = new Set(ids);
+  return (data.tombstones ?? []).filter(t => !removeSet.has(t.id));
 }
 
 function assertLocation(data: NavData, spaceId: string, folderId: string | null) {
@@ -80,7 +108,7 @@ export function addGroup(data: NavData, item: { id: string; spaceId: string; fol
   assertLocation(data, item.spaceId, item.folderId); assertName(item.name); assertUniqueId(data, item.id);
   const order = Math.max(-1, ...data.groups.filter(group => group.spaceId === item.spaceId && group.folderId === item.folderId).map(group => group.order)) + 1;
   const time = Date.now();
-  return { ...data, groups: [...data.groups, { ...item, name: item.name.trim(), order, collapsed: false, view: 'inherit', createdAt: time, updatedAt: time }] };
+  return { ...data, groups: [...data.groups, { ...item, name: item.name.trim(), order, collapsed: false, view: 'inherit', createdAt: time, updatedAt: time }], tombstones: removeTombstones(data, [item.id]), preferences: { ...data.preferences, updatedAt: time } };
 }
 export function updateGroup(data: NavData, id: string, patch: { name?: string; collapsed?: boolean; view?: ViewMode }): NavData {
   if (!data.groups.some(group => group.id === id)) throw new Error('分组不存在。');
@@ -89,18 +117,30 @@ export function updateGroup(data: NavData, id: string, patch: { name?: string; c
   return { ...data, groups: data.groups.map(group => group.id === id ? { ...group, ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}), updatedAt: Date.now() } : group) };
 }
 export function deleteGroup(data: NavData, id: string): NavData {
-  return { ...data, groups: data.groups.filter(group => group.id !== id), bookmarks: data.bookmarks.map(bookmark => bookmark.groupId === id ? { ...bookmark, groupId: null, updatedAt: Date.now() } : bookmark) };
+  if (!data.groups.some(group => group.id === id)) throw new Error('分组不存在。');
+  return {
+    ...data,
+    groups: data.groups.filter(group => group.id !== id),
+    bookmarks: data.bookmarks.map(bookmark => bookmark.groupId === id ? { ...bookmark, groupId: null, updatedAt: Date.now() } : bookmark),
+    tombstones: addTombstones(data, [{ id, type: 'group' }]),
+    preferences: { ...data.preferences, updatedAt: Date.now() },
+  };
 }
-export function reorderGroup(data: NavData, sourceId: string, targetId: string): NavData {
+export function reorderGroup(data: NavData, sourceId: string, targetId: string, edge: 'before' | 'after' = 'before'): NavData {
   const source = data.groups.find(group => group.id === sourceId);
   const target = data.groups.find(group => group.id === targetId);
   if (!source || !target || source.spaceId !== target.spaceId || source.folderId !== target.folderId) throw new Error('只能调整同一文件夹内的分组顺序。');
   if (sourceId === targetId) return data;
-  const peers = ordered(data.groups.filter(group => group.spaceId === source.spaceId && group.folderId === source.folderId && group.id !== sourceId));
-  peers.splice(peers.findIndex(group => group.id === targetId), 0, source);
-  return { ...data, groups: data.groups.map(group => {
+  const original = ordered(data.groups.filter(group => group.spaceId === source.spaceId && group.folderId === source.folderId));
+  const peers = original.filter(group => group.id !== sourceId);
+  peers.splice(peers.findIndex(group => group.id === targetId) + (edge === 'after' ? 1 : 0), 0, source);
+  if (peers.every((group, index) => group.id === original[index].id)) return data;
+  // A fresh timestamp for the entire ordered container prevents an older remote
+  // snapshot from restoring part of the previous order, including same-ms edits.
+  const time = Math.max(Date.now(), (data.preferences.updatedAt ?? 0) + 1, ...original.map(group => (group.updatedAt ?? 0) + 1));
+  return { ...data, preferences: { ...data.preferences, updatedAt: time }, groups: data.groups.map(group => {
     const order = peers.findIndex(peer => peer.id === group.id);
-    return order < 0 ? group : { ...group, order, updatedAt: Date.now() };
+    return order < 0 ? group : { ...group, order, updatedAt: time };
   }) };
 }
 export function moveBookmark(data: NavData, id: string, spaceId: string, folderId: string | null, groupId: string | null): NavData {
@@ -112,18 +152,19 @@ export function moveBookmark(data: NavData, id: string, spaceId: string, folderI
   const order = Math.max(-1, ...data.bookmarks.filter(item => item.spaceId === spaceId && item.folderId === folderId && (item.groupId ?? null) === nextGroup).map(item => item.order ?? 0)) + 1;
   return { ...data, bookmarks: data.bookmarks.map(item => item.id === id ? { ...item, spaceId, folderId, groupId: nextGroup, order, updatedAt: Date.now() } : item) };
 }
-export function reorderBookmark(data: NavData, sourceId: string, targetId: string): NavData {
+export function reorderBookmark(data: NavData, sourceId: string, targetId: string, edge: 'before' | 'after' = 'before'): NavData {
   const source = data.bookmarks.find(item => item.id === sourceId);
   const target = data.bookmarks.find(item => item.id === targetId);
   if (!source || !target || source.spaceId !== target.spaceId || source.folderId !== target.folderId) throw new Error('只能在同一文件夹内拖拽排序。');
   if (sourceId === targetId) return data;
-  const moved = moveBookmark(data, sourceId, target.spaceId, target.folderId, target.groupId ?? null);
-  const item = moved.bookmarks.find(bookmark => bookmark.id === sourceId)!;
-  const peers = ordered(moved.bookmarks.filter(bookmark => bookmark.id !== sourceId && bookmark.spaceId === target.spaceId && bookmark.folderId === target.folderId && (bookmark.groupId ?? null) === (target.groupId ?? null)));
-  peers.splice(peers.findIndex(bookmark => bookmark.id === targetId), 0, item);
-  return { ...moved, bookmarks: moved.bookmarks.map(bookmark => {
+  const original = ordered(data.bookmarks.filter(bookmark => bookmark.spaceId === target.spaceId && bookmark.folderId === target.folderId && (bookmark.groupId ?? null) === (target.groupId ?? null)));
+  const peers = original.filter(bookmark => bookmark.id !== sourceId);
+  peers.splice(peers.findIndex(bookmark => bookmark.id === targetId) + (edge === 'after' ? 1 : 0), 0, source);
+  if (peers.length === original.length && peers.every((bookmark, index) => bookmark.id === original[index].id)) return data;
+  const time = Math.max(Date.now(), (data.preferences.updatedAt ?? 0) + 1, (source.updatedAt ?? 0) + 1, ...original.map(bookmark => (bookmark.updatedAt ?? 0) + 1));
+  return { ...data, preferences: { ...data.preferences, updatedAt: time }, bookmarks: data.bookmarks.map(bookmark => {
     const order = peers.findIndex(peer => peer.id === bookmark.id);
-    return order < 0 ? bookmark : { ...bookmark, order, updatedAt: Date.now() };
+    return order < 0 ? bookmark : { ...bookmark, ...(bookmark.id === sourceId && (source.groupId ?? null) !== (target.groupId ?? null) ? { groupId: target.groupId ?? null } : {}), order, updatedAt: time };
   }) };
 }
 export function saveBookmark(data: NavData, bookmark: Bookmark): NavData {
@@ -135,15 +176,26 @@ export function saveBookmark(data: NavData, bookmark: Bookmark): NavData {
   const previous = data.bookmarks.find(item => item.id === bookmark.id);
   if (!previous) assertUniqueId(data, bookmark.id);
   const item: Bookmark = { id: bookmark.id, spaceId: bookmark.spaceId, folderId: bookmark.folderId, icon: bookmark.icon, color: bookmark.color, internalUrl: bookmark.internalUrl, externalUrl: bookmark.externalUrl, name: bookmark.name.trim(), groupId: bookmark.groupId ?? null, order: bookmark.order ?? Math.max(-1, ...data.bookmarks.map(value => value.order ?? 0)) + 1, createdAt: previous?.createdAt ?? Date.now(), updatedAt: Date.now() };
-  return { ...data, bookmarks: previous ? data.bookmarks.map(value => value.id === item.id ? item : value) : [...data.bookmarks, item] };
+  return { ...data, bookmarks: previous ? data.bookmarks.map(value => value.id === item.id ? item : value) : [...data.bookmarks, item], tombstones: removeTombstones(data, [item.id]), preferences: { ...data.preferences, updatedAt: Date.now() } };
 }
-export function removeBookmark(data: NavData, id: string): NavData { return { ...data, bookmarks: data.bookmarks.filter(item => item.id !== id) }; }
+export function removeBookmark(data: NavData, id: string): NavData {
+  return {
+    ...data,
+    bookmarks: data.bookmarks.filter(item => item.id !== id),
+    tombstones: addTombstones(data, [{ id, type: 'bookmark' }]),
+    preferences: { ...data.preferences, updatedAt: Date.now() },
+  };
+}
 export function restoreBookmark(data: NavData, bookmark: Bookmark): NavData {
   assertUniqueId(data, bookmark.id);
   const folderId = data.folders.some(item => item.id === bookmark.folderId && item.spaceId === bookmark.spaceId) ? bookmark.folderId : null;
   assertLocation(data, bookmark.spaceId, folderId);
   const groupId = data.groups.some(item => item.id === bookmark.groupId && item.spaceId === bookmark.spaceId && item.folderId === folderId) ? bookmark.groupId : null;
-  return { ...data, bookmarks: [...data.bookmarks, { ...bookmark, folderId, groupId }] };
+  return {
+    ...data,
+    bookmarks: [...data.bookmarks, { ...bookmark, folderId, groupId }],
+    tombstones: removeTombstones(data, [bookmark.id]),
+  };
 }
 
 export function updateSpace(data: NavData, id: string, patch: Partial<Pick<Space, 'name' | 'icon' | 'view'>>): NavData {
@@ -159,7 +211,11 @@ export function deleteSpace(data: NavData, id: string): NavData {
   const selectedFolders = { ...data.preferences.selectedFolders }; delete selectedFolders[id];
   const keys = new Set([folderKey(id, null), ...data.folders.filter(item => item.spaceId === id).map(item => folderKey(id, item.id))]);
   const clean = <T,>(values: Record<string, T>) => Object.fromEntries(Object.entries(values).filter(([key]) => !keys.has(key)));
-  return { ...data, spaces, folders: data.folders.filter(item => item.spaceId !== id), groups: data.groups.filter(item => item.spaceId !== id), bookmarks: data.bookmarks.filter(item => item.spaceId !== id), preferences: { ...data.preferences, spaceId: data.preferences.spaceId === id ? spaces[0].id : data.preferences.spaceId, selectedFolders, folderViews: clean(data.preferences.folderViews), ungroupedCollapsed: clean(data.preferences.ungroupedCollapsed ?? {}) } };
+  const tombstonesToAdd: { id: string; type: Tombstone['type'] }[] = [{ id, type: 'space' }];
+  for (const f of data.folders.filter(item => item.spaceId === id)) tombstonesToAdd.push({ id: f.id, type: 'folder' });
+  for (const g of data.groups.filter(item => item.spaceId === id)) tombstonesToAdd.push({ id: g.id, type: 'group' });
+  for (const b of data.bookmarks.filter(item => item.spaceId === id)) tombstonesToAdd.push({ id: b.id, type: 'bookmark' });
+  return { ...data, spaces, folders: data.folders.filter(item => item.spaceId !== id), groups: data.groups.filter(item => item.spaceId !== id), bookmarks: data.bookmarks.filter(item => item.spaceId !== id), tombstones: addTombstones(data, tombstonesToAdd), preferences: { ...data.preferences, spaceId: data.preferences.spaceId === id ? spaces[0].id : data.preferences.spaceId, selectedFolders, folderViews: clean(data.preferences.folderViews), ungroupedCollapsed: clean(data.preferences.ungroupedCollapsed ?? {}), updatedAt: Date.now() } };
 }
 function reorder<T extends { id: string }>(items: T[], sourceId: string, targetId: string): T[] {
   const source = items.find(item => item.id === sourceId);
@@ -184,7 +240,12 @@ export function deleteFolder(data: NavData, id: string | null, deleteBookmarks =
   if (selectedFolders[folder.spaceId] === id) selectedFolders[folder.spaceId] = null;
   const rootOrder = Math.max(-1, ...data.bookmarks.filter(item => item.spaceId === folder.spaceId && item.folderId === null && !item.groupId).map(item => item.order ?? 0)) + 1;
   const moving = ordered(data.bookmarks.filter(item => item.folderId === id));
-  return { ...data, folders: data.folders.filter(item => item.id !== id), groups: data.groups.filter(item => item.folderId !== id), bookmarks: deleteBookmarks ? data.bookmarks.filter(item => item.folderId !== id) : data.bookmarks.map(item => item.folderId === id ? { ...item, folderId: null, groupId: null, order: rootOrder + moving.findIndex(peer => peer.id === item.id), updatedAt: Date.now() } : item), preferences: { ...data.preferences, selectedFolders, folderViews, ungroupedCollapsed } };
+  const tombstonesToAdd: { id: string; type: Tombstone['type'] }[] = [{ id: folder.id, type: 'folder' }];
+  for (const g of data.groups.filter(item => item.folderId === id)) tombstonesToAdd.push({ id: g.id, type: 'group' });
+  if (deleteBookmarks) {
+    for (const b of data.bookmarks.filter(item => item.folderId === id)) tombstonesToAdd.push({ id: b.id, type: 'bookmark' });
+  }
+  return { ...data, folders: data.folders.filter(item => item.id !== id), groups: data.groups.filter(item => item.folderId !== id), bookmarks: deleteBookmarks ? data.bookmarks.filter(item => item.folderId !== id) : data.bookmarks.map(item => item.folderId === id ? { ...item, folderId: null, groupId: null, order: rootOrder + moving.findIndex(peer => peer.id === item.id), updatedAt: Date.now() } : item), tombstones: addTombstones(data, tombstonesToAdd), preferences: { ...data.preferences, selectedFolders, folderViews, ungroupedCollapsed, updatedAt: Date.now() } };
 }
 export function reorderFolder(data: NavData, sourceId: string, targetId: string): NavData {
   const source = data.folders.find(item => item.id === sourceId);

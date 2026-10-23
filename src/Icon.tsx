@@ -13,6 +13,8 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     list: <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" />,
     close: <path d="m6 6 12 12M6 18 18 6" />,
     settings: <><path d="m9 3-1 3-3 1-2 5 2 5 3 1 1 3h6l1-3 3-1 2-5-2-5-3-1-1-3H9Z" /><circle cx="12" cy="12" r="3" /></>,
+    cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
+    sync: <><path d="M21.5 2v6h-6M2.5 22v-6h6" /><path d="M20 11.5A8.5 8.5 0 0 0 4.5 9l-2 2M4 12.5A8.5 8.5 0 0 0 19.5 15l2-2" /></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.work}</svg>;
 }

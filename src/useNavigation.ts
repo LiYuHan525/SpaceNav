@@ -1,10 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { createInitialData } from './model.js';
-import type { NavData } from './data.js';
+import { cmiiBookmarks } from './data.js';
+import type { Folder, Group, NavData, Space } from './data.js';
 import { initializeNavigation, loadNavigation, subscribeNavigation, transactNavigation } from './storage.js';
 
 type NavigationUpdate = (current: NavData) => NavData;
+
+function ensureCmiiSpace(data: NavData): NavData {
+  if (data.spaces.some(s => s.id === 'cmii') || data.tombstones?.some(t => t.id === 'cmii')) {
+    return data;
+  }
+  const cmiiSpace: Space = { id: 'cmii', name: 'CMII', icon: 'work' };
+  const cmiiFolder: Folder = { id: 'cmii-secondary-platform', spaceId: 'cmii', name: '二级平台' };
+  const cmiiGroup: Group = {
+    id: 'cmii-group-secondary-platform',
+    spaceId: 'cmii',
+    folderId: 'cmii-secondary-platform',
+    name: '二级平台',
+    order: 0,
+    collapsed: false,
+    view: 'inherit',
+    createdAt: 1730000000000,
+    updatedAt: 1730000000000,
+  };
+  return {
+    ...data,
+    spaces: [cmiiSpace, ...data.spaces],
+    folders: [cmiiFolder, ...data.folders],
+    groups: [cmiiGroup, ...data.groups],
+    bookmarks: [...cmiiBookmarks, ...data.bookmarks],
+    preferences: {
+      ...data.preferences,
+      spaceId: 'cmii',
+      selectedFolders: {
+        ...data.preferences.selectedFolders,
+        cmii: 'cmii-secondary-platform',
+      },
+    },
+  };
+}
 
 function message(reason: unknown): string {
   return reason instanceof Error ? reason.message : String(reason);
@@ -38,7 +73,7 @@ export function useNavigation() {
       const update = pending.current[0];
       let saved: NavData;
       try {
-        saved = await transactNavigation(update);
+        saved = await transactNavigation(update, { skipUnchanged: true });
       } catch (reason) {
         setError('保存失败：' + message(reason) + '。更改仍保留在本页，请重试。');
         setDirty(true);
@@ -82,6 +117,7 @@ export function useNavigation() {
       throw reason;
     }
 
+    if (next === dataRef.current) return;
     dataRef.current = next;
     pending.current.push(update);
     setDataState(next);
@@ -131,6 +167,11 @@ export function useNavigation() {
                 );
               }
               loaded = await initialization.current;
+            }
+            const seeded = ensureCmiiSpace(loaded);
+            if (seeded !== loaded) {
+              loaded = seeded;
+              void transactNavigation(() => seeded);
             }
             if (!active) return;
             if (generation !== requestedGeneration) {
