@@ -1,0 +1,12 @@
+[
+  {
+    "choice": "2",
+    "actual": 2,
+    "passed": true
+  },
+  {
+    "choice": "inherit",
+    "actual": null,
+    "passed": true
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "columns": "1",
+    "actual": 1
+  },
+  {
+    "columns": "2",
+    "actual": 2
+  },
+  {
+    "columns": "3",
+    "actual": 3
+  },
+  {
+    "columns": "4",
+    "actual": 4
+  },
+  {
+    "columns": "auto",
+    "actual": 4
+  }
+]
