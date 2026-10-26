@@ -1,0 +1,155 @@
+{
+  "jpeg": {
+    "ref": {
+      "id": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+      "version": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+      "file": "assets/wallpapers/wallpaper-0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4.jpg",
+      "mime": "image/jpeg"
+    },
+    "width": 3200,
+    "height": 1800,
+    "bytes": 91663,
+    "cacheCount": 2,
+    "blobStored": true
+  },
+  "sync": {
+    "pendingId": "29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61",
+    "oldId": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+    "bookmarksContinueDuringImageFailure": true,
+    "oldReferenceRetained": true,
+    "onlineRetry": true,
+    "imagePutBeforeReference": true,
+    "oldImageRetained": true,
+    "events": [
+      {
+        "method": "PUT",
+        "kind": "json",
+        "bookmarks": 3
+      },
+      {
+        "method": "PUT",
+        "kind": "image",
+        "path": "/SpaceNav/assets/wallpapers/wallpaper-dcb60ccbf0546d9c296c0a2cfa427eb11a52f74d582c576fb616b2ce6d9ca9ee.webp",
+        "bytes": 17568,
+        "status": 503
+      },
+      {
+        "method": "PUT",
+        "kind": "image",
+        "path": "/SpaceNav/assets/wallpapers/wallpaper-dcb60ccbf0546d9c296c0a2cfa427eb11a52f74d582c576fb616b2ce6d9ca9ee.webp",
+        "bytes": 17568,
+        "status": 201
+      },
+      {
+        "method": "PUT",
+        "kind": "image",
+        "path": "/SpaceNav/assets/wallpapers/wallpaper-0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4.jpg",
+        "bytes": 91663,
+        "status": 201
+      },
+      {
+        "method": "PUT",
+        "kind": "json",
+        "wallpaper": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "enabled": true,
+        "bookmarks": 3
+      },
+      {
+        "method": "PUT",
+        "kind": "image",
+        "path": "/SpaceNav/assets/wallpapers/wallpaper-29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61.png",
+        "bytes": 5048127,
+        "status": 503
+      },
+      {
+        "method": "PUT",
+        "kind": "json",
+        "wallpaper": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "enabled": true,
+        "bookmarks": 4
+      },
+      {
+        "method": "PUT",
+        "kind": "image",
+        "path": "/SpaceNav/assets/wallpapers/wallpaper-29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61.png",
+        "bytes": 5048127,
+        "status": 201
+      },
+      {
+        "method": "PUT",
+        "kind": "json",
+        "wallpaper": "29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61",
+        "enabled": true,
+        "bookmarks": 4
+      }
+    ]
+  },
+  "device-b": {
+    "manualPullWithAutoSyncOff": true,
+    "downloadFailureFallback": true,
+    "manualRetry": true,
+    "pullWithoutJsonPublication": true,
+    "refreshWithoutDownload": true,
+    "nativeIndexedDB": {
+      "bytes": 5048127,
+      "blob": true,
+      "width": 3200,
+      "height": 1800
+    }
+  },
+  "layout": {
+    "formats": [
+      {
+        "mime": "image/webp",
+        "bytes": 27730,
+        "blob": true
+      },
+      {
+        "mime": "image/png",
+        "bytes": 5048127,
+        "blob": true
+      }
+    ],
+    "layouts": [
+      {
+        "width": 1440,
+        "height": 900,
+        "noHorizontalOverflow": true
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "themesRetainWallpaper": true
+  },
+  "extension-offline": {
+    "extension": true,
+    "offline": true,
+    "wallpaper": true,
+    "blob": true,
+    "bytes": 27730,
+    "noBinaryInSettings": true,
+    "script": [
+      "theme-init.js",
+      "index-jb9ZFckn.js"
+    ]
+  },
+  "cache-recovery": {
+    "corruptCacheAutoDownloaded": true,
+    "bookmarkCount": 4
+  },
+  "controls": {
+    "unsupportedSvgRejected": true,
+    "oldAssetRetainedOnInvalidUpload": true,
+    "controlBounds": true,
+    "resetKeepsAsset": true,
+    "reEnabledAndRefresh": true,
+    "narrow": {
+      "width": 900,
+      "height": 700,
+      "noHorizontalOverflow": true
+    }
+  }
+}
