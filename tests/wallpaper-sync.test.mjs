@@ -38,6 +38,16 @@ const pngBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0
 const pngId = createHash('sha256').update(pngBytes).digest('hex');
 const pngRef = { id: pngId, version: pngId, file: `assets/wallpapers/wallpaper-${pngId}.png`, mime: 'image/png' };
 const pngBlob = () => new Blob([pngBytes], { type: 'image/png' });
+
+const jpegBytes = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+const jpegId = createHash('sha256').update(jpegBytes).digest('hex');
+const jpegRef = { id: jpegId, version: jpegId, file: `assets/wallpapers/wallpaper-${jpegId}.jpg`, mime: 'image/jpeg' };
+const jpegBlob = () => new Blob([jpegBytes], { type: 'image/jpeg' });
+
+const webpBytes = Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64');
+const webpId = createHash('sha256').update(webpBytes).digest('hex');
+const webpRef = { id: webpId, version: webpId, file: `assets/wallpapers/wallpaper-${webpId}.webp`, mime: 'image/webp' };
+const webpBlob = () => new Blob([webpBytes], { type: 'image/webp' });
 function mockImageDecoder(t) {
   const previous = globalThis.createImageBitmap;
   globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} });
@@ -464,4 +474,86 @@ test('a concurrent metadata retry binds a newly discovered remote wallpaper to t
   assert.equal(result.mergedData.preferences.wallpaperDestination, destination);
   assert.deepEqual(stored.preferences.wallpaper, remote);
   assert.equal(stored.bookmarks[0].name, 'Concurrent local bookmark edit');
+});
+
+test('WebDAV 上传与下载 JPEG 和 WebP 原图保持原始字节与扩展名一致', async t => {
+  mockImageDecoder(t);
+  const uploads = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    uploads.push({ url: String(url), options });
+    if (options.method === 'MKCOL') return new Response(null, { status: 201 });
+    if (options.method === 'PUT') return new Response(null, { status: 201 });
+    if (options.method === 'GET') {
+      const isJpeg = String(url).endsWith('.jpg');
+      const body = isJpeg ? jpegBytes : webpBytes;
+      const type = isJpeg ? 'image/jpeg' : 'image/webp';
+      return new Response(body, { status: 200, headers: { 'Content-Type': type } });
+    }
+    return new Response(null, { status: 404 });
+  });
+
+  // 1. JPEG upload & download
+  await uploadWallpaper(config, jpegRef, jpegBlob());
+  assert.equal(uploads[0].options.headers['Content-Type'], 'image/jpeg');
+  assert.ok(uploads[0].url.endsWith(`assets/wallpapers/wallpaper-${jpegId}.jpg`));
+  assert.deepEqual(Buffer.from(await uploads[0].options.body.arrayBuffer()), jpegBytes);
+
+  const downloadedJpeg = await downloadWallpaper(config, jpegRef);
+  assert.equal(downloadedJpeg.type, 'image/jpeg');
+  assert.deepEqual(Buffer.from(await downloadedJpeg.arrayBuffer()), jpegBytes);
+
+  // 2. WebP upload & download
+  uploads.length = 0;
+  await uploadWallpaper(config, webpRef, webpBlob());
+  assert.equal(uploads[0].options.headers['Content-Type'], 'image/webp');
+  assert.ok(uploads[0].url.endsWith(`assets/wallpapers/wallpaper-${webpId}.webp`));
+  assert.deepEqual(Buffer.from(await uploads[0].options.body.arrayBuffer()), webpBytes);
+
+  const downloadedWebp = await downloadWallpaper(config, webpRef);
+  assert.equal(downloadedWebp.type, 'image/webp');
+  assert.deepEqual(Buffer.from(await downloadedWebp.arrayBuffer()), webpBytes);
+});
+
+test('断网恢复后可正常重试壁纸同步', async () => {
+  const cache = cacheDependencies(jpegBlob());
+  let networkOnline = false;
+  cache.deps.uploadWallpaper = async () => {
+    if (!networkOnline) throw new Error('Network offline');
+    cache.calls.uploads++;
+  };
+  const targetSetting = settings(jpegRef, 30);
+
+  // 1st attempt fails due to network
+  const failed = await syncWallpaperAsset(config, targetSetting, cache.deps);
+  assert.equal(failed.error, 'Network offline');
+  assert.equal(failed.uploaded, undefined);
+  assert.equal(cache.calls.uploads, 0);
+  assert.equal(cache.calls.marks, 0);
+
+  // Network recovers, 2nd attempt succeeds
+  networkOnline = true;
+  const recovered = await syncWallpaperAsset(config, targetSetting, cache.deps);
+  assert.deepEqual(recovered.uploaded, targetSetting);
+  assert.equal(recovered.error, undefined);
+  assert.equal(cache.calls.uploads, 1);
+  assert.equal(cache.calls.marks, 1);
+});
+
+test('三套主题（warm-gray, ocean-glass, graphite-glass）与壁纸同步互不干扰', () => {
+  for (const theme of ['warm-gray', 'ocean-glass', 'graphite-glass']) {
+    const data = pendingData();
+    data.preferences.theme = theme;
+    data.preferences.themeUpdatedAt = 50;
+
+    const payload = extractSyncPayload(data, 100);
+    assert.equal(payload.preferences.theme, theme);
+    assert.deepEqual(payload.preferences.wallpaper, published);
+
+    const remote = remotePayload(published);
+    remote.preferences.theme = theme;
+    remote.preferences.themeUpdatedAt = 60;
+    const merged = smartMerge(data, remote);
+    assert.equal(merged.preferences.theme, theme);
+    assert.deepEqual(merged.preferences.wallpaper, pending);
+  }
 });

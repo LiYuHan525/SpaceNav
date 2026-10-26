@@ -10,6 +10,8 @@ const webpBytes = Uint8Array.from([82, 73, 70, 70, 4, 0, 0, 0, 87, 69, 66, 80]);
 const png = () => new Blob([pngBytes], { type: 'image/png' });
 const webp = () => new Blob([webpBytes], { type: 'image/webp' });
 
+const jpeg = () => new Blob([jpegBytes], { type: 'image/jpeg' });
+
 async function reference(blob, mime = blob.type) {
   const id = createHash('sha256').update(new Uint8Array(await blob.arrayBuffer())).digest('hex');
   const extension = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' }[mime];
@@ -30,24 +32,13 @@ function globals(t, values) {
 // Native decoding/IndexedDB are exercised by browser QA. These stubs verify the
 // pipeline calls native decoders, releases resources, and handles their failures.
 function browser(t, options = {}) {
-  const state = { closed: 0, draws: [], encodes: [], decoded: [] };
-  const canvas = {
-    width: 0,
-    height: 0,
-    getContext: () => options.noContext ? null : { drawImage: (...args) => state.draws.push(args) },
-    toBlob: (callback, mime, quality) => {
-      state.encodes.push({ mime, quality });
-      callback(mime === 'image/webp' ? (options.webp === undefined ? webp() : options.webp) : (options.png === undefined ? png() : options.png));
-    },
-  };
-  state.canvas = canvas;
+  const state = { closed: 0, decoded: [] };
   globals(t, {
     createImageBitmap: async blob => {
       state.decoded.push(blob);
       if (options.decodeError) throw options.decodeError;
       return { width: options.width ?? 6000, height: options.height ?? 4000, close: () => state.closed++ };
     },
-    document: { createElement: tag => { assert.equal(tag, 'canvas'); return canvas; } },
   });
   return state;
 }
@@ -61,10 +52,10 @@ test('image signatures require JPEG, full PNG signature, or RIFF WEBP bytes', ()
   }
 });
 
-test('wallpaper resizing preserves aspect ratio, bounds each dimension, and does not upscale', () => {
-  assert.deepEqual(wallpaperDimensions(6000, 4000), { width: 2160, height: 1440 });
-  assert.deepEqual(wallpaperDimensions(8000, 2000), { width: 2560, height: 640 });
-  assert.deepEqual(wallpaperDimensions(1000, 4000), { width: 360, height: 1440 });
+test('3840×2160 与超过 2560×1440 的高分辨率原图不会缩放，并保留宽高', () => {
+  assert.deepEqual(wallpaperDimensions(3840, 2160), { width: 3840, height: 2160 });
+  assert.deepEqual(wallpaperDimensions(6000, 4000), { width: 6000, height: 4000 });
+  assert.deepEqual(wallpaperDimensions(7680, 4320), { width: 7680, height: 4320 });
   assert.deepEqual(wallpaperDimensions(320, 200), { width: 320, height: 200 });
   for (const size of [[0, 1], [1, -1], [NaN, 1], [1, Infinity]]) assert.throws(() => wallpaperDimensions(...size));
 });
@@ -78,40 +69,46 @@ test('prepare rejects unsupported, oversized, empty, and mislabeled inputs befor
   assert.equal(state.decoded.length, 0);
 });
 
-test('prepare draws within bounds, prefers WebP quality .86, and hashes encoded bytes', async t => {
-  const state = browser(t, { width: 8000, height: 4000 });
-  const result = await prepareWallpaper(png());
-  assert.equal(result.blob.type, 'image/webp');
-  assert.deepEqual(result.ref, await reference(result.blob));
-  assert.deepEqual(state.draws[0].slice(1), [0, 0, 2560, 1280]);
-  assert.deepEqual(state.encodes, [{ mime: 'image/webp', quality: 0.86 }]);
-  assert.equal(state.closed, 1);
-  assert.equal(state.canvas.width, 0);
-  assert.equal(state.canvas.height, 0);
-});
-
-test('prepare falls back to native PNG when WebP cannot be encoded', async t => {
-  const state = browser(t, { webp: null });
-  const result = await prepareWallpaper(png());
-  assert.equal(result.blob.type, 'image/png');
-  assert.deepEqual(result.ref, await reference(result.blob));
-  assert.deepEqual(state.encodes.map(item => item.mime), ['image/webp', 'image/png']);
+test('JPEG 原图保持原格式、原始二进制字节与对应 .jpg 扩展名', async t => {
+  const state = browser(t, { width: 3840, height: 2160 });
+  const input = jpeg();
+  const result = await prepareWallpaper(input);
+  assert.equal(result.ref.mime, 'image/jpeg');
+  assert.ok(result.ref.file.endsWith('.jpg'));
+  assert.deepEqual(Buffer.from(await result.blob.arrayBuffer()), Buffer.from(jpegBytes));
+  assert.equal(result.ref.id, createHash('sha256').update(jpegBytes).digest('hex'));
   assert.equal(state.closed, 1);
 });
 
-test('prepare accepts native PNG fallback returned for an unsupported WebP encoder', async t => {
-  const state = browser(t, { webp: png() });
-  assert.equal((await prepareWallpaper(png())).ref.mime, 'image/png');
-  assert.equal(state.encodes.length, 1);
+test('PNG 原图保持原格式、原始二进制字节与对应 .png 扩展名', async t => {
+  const state = browser(t, { width: 5120, height: 2880 });
+  const input = png();
+  const result = await prepareWallpaper(input);
+  assert.equal(result.ref.mime, 'image/png');
+  assert.ok(result.ref.file.endsWith('.png'));
+  assert.deepEqual(Buffer.from(await result.blob.arrayBuffer()), Buffer.from(pngBytes));
+  assert.equal(result.ref.id, createHash('sha256').update(pngBytes).digest('hex'));
   assert.equal(state.closed, 1);
 });
 
-test('prepare releases decoded image and canvas after encoding failure', async t => {
-  const state = browser(t, { webp: null, png: null });
-  await assert.rejects(prepareWallpaper(png()), /转换失败/);
+test('WebP 原图保持原格式、原始二进制字节与对应 .webp 扩展名', async t => {
+  const state = browser(t, { width: 2560, height: 1440 });
+  const input = webp();
+  const result = await prepareWallpaper(input);
+  assert.equal(result.ref.mime, 'image/webp');
+  assert.ok(result.ref.file.endsWith('.webp'));
+  assert.deepEqual(Buffer.from(await result.blob.arrayBuffer()), Buffer.from(webpBytes));
+  assert.equal(result.ref.id, createHash('sha256').update(webpBytes).digest('hex'));
   assert.equal(state.closed, 1);
-  assert.equal(state.canvas.width, 0);
-  assert.equal(state.canvas.height, 0);
+});
+
+test('原始 SHA-256 计算针对原始二进制字节，不同内容得到不同 Hash', async t => {
+  browser(t);
+  const result1 = await prepareWallpaper(jpeg());
+  const result2 = await prepareWallpaper(png());
+  assert.notEqual(result1.ref.id, result2.ref.id);
+  assert.equal(result1.ref.id, createHash('sha256').update(jpegBytes).digest('hex'));
+  assert.equal(result2.ref.id, createHash('sha256').update(pngBytes).digest('hex'));
 });
 
 test('validation accepts an octet-stream download only after real signature, hash, and decoding checks', async t => {
@@ -174,12 +171,83 @@ test('cache APIs surface IndexedDB failures without writing navigation storage',
   ]) await assert.rejects(action(), /缓存/);
   assert.equal(storageWrites, 0);
 });
-test('prepare releases the decoded image when canvas context creation fails', async t => {
-  const state = browser(t, { noContext: true });
-  await assert.rejects(prepareWallpaper(png()), /处理背景图片/);
-  assert.equal(state.closed, 1);
-  assert.equal(state.canvas.width, 0);
-  assert.equal(state.canvas.height, 0);
+test('IndexedDB 保存与读取的原始字节完全一致，且支持正常读取旧 WebP 缓存', async t => {
+  const store = new Map();
+  const mockDb = {
+    transaction: () => {
+      const tx = {
+        objectStore: () => ({
+          get: key => {
+            const req = { result: store.get(key), onsuccess: null };
+            queueMicrotask(() => req.onsuccess?.({ target: req }));
+            return req;
+          },
+          put: entry => {
+            store.set(entry.key, entry);
+            const req = { onsuccess: null };
+            queueMicrotask(() => req.onsuccess?.({ target: req }));
+            return req;
+          },
+          delete: key => {
+            store.delete(key);
+            const req = { onsuccess: null };
+            queueMicrotask(() => req.onsuccess?.({ target: req }));
+            return req;
+          },
+        }),
+        oncomplete: null,
+        onerror: null,
+        abort() {},
+      };
+      setTimeout(() => tx.oncomplete?.(), 0);
+      return tx;
+    },
+    close() {},
+  };
+  globals(t, {
+    indexedDB: {
+      open: () => {
+        const req = { result: mockDb, onsuccess: null, onupgradeneeded: null };
+        queueMicrotask(() => req.onsuccess?.());
+        return req;
+      },
+    },
+    createImageBitmap: async () => ({ width: 1, height: 1, close() {} }),
+  });
+
+  // 1. JPEG 原图保存与读取
+  const jpegRef = await reference(jpeg(), 'image/jpeg');
+  await putWallpaperBlob(jpegRef, jpeg());
+  const retrievedJpeg = await getWallpaperBlob(jpegRef);
+  assert.ok(retrievedJpeg);
+  assert.equal(retrievedJpeg.type, 'image/jpeg');
+  assert.deepEqual(Buffer.from(await retrievedJpeg.arrayBuffer()), Buffer.from(jpegBytes));
+
+  // 2. PNG 原图保存与读取
+  const pngRef = await reference(png(), 'image/png');
+  await putWallpaperBlob(pngRef, png());
+  const retrievedPng = await getWallpaperBlob(pngRef);
+  assert.ok(retrievedPng);
+  assert.equal(retrievedPng.type, 'image/png');
+  assert.deepEqual(Buffer.from(await retrievedPng.arrayBuffer()), Buffer.from(pngBytes));
+
+  // 3. 旧 WebP 缓存正常读取
+  const webpRef = await reference(webp(), 'image/webp');
+  await putWallpaperBlob(webpRef, webp());
+  const retrievedWebp = await getWallpaperBlob(webpRef);
+  assert.ok(retrievedWebp);
+  assert.equal(retrievedWebp.type, 'image/webp');
+  assert.deepEqual(Buffer.from(await retrievedWebp.arrayBuffer()), Buffer.from(webpBytes));
+});
+
+test('validateWallpaperBlob accepts JPEG, PNG and legacy WebP blobs with correct hashes', async t => {
+  browser(t);
+  const jpegRef = await reference(jpeg(), 'image/jpeg');
+  const pngRef = await reference(png(), 'image/png');
+  const webpRef = await reference(webp(), 'image/webp');
+  await validateWallpaperBlob(jpegRef, jpeg());
+  await validateWallpaperBlob(pngRef, png());
+  await validateWallpaperBlob(webpRef, webp());
 });
 
 test('Image fallback releases its object URL after decoding fails', async t => {

@@ -3,8 +3,6 @@ import type { WallpaperRef } from './wallpaperModel.js';
 
 type WallpaperMime = WallpaperRef['mime'];
 export const MAX_WALLPAPER_BYTES = 15 * 1024 * 1024;
-const MAX_WIDTH = 2560;
-const MAX_HEIGHT = 1440;
 const supportedMimes: WallpaperMime[] = ['image/jpeg', 'image/png', 'image/webp'];
 const extensions: Record<WallpaperMime, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -17,8 +15,7 @@ export function wallpaperMimeFromBytes(bytes: Uint8Array): WallpaperMime | null 
 
 export function wallpaperDimensions(width: number, height: number): { width: number; height: number } {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) throw new Error('背景图片尺寸无效。');
-  const scale = Math.min(1, MAX_WIDTH / width, MAX_HEIGHT / height);
-  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+  return { width: Math.round(width), height: Math.round(height) };
 }
 
 function assertSize(blob: Blob): void {
@@ -65,39 +62,30 @@ async function decodeImage(blob: Blob): Promise<DecodedImage> {
   }
 }
 
-function canvasBlob(canvas: HTMLCanvasElement, mime: WallpaperMime, quality?: number): Promise<Blob | null> {
-  return new Promise((resolve, reject) => {
-    try { canvas.toBlob(resolve, mime, quality); } catch (error) { reject(error); }
-  });
-}
-
 export async function prepareWallpaper(file: File | Blob): Promise<{ ref: WallpaperRef; blob: Blob }> {
   assertSize(file);
-  if (!supportedMimes.includes(file.type as WallpaperMime)) throw new Error('背景图片仅支持 JPEG、PNG 和 WebP。');
-  await assertSignature(file, file.type as WallpaperMime);
-  const decoded = await decodeImage(file);
-  let canvas: HTMLCanvasElement | undefined;
+  if (file.type && !supportedMimes.includes(file.type as WallpaperMime) && file.type !== 'application/octet-stream') {
+    throw new Error('背景图片仅支持 JPEG、PNG 和 WebP。');
+  }
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const actualMime = wallpaperMimeFromBytes(header);
+  if (!actualMime || !supportedMimes.includes(actualMime)) {
+    throw new Error('背景图片仅支持 JPEG、PNG 和 WebP。');
+  }
+  if (file.type && file.type !== 'application/octet-stream' && file.type !== actualMime) {
+    throw new Error('背景图片内容与文件类型不符。');
+  }
+  const decoded = await decodeImage(file.type === actualMime ? file : new Blob([file], { type: actualMime }));
   try {
-    const dimensions = wallpaperDimensions(decoded.width, decoded.height);
-    canvas = document.createElement('canvas');
-    canvas.width = dimensions.width;
-    canvas.height = dimensions.height;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('当前环境无法处理背景图片。');
-    context.drawImage(decoded.source, 0, 0, dimensions.width, dimensions.height);
-    let blob = await canvasBlob(canvas, 'image/webp', 0.86).catch(() => null);
-    if (!blob || !['image/webp', 'image/png'].includes(blob.type)) blob = await canvasBlob(canvas, 'image/png');
-    if (!blob || !['image/webp', 'image/png'].includes(blob.type)) throw new Error('背景图片转换失败。');
-    const mime = blob.type as WallpaperMime;
-    await assertSignature(blob, mime);
-    const id = await sha256(blob);
-    const ref: WallpaperRef = { id, version: id, mime, file: `assets/wallpapers/wallpaper-${id}.${extensions[mime]}` };
-    wallpaperFile(ref);
-    return { ref, blob };
+    wallpaperDimensions(decoded.width, decoded.height);
   } finally {
     decoded.close();
-    if (canvas) { canvas.width = 0; canvas.height = 0; }
   }
+  const blob = file.type === actualMime ? file : new Blob([file], { type: actualMime });
+  const id = await sha256(blob);
+  const ref: WallpaperRef = { id, version: id, mime: actualMime, file: `assets/wallpapers/wallpaper-${id}.${extensions[actualMime]}` };
+  wallpaperFile(ref);
+  return { ref, blob };
 }
 
 export async function validateWallpaperBlob(ref: WallpaperRef, blob: Blob): Promise<void> {
