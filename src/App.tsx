@@ -868,6 +868,6 @@ export default function App() {
       <button className="danger-text" onClick={() => setEditor(manage.kind === 'space' ? { kind: 'deleteSpace', spaceId: manage.id } : { kind: 'deleteFolder', folderId: manage.id })}>删除</button>
     </div></div>}
     {editor && <NavigationDialog editor={editor} data={data} spaceId={spaceId} folderId={folderId} onClose={() => setEditor(null)} onSave={saveDialog} />}
-    {showWebDav && <WebDavDialog onWallpaperSync={config => wallpaper.requestSync(config)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => retainNewerDisplay(current, updated))} onNotify={msg => setNotice(msg)} />}
+    {showWebDav && <WebDavDialog onWallpaperSync={(config, snapshot, forcePublish = true) => wallpaper.requestSync(config, forcePublish, snapshot)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => retainNewerDisplay(current, updated))} onNotify={msg => setNotice(msg)} />}
   </div>;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { NavData } from './data.js';
+import type { NavData, WallpaperSettings } from './data.js';
 import { Icon } from './Icon.js';
 import {
   loadLastSyncTime,
@@ -28,7 +28,7 @@ export function WebDavDialog({
   data: NavData;
   onClose: () => void;
   onApplyData: (newData: NavData) => void;
-  onWallpaperSync?: (config: WebDavConfig) => void;
+  onWallpaperSync?: (config: WebDavConfig, snapshot?: WallpaperSettings, forcePublish?: boolean) => void;
   onNotify: (msg: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -137,7 +137,7 @@ export function WebDavDialog({
       }
 
       await saveWebDavConfig(config);
-      onWallpaperSync?.(config);
+      if (mode !== 'pull') onWallpaperSync?.(config);
       const result = await syncWebDav(config, data, {
         mode,
         lastSyncTime: lastSync ?? undefined,
@@ -158,6 +158,11 @@ export function WebDavDialog({
 
       if (result.mergedData) {
         onApplyData(result.mergedData);
+        // Use the pulled snapshot: React has not rendered the new data yet.
+        // A pull downloads the asset without initiating another JSON publication.
+        if (result.mergedData.preferences.wallpaper?.asset) {
+          onWallpaperSync?.(config, result.mergedData.preferences.wallpaper, false);
+        }
       }
 
       setTestResult({ ok: true, message: result.message });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { NavData, WallpaperRef } from './data';
+import type { NavData, WallpaperRef, WallpaperSettings } from './data';
 import { acknowledgeWallpaper, sameWallpaperAsset, updateWallpaper, wallpaperAssetKey, wallpaperDestinationKey, WALLPAPER_DEFAULTS } from './wallpaperModel';
 import { getWallpaperBlob, pruneWallpaperCache, putWallpaperBlob } from './wallpaperCache';
 import { prepareWallpaper } from './wallpaperImage';
@@ -55,8 +55,7 @@ export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<Nav
     if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) chrome.storage.onChanged.addListener(chromeStorage);
     return () => { window.removeEventListener('online', wake); window.removeEventListener('focus', wake); window.removeEventListener('spacenav:webdav-config', wake); window.removeEventListener('storage', storage); if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) chrome.storage.onChanged.removeListener(chromeStorage); };
   }, []);
-  const requestSync = useCallback((config: WebDavConfig, forcePublish = true) => {
-    const snapshot = latest.current.preferences.wallpaper;
+  const requestSync = useCallback((config: WebDavConfig, forcePublish = true, snapshot: WallpaperSettings | undefined = latest.current.preferences.wallpaper) => {
     if (!snapshot?.asset) return;
     const destination = wallpaperDestinationKey(resolveWebDavUrls(config).targetDirUrl, config.username);
     const key = `${destination}:${wallpaperAssetKey(snapshot.asset)}`;

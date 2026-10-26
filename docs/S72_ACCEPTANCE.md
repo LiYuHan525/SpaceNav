@@ -1,5 +1,7 @@
 # S7.2 自定义壁纸与搜索引擎优化验收
 
+> 版本说明：本文记录初始提交 `ec0efa0` 的历史实现。图片缩放与 WebP 重编码已由 S7.2.1 原图保存取代，当前实现以 [S721_ACCEPTANCE.md](S721_ACCEPTANCE.md) 为准；最新修复、测试边界及待验收项目见 [S72_FOLLOWUP_ACCEPTANCE.md](S72_FOLLOWUP_ACCEPTANCE.md)。
+
 日期：2026-10-26。基线基于已提交的 S7.1 主题系统（7bfacfa），本轮实现自定义壁纸系统与搜索引擎快捷集成，复用现有主题与 WebDAV 基础设施。
 
 ## 功能与入口
