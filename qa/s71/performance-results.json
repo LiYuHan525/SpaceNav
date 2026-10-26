@@ -1,0 +1,17 @@
+{
+  "bookmarks": 500,
+  "metrics": {
+    "LayoutDuration": 0.026267,
+    "RecalcStyleDuration": 0.017541,
+    "ScriptDuration": 0.061733,
+    "TaskDuration": 0.175948,
+    "JSHeapUsedSize": 8344084
+  },
+  "blurredContainers": [
+    "top-area",
+    "workspace"
+  ],
+  "searchAndModeSwitchPassed": true,
+  "frameRateMeasured": false,
+  "note": "Synthetic local fixture; requestAnimationFrame sampling timed out, not an FPS or GPU benchmark."
+}

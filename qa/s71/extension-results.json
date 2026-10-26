@@ -1,0 +1,22 @@
+{
+  "extension": "ahaccjjplmgpedlnbkleicggonifnppc",
+  "themes": [
+    {
+      "theme": "warm-gray",
+      "persistedInChromeStorage": true,
+      "refreshPassed": true
+    },
+    {
+      "theme": "ocean-glass",
+      "persistedInChromeStorage": true,
+      "refreshPassed": true
+    },
+    {
+      "theme": "graphite-glass",
+      "persistedInChromeStorage": true,
+      "refreshPassed": true
+    }
+  ],
+  "originalThemeRestored": true,
+  "externalBootScriptLoaded": true
+}
