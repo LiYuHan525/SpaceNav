@@ -1,4 +1,21 @@
-.display-popover { position: fixed; z-index: 150; width: 300px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; color: var(--text-secondary); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 9px; box-shadow: var(--dropdown-shadow); font-size: 12px; }
+.display-popover {
+  position: fixed;
+  z-index: 150;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  color: var(--text-secondary);
+  background: var(--dropdown-surface, var(--dropdown-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  border: 1px solid var(--dropdown-border);
+  border-radius: 12px;
+  box-shadow: var(--dropdown-highlight, none), var(--dropdown-shadow);
+  font-size: 12px;
+}
 .display-popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .display-popover-heading strong { color: var(--text-primary); font-size: 13px; }
 .display-fields { border: 0; padding: 0; margin: 0; min-width: 0; }

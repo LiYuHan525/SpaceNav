@@ -9,6 +9,19 @@
 .wallpaper-help { font-size: 11px; color: var(--text-muted); line-height: 1.6; overflow-wrap: anywhere; }
 [data-wallpaper="true"] body::before { inset: calc(-1 * var(--app-bg-blur, 0px)); background-image: var(--wallpaper-image), var(--app-bg-gradient, none); filter: brightness(var(--wallpaper-brightness, .75)) blur(var(--app-bg-blur, 6px)); }
 [data-wallpaper="true"] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; background: rgb(0 0 0 / var(--wallpaper-overlay, .3)); }
-/* Keep dark-theme text readable even with a white image and the mask at zero. */
-[data-wallpaper="true"][data-theme="ocean-glass"] { --glass-panel-bg: rgba(23,31,35,.82); --top-area-bg: rgba(22,35,41,.82); }
-[data-wallpaper="true"][data-theme="graphite-glass"] { --glass-panel-bg: rgba(29,32,37,.82); --top-area-bg: rgba(28,33,40,.82); }
+/* Liquid Glass wallpaper integration: balanced translucency with guaranteed text contrast */
+[data-wallpaper="true"][data-theme="ocean-glass"] {
+  --glass-panel-bg: rgba(21, 30, 35, 0.74);
+  --glass-sidebar-bg: rgba(16, 24, 28, 0.60);
+  --top-area-bg: rgba(20, 31, 37, 0.72);
+  --glass-blur: blur(28px) saturate(135%);
+  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+[data-wallpaper="true"][data-theme="graphite-glass"] {
+  --glass-panel-bg: rgba(26, 30, 36, 0.74);
+  --glass-sidebar-bg: rgba(20, 24, 29, 0.60);
+  --top-area-bg: rgba(25, 29, 35, 0.72);
+  --glass-blur: blur(28px) saturate(125%);
+  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+

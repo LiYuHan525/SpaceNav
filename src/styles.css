@@ -6,10 +6,12 @@
   --app-bg-gradient: linear-gradient(135deg, #253D40 0%, #17252E 50%, #30484A 100%);
   --app-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
 
+  /* Typography */
   --text-primary: #E4ECEA;
   color-scheme: dark;
   --text-secondary: #C5D8D3;
   --text-muted: #C0D4CF;
+  --text-hint: #9FB8B8;
   --status-error: #FFB4BB;
   --status-success: #9ADFC3;
   --status-error-bg: rgba(184, 78, 89, 0.18);
@@ -18,67 +20,87 @@
   --status-success-border: rgba(154, 223, 195, 0.35);
   --text-inverse: #171F23;
 
+  /* Accent */
   --accent-color: #78B8AD;
   --accent-hover: #8EC7BE;
   --accent-active-bg: rgba(120, 184, 173, 0.18);
   --accent-active-border: rgba(120, 184, 173, 0.35);
 
-  --top-area-bg: rgba(22, 35, 41, 0.65);
-  --top-area-border: rgba(255, 255, 255, 0.14);
-  --top-area-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  /* Level 1: Top Navigation */
+  --top-area-bg: rgba(20, 32, 38, 0.65);
+  --top-area-border: rgba(255, 255, 255, 0.12);
+  --top-area-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --top-area-text: #E4ECEA;
   --top-area-text-muted: #9FB8B8;
 
-  --glass-panel-bg: rgba(255, 255, 255, 0.07);
-  --glass-panel-border: rgba(255, 255, 255, 0.14);
-  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  --glass-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
-  --glass-blur: blur(20px) saturate(140%);
+  /* Level 1: Workspace & Sidebar */
+  --glass-panel-bg: rgba(255, 255, 255, 0.055);
+  --glass-panel-border: rgba(255, 255, 255, 0.11);
+  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --glass-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.30), 0 2px 6px rgba(0, 0, 0, 0.12);
+  --glass-blur: blur(24px) saturate(140%);
 
-  --glass-sidebar-bg: rgba(18, 28, 33, 0.45);
-  --glass-sidebar-border: rgba(255, 255, 255, 0.09);
+  --glass-sidebar-bg: rgba(16, 25, 30, 0.40);
+  --glass-sidebar-border: rgba(255, 255, 255, 0.08);
 
-  --card-bg: rgba(255, 255, 255, 0.04);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --card-hover-bg: rgba(255, 255, 255, 0.11);
-  --card-hover-border: rgba(255, 255, 255, 0.22);
-  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  /* Level 2: Cards & Controls */
+  --card-bg: rgba(255, 255, 255, 0.045);
+  --card-border: rgba(255, 255, 255, 0.07);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --card-hover-bg: rgba(255, 255, 255, 0.095);
+  --card-hover-border: rgba(255, 255, 255, 0.18);
+  --card-hover-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  --card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
 
   --item-hover-bg: rgba(255, 255, 255, 0.08);
   --item-active-bg: rgba(120, 184, 173, 0.18);
   --item-active-border: rgba(120, 184, 173, 0.35);
   --item-active-text: #E4ECEA;
 
-  --search-row-bg: rgba(15, 25, 30, 0.7);
-  --search-row-border: rgba(255, 255, 255, 0.14);
+  --search-row-bg: rgba(14, 23, 28, 0.62);
+  --search-row-border: rgba(255, 255, 255, 0.11);
+  --search-row-highlight: inset 0 1px 2px rgba(0, 0, 0, 0.22);
   --search-row-text: #E4ECEA;
   --search-row-placeholder: #7C9696;
 
-  --dropdown-bg: #1c262b;
-  --dropdown-border: rgba(255, 255, 255, 0.14);
+  /* Level 3: Elevated Overlays, Popups & Dialogs */
+  --dropdown-bg: #182328;
+  --dropdown-surface: rgba(22, 33, 38, 0.88);
+  --dropdown-border: rgba(255, 255, 255, 0.12);
+  --dropdown-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --dropdown-blur: blur(28px) saturate(140%);
   --dropdown-item-hover: rgba(255, 255, 255, 0.08);
   --dropdown-item-selected: rgba(120, 184, 173, 0.20);
-  --dropdown-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --dropdown-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.20);
 
-  --dialog-bg: #1c262b;
-  --dialog-border: rgba(255, 255, 255, 0.16);
-  --dialog-backdrop: rgba(10, 15, 18, 0.75);
-  --dialog-input-bg: rgba(0, 0, 0, 0.3);
-  --dialog-input-border: rgba(255, 255, 255, 0.14);
+  --dialog-bg: #182328;
+  --dialog-surface: rgba(21, 31, 36, 0.92);
+  --dialog-border: rgba(255, 255, 255, 0.14);
+  --dialog-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --dialog-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --dialog-backdrop: rgba(10, 15, 18, 0.70);
+  --dialog-input-bg: rgba(0, 0, 0, 0.28);
+  --dialog-input-border: rgba(255, 255, 255, 0.12);
 
-  --button-default-bg: rgba(255, 255, 255, 0.08);
-  --button-default-border: rgba(255, 255, 255, 0.14);
-  --button-default-hover: rgba(255, 255, 255, 0.14);
+  --button-default-bg: rgba(255, 255, 255, 0.07);
+  --button-default-border: rgba(255, 255, 255, 0.12);
+  --button-default-hover: rgba(255, 255, 255, 0.13);
   --button-default-text: #E4ECEA;
 
   --space-pill-bg: rgba(255, 255, 255, 0.06);
-  --space-pill-hover: rgba(255, 255, 255, 0.12);
-  --space-pill-active-bg: #E4ECEA;
-  --space-pill-active-text: #171F23;
+  --space-pill-border: rgba(255, 255, 255, 0.08);
+  --space-pill-hover: rgba(255, 255, 255, 0.11);
+  --space-pill-active-bg: rgba(120, 184, 173, 0.20);
+  --space-pill-active-border: rgba(120, 184, 173, 0.40);
+  --space-pill-active-text: #E4ECEA;
+  --space-pill-active-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.20);
 
-  --network-btn-bg: rgba(0, 0, 0, 0.35);
-  --network-btn-active: rgba(255, 255, 255, 0.18);
-  --network-btn-border: rgba(255, 255, 255, 0.12);
+  --network-btn-bg: rgba(12, 20, 24, 0.45);
+  --network-btn-border: rgba(255, 255, 255, 0.10);
+  --network-btn-active: rgba(120, 184, 173, 0.22);
+  --network-btn-active-border: rgba(120, 184, 173, 0.40);
+  --network-btn-active-text: #E4ECEA;
 }
 
 [data-theme="graphite-glass"] {
@@ -89,73 +111,95 @@
   --app-bg-gradient: linear-gradient(135deg, #353B42 0%, #222832 50%, #41464B 100%);
   --app-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
 
+  /* Typography */
   --text-primary: #E3E6E8;
   color-scheme: dark;
   --text-secondary: #D1D7DE;
   --text-muted: #CCD4DC;
+  --text-hint: #AAB3BD;
   --text-inverse: #1D2025;
 
+  /* Accent */
   --accent-color: #92A9BB;
   --accent-hover: #A8BFD0;
   --accent-active-bg: rgba(146, 169, 187, 0.18);
   --accent-active-border: rgba(146, 169, 187, 0.35);
 
-  --top-area-bg: rgba(28, 33, 40, 0.65);
-  --top-area-border: rgba(255, 255, 255, 0.12);
-  --top-area-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  /* Level 1: Top Navigation */
+  --top-area-bg: rgba(26, 31, 38, 0.65);
+  --top-area-border: rgba(255, 255, 255, 0.11);
+  --top-area-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
   --top-area-text: #E3E6E8;
   --top-area-text-muted: #AAB3BD;
 
-  --glass-panel-bg: rgba(255, 255, 255, 0.07);
-  --glass-panel-border: rgba(255, 255, 255, 0.12);
-  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --glass-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
-  --glass-blur: blur(20px) saturate(130%);
+  /* Level 1: Workspace & Sidebar */
+  --glass-panel-bg: rgba(255, 255, 255, 0.055);
+  --glass-panel-border: rgba(255, 255, 255, 0.10);
+  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --glass-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.14);
+  --glass-blur: blur(24px) saturate(130%);
 
-  --glass-sidebar-bg: rgba(20, 24, 30, 0.45);
-  --glass-sidebar-border: rgba(255, 255, 255, 0.08);
+  --glass-sidebar-bg: rgba(18, 22, 28, 0.40);
+  --glass-sidebar-border: rgba(255, 255, 255, 0.07);
 
-  --card-bg: rgba(255, 255, 255, 0.04);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --card-hover-bg: rgba(255, 255, 255, 0.11);
-  --card-hover-border: rgba(255, 255, 255, 0.20);
-  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  /* Level 2: Cards & Controls */
+  --card-bg: rgba(255, 255, 255, 0.045);
+  --card-border: rgba(255, 255, 255, 0.07);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --card-hover-bg: rgba(255, 255, 255, 0.095);
+  --card-hover-border: rgba(255, 255, 255, 0.17);
+  --card-hover-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  --card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
 
   --item-hover-bg: rgba(255, 255, 255, 0.08);
   --item-active-bg: rgba(146, 169, 187, 0.18);
   --item-active-border: rgba(146, 169, 187, 0.35);
   --item-active-text: #E3E6E8;
 
-  --search-row-bg: rgba(18, 22, 28, 0.7);
-  --search-row-border: rgba(255, 255, 255, 0.12);
+  --search-row-bg: rgba(17, 21, 26, 0.62);
+  --search-row-border: rgba(255, 255, 255, 0.10);
+  --search-row-highlight: inset 0 1px 2px rgba(0, 0, 0, 0.22);
   --search-row-text: #E3E6E8;
   --search-row-placeholder: #828C98;
 
-  --dropdown-bg: #22272e;
-  --dropdown-border: rgba(255, 255, 255, 0.12);
+  /* Level 3: Elevated Overlays, Popups & Dialogs */
+  --dropdown-bg: #1E232A;
+  --dropdown-surface: rgba(27, 33, 40, 0.88);
+  --dropdown-border: rgba(255, 255, 255, 0.11);
+  --dropdown-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --dropdown-blur: blur(28px) saturate(130%);
   --dropdown-item-hover: rgba(255, 255, 255, 0.08);
   --dropdown-item-selected: rgba(146, 169, 187, 0.20);
-  --dropdown-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --dropdown-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.20);
 
-  --dialog-bg: #22272e;
-  --dialog-border: rgba(255, 255, 255, 0.14);
-  --dialog-backdrop: rgba(10, 12, 16, 0.75);
-  --dialog-input-bg: rgba(0, 0, 0, 0.3);
-  --dialog-input-border: rgba(255, 255, 255, 0.12);
+  --dialog-bg: #1E232A;
+  --dialog-surface: rgba(26, 31, 38, 0.92);
+  --dialog-border: rgba(255, 255, 255, 0.13);
+  --dialog-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --dialog-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --dialog-backdrop: rgba(10, 12, 16, 0.70);
+  --dialog-input-bg: rgba(0, 0, 0, 0.28);
+  --dialog-input-border: rgba(255, 255, 255, 0.11);
 
-  --button-default-bg: rgba(255, 255, 255, 0.08);
-  --button-default-border: rgba(255, 255, 255, 0.12);
-  --button-default-hover: rgba(255, 255, 255, 0.14);
+  --button-default-bg: rgba(255, 255, 255, 0.07);
+  --button-default-border: rgba(255, 255, 255, 0.11);
+  --button-default-hover: rgba(255, 255, 255, 0.13);
   --button-default-text: #E3E6E8;
 
   --space-pill-bg: rgba(255, 255, 255, 0.06);
-  --space-pill-hover: rgba(255, 255, 255, 0.12);
-  --space-pill-active-bg: #E3E6E8;
-  --space-pill-active-text: #1D2025;
+  --space-pill-border: rgba(255, 255, 255, 0.08);
+  --space-pill-hover: rgba(255, 255, 255, 0.11);
+  --space-pill-active-bg: rgba(146, 169, 187, 0.20);
+  --space-pill-active-border: rgba(146, 169, 187, 0.40);
+  --space-pill-active-text: #E3E6E8;
+  --space-pill-active-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
-  --network-btn-bg: rgba(0, 0, 0, 0.35);
-  --network-btn-active: rgba(255, 255, 255, 0.18);
-  --network-btn-border: rgba(255, 255, 255, 0.12);
+  --network-btn-bg: rgba(14, 18, 23, 0.45);
+  --network-btn-border: rgba(255, 255, 255, 0.10);
+  --network-btn-active: rgba(146, 169, 187, 0.22);
+  --network-btn-active-border: rgba(146, 169, 187, 0.40);
+  --network-btn-active-text: #E3E6E8;
 }
 
 [data-theme="warm-gray"] {
@@ -170,6 +214,7 @@
   color-scheme: light;
   --text-secondary: #59665D;
   --text-muted: #59665D;
+  --text-hint: #59665D;
   --status-error: #A33543;
   --status-success: #286846;
   --status-error-bg: #F5E6E7;
@@ -200,9 +245,12 @@
 
   --card-bg: #FAF9F6;
   --card-border: #D9DED5;
+  --card-highlight: none;
   --card-hover-bg: #F3F4EE;
   --card-hover-border: #C8CFCE;
+  --card-hover-highlight: none;
   --card-shadow: 0 2px 6px rgba(53, 68, 61, 0.04);
+  --card-hover-shadow: 0 4px 12px rgba(53, 68, 61, 0.08);
 
   --item-hover-bg: #EDEFE8;
   --item-active-bg: rgba(100, 138, 118, 0.14);
@@ -211,17 +259,24 @@
 
   --search-row-bg: #293431;
   --search-row-border: #44534F;
+  --search-row-highlight: none;
   --search-row-text: #FAF9F6;
   --search-row-placeholder: #8A9692;
 
   --dropdown-bg: #FAF9F6;
+  --dropdown-surface: #FAF9F6;
   --dropdown-border: #D9DED5;
+  --dropdown-highlight: none;
+  --dropdown-blur: none;
   --dropdown-item-hover: #F0F2EB;
   --dropdown-item-selected: rgba(100, 138, 118, 0.15);
   --dropdown-shadow: 0 12px 30px rgba(53, 68, 61, 0.12);
 
   --dialog-bg: #FAF9F6;
+  --dialog-surface: #FAF9F6;
   --dialog-border: #D9DED5;
+  --dialog-highlight: none;
+  --dialog-shadow: 0 16px 40px rgba(53, 68, 61, 0.16);
   --dialog-backdrop: rgba(53, 66, 62, 0.45);
   --dialog-input-bg: #FFFFFF;
   --dialog-input-border: #D9DED5;
@@ -232,13 +287,18 @@
   --button-default-text: #35443D;
 
   --space-pill-bg: #293431;
+  --space-pill-border: transparent;
   --space-pill-hover: #3E4D49;
   --space-pill-active-bg: #FAF9F6;
+  --space-pill-active-border: transparent;
   --space-pill-active-text: #35423E;
+  --space-pill-active-highlight: none;
 
   --network-btn-bg: #252F2D;
   --network-btn-active: #485854;
   --network-btn-border: #3E4D49;
+  --network-btn-active-border: transparent;
+  --network-btn-active-text: #FAF9F6;
 }
 
 * { box-sizing: border-box; }
@@ -282,7 +342,7 @@ button svg { flex-shrink: 0; }
   -webkit-backdrop-filter: var(--glass-blur);
   color: var(--top-area-text);
   border: 1px solid var(--top-area-border);
-  box-shadow: var(--top-area-highlight);
+  box-shadow: var(--top-area-highlight), 0 8px 24px rgba(0, 0, 0, 0.18);
   border-radius: 14px;
   flex-shrink: 0;
 }
@@ -290,7 +350,7 @@ button svg { flex-shrink: 0; }
 .space-strip { display: flex; gap: 8px; align-items: center; min-width: 0; max-width: min(440px, 32vw); }
 .spaces { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; margin-bottom: -2px; scrollbar-width: thin; scrollbar-color: var(--text-muted) transparent; }
 .space-pill {
-  border: 1px solid transparent;
+  border: 1px solid var(--space-pill-border, transparent);
   background: var(--space-pill-bg);
   color: var(--top-area-text);
   display: grid;
@@ -300,9 +360,12 @@ button svg { flex-shrink: 0; }
   width: 48px;
   height: 32px;
   flex-shrink: 0;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
-.space-pill:hover { background: var(--space-pill-hover); }
+.space-pill:hover {
+  background: var(--space-pill-hover);
+  border-color: var(--top-area-border);
+}
 .space-pill.active {
   display: flex;
   align-items: center;
@@ -313,6 +376,8 @@ button svg { flex-shrink: 0; }
   max-width: 200px;
   padding: 6px 12px;
   background: var(--space-pill-active-bg);
+  border: 1px solid var(--space-pill-active-border, transparent);
+  box-shadow: var(--space-pill-active-highlight, none);
   color: var(--space-pill-active-text);
   font-size: 13px;
   line-height: 18px;
@@ -329,9 +394,9 @@ button svg { flex-shrink: 0; }
   border-radius: 50%;
   display: grid;
   place-items: center;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.add-space:hover { background: var(--space-pill-hover); }
+.add-space:hover { background: var(--space-pill-hover); border-color: var(--accent-color); }
 
 /* Network Control */
 .network-control {
@@ -340,21 +405,28 @@ button svg { flex-shrink: 0; }
   background: var(--network-btn-bg);
   padding: 2px;
   border: 1px solid var(--network-btn-border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
   border-radius: 30px;
 }
 .network-control button {
-  border: 0;
+  border: 1px solid transparent;
   background: none;
   color: var(--top-area-text-muted);
   padding: 5px 14px;
   border-radius: 24px;
   font-size: 12px;
   line-height: 18px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.network-control button:hover:not([aria-pressed="true"]) {
+  color: var(--top-area-text);
+  background: var(--space-pill-hover);
 }
 .network-control button[aria-pressed="true"] {
   background: var(--network-btn-active);
-  color: #ffffff;
+  border-color: var(--network-btn-active-border, transparent);
+  color: var(--network-btn-active-text, #ffffff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   font-weight: 600;
 }
 
@@ -372,14 +444,16 @@ button svg { flex-shrink: 0; }
   width: 290px;
   max-width: calc(100vw - 32px);
   padding: 16px;
-  background: var(--dropdown-bg);
+  background: var(--dropdown-surface, var(--dropdown-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
   border: 1px solid var(--dropdown-border);
-  border-radius: 12px;
+  border-radius: 14px;
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.8;
   z-index: 50;
-  box-shadow: var(--dropdown-shadow);
+  box-shadow: var(--dropdown-highlight, none), var(--dropdown-shadow);
 }
 .settings-panel strong { color: var(--text-primary); font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
 .settings-panel p:last-child { margin-bottom: 0; }
@@ -508,9 +582,14 @@ button svg { flex-shrink: 0; }
   color: var(--search-row-text);
   min-width: 0;
   width: 100%;
+  box-shadow: var(--search-row-highlight, none);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .search-row.dropdown-active { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; border-color: var(--accent-color); }
-.search-row:focus-within { border-color: var(--accent-color); }
+.search-row:focus-within {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-active-bg), var(--search-row-highlight, none);
+}
 .search-row input { width: 100%; min-width: 0; background: none; border: 0; outline: none; color: var(--search-row-text); height: 100%; font-size: 12px; }
 .search-row input::placeholder { color: var(--search-row-placeholder); }
 .search-row select { max-width: 155px; background: var(--search-row-bg); color: var(--search-row-text); border: 0; border-left: 1px solid var(--search-row-border); padding-left: 8px; font-size: 11px; }
@@ -621,16 +700,17 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--card-border
   color: var(--text-primary);
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--card-highlight, none), var(--card-shadow);
   border-radius: 10px;
   display: flex;
   align-items: center;
   font-family: inherit;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 .bookmark-card:hover {
   background: var(--card-hover-bg);
   border-color: var(--card-hover-border);
+  box-shadow: var(--card-hover-highlight, none), var(--card-hover-shadow);
   transform: translateY(-1px);
 }
 .grid .bookmark-card { flex-direction: column; text-align: center; padding: 10px; min-height: 104px; gap: 8px; border-color: var(--card-border); }
@@ -711,11 +791,13 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--card-border
   bottom: 35px;
   left: 50%;
   transform: translateX(-50%);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 12px 20px;
-  background: var(--dialog-bg);
+  background: var(--dialog-surface, var(--dialog-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
   border: 1px solid var(--dialog-border);
-  box-shadow: var(--dropdown-shadow);
+  box-shadow: var(--dialog-highlight, none), var(--dropdown-shadow);
   color: var(--text-primary);
   font-size: 13px;
   z-index: 100;
@@ -728,13 +810,15 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--card-border
 /* Dialogs */
 dialog {
   border: 1px solid var(--dialog-border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 28px;
   width: 520px;
   max-width: calc(100vw - 32px);
-  background: var(--dialog-bg);
+  background: var(--dialog-surface, var(--dialog-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
   color: var(--text-primary);
-  box-shadow: var(--dropdown-shadow);
+  box-shadow: var(--dialog-highlight, none), var(--dialog-shadow);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
 }
@@ -783,9 +867,11 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
   width: 170px;
   padding: 6px;
   border: 1px solid var(--dropdown-border);
-  border-radius: 9px;
-  background: var(--dropdown-bg);
-  box-shadow: var(--dropdown-shadow);
+  border-radius: 10px;
+  background: var(--dropdown-surface, var(--dropdown-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  box-shadow: var(--dropdown-highlight, none), var(--dropdown-shadow);
   text-align: left;
 }
 .action-menu button {
@@ -865,10 +951,12 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: var(--dropdown-bg);
+  background: var(--dropdown-surface, var(--dropdown-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
   border: 1px solid var(--dropdown-border);
   border-radius: 12px;
-  box-shadow: var(--dropdown-shadow);
+  box-shadow: var(--dropdown-highlight, none), var(--dropdown-shadow);
   max-height: 440px;
   overflow-y: auto;
   z-index: 100;

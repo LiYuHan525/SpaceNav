@@ -1,0 +1,13 @@
+{
+  "layoutDuration": 0,
+  "recalcStyleDuration": 0.000234,
+  "taskDuration": 0.000921,
+  "jsHeapUsedSize": 3937928,
+  "backdropFilterContainers": [
+    "top-area",
+    "workspace",
+    "dropdown-surfaces",
+    "dialogs"
+  ],
+  "reducedMotionSupported": true
+}
