@@ -1,6 +1,7 @@
-import type { AppTheme, Bookmark, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network } from './data.js';
+import type { AppTheme, Bookmark, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network, WallpaperSettings } from './data.js';
 import { folderKey, getDisplayOverrides, migrateData } from './model.js';
 import type { WebDavConfig } from './storage.js';
+import { mergeWallpaperPreferences, retainWallpaper, safePublishedWallpaper, wallpaperDestinationKey } from './wallpaperModel.js';
 
 export class WebDavPreconditionError extends Error {
   constructor(message = '远程文件已被其他设备修改，需要重新读取合并。') {
@@ -26,6 +27,7 @@ export interface SyncedNavData {
     network: Network;
     theme?: AppTheme;
     themeUpdatedAt?: number;
+    wallpaper?: WallpaperSettings;
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
   };
@@ -197,6 +199,7 @@ function mergeSpaceDisplay(local: Space | undefined, remote: Space): Space {
 // Automatic sync results may arrive after a local display or theme edit. Retain newer
 // setting revisions without bringing back resources removed by that result.
 export function retainNewerDisplay(current: NavData, incoming: NavData): NavData {
+  incoming = retainWallpaper(current, incoming);
   let retained = false;
   let preferences = incoming.preferences;
   if ((current.preferences.themeUpdatedAt ?? 0) > (incoming.preferences.themeUpdatedAt ?? 0)) {
@@ -246,6 +249,7 @@ export function retainNewerDisplay(current: NavData, incoming: NavData): NavData
 }
 
 export function extractSyncPayload(data: NavData, timestamp = Date.now()): SyncedNavData {
+  const wallpaper = safePublishedWallpaper(data.preferences);
   return {
     version: 2,
     updatedAt: timestamp,
@@ -259,6 +263,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
       network: data.preferences.network,
       theme: data.preferences.theme ?? 'ocean-glass',
       ...(data.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: data.preferences.themeUpdatedAt } : {}),
+      ...(wallpaper ? { wallpaper } : {}),
       folderViews: { ...data.preferences.folderViews },
       ungroupedCollapsed: { ...(data.preferences.ungroupedCollapsed ?? {}) },
     },
@@ -350,6 +355,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
       ...mergeTheme(local.preferences, remote.preferences),
+      ...mergeWallpaperPreferences(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
       folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews),
@@ -375,6 +381,7 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
       ...mergeTheme(local.preferences, remote.preferences),
+      ...mergeWallpaperPreferences(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
       folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews, true),
@@ -443,6 +450,7 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
         network: migrated.preferences.network,
         theme: migrated.preferences.theme,
         ...(migrated.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: migrated.preferences.themeUpdatedAt } : {}),
+        ...(migrated.preferences.wallpaper ? { wallpaper: migrated.preferences.wallpaper } : {}),
         folderViews: migrated.preferences.folderViews,
         ungroupedCollapsed: migrated.preferences.ungroupedCollapsed,
       },
@@ -504,14 +512,26 @@ export async function syncWebDav(
 ): Promise<SyncResult> {
   const mode = options?.mode ?? 'auto';
   const now = Date.now();
+  const destination = wallpaperDestinationKey(resolveWebDavUrls(config).targetDirUrl, config.username);
+  const hasLocalWallpaper = !!(localData.preferences.wallpaper || localData.preferences.wallpaperPublished);
+  const wallpaperDestinationChanged = hasLocalWallpaper && localData.preferences.wallpaperDestination !== destination;
+  if (wallpaperDestinationChanged) {
+    const preferences = { ...localData.preferences, wallpaperDestination: destination };
+    delete preferences.wallpaperPublished;
+    localData = { ...localData, preferences };
+  }
+  const normalizedLocal = wallpaperDestinationChanged ? { mergedData: localData } : {};
 
   if (mode === 'push') {
     const payload = extractSyncPayload(localData, now);
     const newEtag = await pushWebDav(config, payload);
-    return { status: 'success', action: 'pushed', message: '已成功将本地数据覆盖上传至 WebDAV', timestamp: now, etag: newEtag };
+    return { status: 'success', action: 'pushed', message: '已成功将本地数据覆盖上传至 WebDAV', ...normalizedLocal, timestamp: now, etag: newEtag };
   }
 
   const remote = await pullWebDav(config);
+  if (remote?.data.preferences.wallpaper && !hasLocalWallpaper) {
+    localData = { ...localData, preferences: { ...localData.preferences, wallpaperDestination: destination } };
+  }
 
   if (mode === 'pull') {
     if (!remote) throw new Error('远端 WebDAV 服务器上尚无备份文件。');
@@ -523,7 +543,7 @@ export async function syncWebDav(
   if (!remote) {
     const payload = extractSyncPayload(localData, now);
     const newEtag = await pushWebDav(config, payload);
-    return { status: 'success', action: 'pushed', message: '远端尚无数据，已初始化上传本地数据至 WebDAV', timestamp: now, etag: newEtag };
+    return { status: 'success', action: 'pushed', message: '远端尚无数据，已初始化上传本地数据至 WebDAV', ...normalizedLocal, timestamp: now, etag: newEtag };
   }
 
   // 2. Initial pull if local has never been modified and remote has data
@@ -537,7 +557,7 @@ export async function syncWebDav(
   const localPayload = extractSyncPayload(localData, 0);
   const remotePayload = { ...remote.data, updatedAt: 0 };
   if (JSON.stringify(localPayload) === JSON.stringify(remotePayload)) {
-    return { status: 'success', action: 'identical', message: '本地数据与云端完全一致，无需同步', timestamp: now, etag: remote.etag };
+    return { status: 'success', action: 'identical', message: '本地数据与云端完全一致，无需同步', ...normalizedLocal, timestamp: now, etag: remote.etag };
   }
 
   // 4. Smart Bidirectional Merge with Concurrency Precondition Retry
@@ -548,6 +568,9 @@ export async function syncWebDav(
 
   while (attempts < 2) {
     attempts++;
+    if (currentRemote.data.preferences.wallpaper && !hasLocalWallpaper && localData.preferences.wallpaperDestination !== destination) {
+      localData = { ...localData, preferences: { ...localData.preferences, wallpaperDestination: destination } };
+    }
     mergedResult = smartMerge(localData, currentRemote.data);
     const payload = extractSyncPayload(mergedResult, now);
 

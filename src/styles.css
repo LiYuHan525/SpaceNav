@@ -439,6 +439,61 @@ button svg { flex-shrink: 0; }
   line-height: 1.2;
 }
 
+/* Search Engine Option Cards in Settings */
+.search-engine-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.search-engine-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.search-engine-card:hover {
+  border-color: var(--card-hover-border);
+  background: var(--card-hover-bg);
+}
+.search-engine-card.active {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 1.5px var(--accent-color);
+  background: var(--item-active-bg);
+}
+.search-engine-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+.search-engine-badge[data-engine='google'] {
+  background: rgba(66, 133, 244, 0.18);
+  color: #4285F4;
+  border: 1px solid rgba(66, 133, 244, 0.35);
+}
+.search-engine-badge[data-engine='bing'] {
+  background: rgba(0, 131, 143, 0.2);
+  color: #00A4EF;
+  border: 1px solid rgba(0, 164, 239, 0.35);
+}
+
 /* Search Container & Row */
 .search-container { position: relative; width: 100%; max-width: 760px; justify-self: center; z-index: 60; }
 .search-row {
@@ -839,11 +894,16 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
 .search-dropdown-empty {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 24px 16px;
+  gap: 6px;
+  padding: 6px 12px 4px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.search-dropdown-empty .section-count {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 .search-dropdown-item {
   display: flex;
@@ -960,6 +1020,14 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
   background: transparent;
   color: var(--accent-color);
   font-weight: 700;
+}
+.search-dropdown-engine-item .item-title strong {
+  color: var(--accent-color);
+}
+.search-dropdown-item .search-engine-badge {
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
 }
 
 /* Drag sort edge indicators */

@@ -138,6 +138,7 @@ export async function saveWebDavConfig(config: WebDavConfig | null): Promise<voi
     if (config === null) localStorage.removeItem(WEBDAV_CONFIG_KEY);
     else localStorage.setItem(WEBDAV_CONFIG_KEY, JSON.stringify(config));
   }
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('spacenav:webdav-config'));
 }
 
 export async function loadSyncStatus(): Promise<SyncStatusRecord | null> {

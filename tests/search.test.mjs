@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchBookmarks, getBookmarkMatchPriority } from '../.test-build/search.js';
+import { SEARCH_ENGINES } from '../.test-build/data.js';
+import { migrateData } from '../.test-build/model.js';
 
 const mockBookmarks = [
   {
@@ -204,3 +206,34 @@ test('空查询返回空数组', () => {
   });
   assert.deepEqual(results, []);
 });
+
+test('搜索引擎仅保留 google 和 bing，并能正确生成搜索 URL', () => {
+  assert.deepEqual(Object.keys(SEARCH_ENGINES).sort(), ['bing', 'google']);
+  assert.equal(SEARCH_ENGINES.google.name, 'Google');
+  assert.equal(SEARCH_ENGINES.bing.name, '必应');
+  assert.equal(SEARCH_ENGINES.google.url('hello world'), 'https://www.google.com/search?q=hello%20world');
+  assert.equal(SEARCH_ENGINES.bing.url('中文 测试'), 'https://www.bing.com/search?q=%E4%B8%AD%E6%96%87%20%E6%B5%8B%E8%AF%95');
+});
+
+test('migrateData 仅接受 google 和 bing 为合法搜索引擎', () => {
+  const baseData = {
+    version: 2,
+    spaces: [{ id: 's1', name: 'Space 1', icon: 'work' }],
+    folders: [],
+    groups: [],
+    bookmarks: [],
+  };
+
+  const withGoogle = migrateData({ ...baseData, preferences: { searchEngine: 'google' } });
+  assert.equal(withGoogle.preferences.searchEngine, 'google');
+
+  const withBing = migrateData({ ...baseData, preferences: { searchEngine: 'bing' } });
+  assert.equal(withBing.preferences.searchEngine, 'bing');
+
+  const withBaidu = migrateData({ ...baseData, preferences: { searchEngine: 'baidu' } });
+  assert.equal(withBaidu.preferences.searchEngine, undefined);
+
+  const withGithub = migrateData({ ...baseData, preferences: { searchEngine: 'github' } });
+  assert.equal(withGithub.preferences.searchEngine, undefined);
+});
+

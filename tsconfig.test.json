@@ -4,5 +4,5 @@
     "strict": true, "skipLibCheck": true, "outDir": ".test-build",
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["src/bookmarkDrop.ts", "src/dragSort.ts", "src/data.ts", "src/model.ts", "src/storage.ts", "src/webdav.ts", "src/search.ts", "src/chrome.d.ts"]
+  "include": ["src/wallpaperModel.ts", "src/wallpaperImage.ts", "src/wallpaperCache.ts", "src/wallpaperSync.ts", "src/bookmarkDrop.ts", "src/dragSort.ts", "src/data.ts", "src/model.ts", "src/storage.ts", "src/webdav.ts", "src/search.ts", "src/chrome.d.ts"]
 }

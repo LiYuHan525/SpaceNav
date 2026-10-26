@@ -1,9 +1,11 @@
+import { useWallpaper } from './useWallpaper';
+import { WallpaperControls } from './WallpaperControls';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookmarkContextMenu } from './BookmarkContextMenu';
 import type { BookmarkAction } from './BookmarkContextMenu';
 import type { CSSProperties, DragEvent } from 'react';
-import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode } from './data';
-import { resolveUrl, THEMES } from './data';
+import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode, SearchEngine } from './data';
+import { resolveUrl, THEMES, SEARCH_ENGINES } from './data';
 import type { SearchScope } from './search';
 import { searchBookmarks } from './search';
 import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, updateGroup, updateSpace, updateFolder, validUrl } from './model';
@@ -62,6 +64,7 @@ function renderHighlight(text: string, q: string) {
 
 export default function App() {
   const { data, setData, ready, error: storageError, retry, discardPending } = useNavigation();
+  const wallpaper = useWallpaper(data, setData, ready);
   const { spaces, folders, groups, bookmarks, preferences } = data;
   const { spaceId, network, selectedFolders } = preferences;
   const theme = preferences.theme ?? 'ocean-glass';
@@ -127,6 +130,9 @@ export default function App() {
   useEffect(() => { setDisplayMenu(null); }, [spaceId, folderId, editor, showWebDav]);
   useEffect(() => { if (displayScope?.kind === 'group' && !displayGroup) setDisplayMenu(null); }, [displayScope, displayGroup]);
 
+  const currentEngine: SearchEngine = preferences.searchEngine ?? 'google';
+  const engineList: SearchEngine[] = currentEngine === 'bing' ? ['bing', 'google'] : ['google', 'bing'];
+
   const searchResults = searchBookmarks(bookmarks, { query, scope, spaceId, folderId });
 
   function openBookmarkResult(bookmark: Bookmark, event?: React.MouseEvent | React.KeyboardEvent | MouseEvent | KeyboardEvent | { ctrlKey?: boolean; metaKey?: boolean }) {
@@ -141,6 +147,14 @@ export default function App() {
     } else {
       window.location.assign(url);
     }
+  }
+
+  function openSearchEngine(engineId: SearchEngine, q: string) {
+    const trimmed = q.trim();
+    if (!trimmed) return;
+    const engine = SEARCH_ENGINES[engineId] ?? SEARCH_ENGINES.google;
+    window.open(engine.url(trimmed), '_blank', 'noopener,noreferrer');
+    setIsDropdownOpen(false);
   }
 
   useEffect(() => {
@@ -197,6 +211,7 @@ export default function App() {
     bookmarks.map(b => `${b.id}:${b.name}:${b.folderId}:${b.groupId}:${b.order}:${b.internalUrl}:${b.externalUrl}:${b.updatedAt}`).join(','),
     preferences.network,
     preferences.theme ?? 'ocean-glass',
+    JSON.stringify([preferences.wallpaper, preferences.wallpaperPublished, preferences.wallpaperDestination]),
     preferences.globalView,
     JSON.stringify([preferences.globalListColumns, preferences.globalListDensity, preferences.globalShowUrl, preferences.displayUpdatedAt]),
     JSON.stringify(preferences.folderViews),
@@ -280,35 +295,57 @@ export default function App() {
           }
         }
 
+        // Alt+Enter: 直接使用默认搜索引擎在新标签页中联网搜索
+        if (event.key === 'Enter' && event.altKey && !event.isComposing) {
+          event.preventDefault();
+          if (query.trim()) {
+            openSearchEngine(currentEngine, query);
+          }
+          return;
+        }
+
+        const totalNavItems = searchResults.length > 0 ? searchResults.length + engineList.length : engineList.length;
+
         // ArrowUp / ArrowDown navigation inside search input
         if (event.key === 'ArrowDown') {
-          if (searchResults.length > 0) {
+          if (totalNavItems > 0) {
             event.preventDefault();
             setIsDropdownOpen(true);
-            setSelectedIndex(prev => (prev + 1) % searchResults.length);
+            setSelectedIndex(prev => (prev + 1) % totalNavItems);
           }
           return;
         }
 
         if (event.key === 'ArrowUp') {
-          if (searchResults.length > 0) {
+          if (totalNavItems > 0) {
             event.preventDefault();
             setIsDropdownOpen(true);
-            setSelectedIndex(prev => (prev - 1 + searchResults.length) % searchResults.length);
+            setSelectedIndex(prev => (prev - 1 + totalNavItems) % totalNavItems);
           }
           return;
         }
 
         // Pressing Enter inside search input
-        // 没有有效搜索结果时，Enter 不执行导航。
-        // 正确处理 IME composition 状态，避免中文输入时误触发 Enter。
+        // 若有匹配书签则优先打开首个/选中的书签；若无匹配书签，则直接在新标签页中调用搜索引擎搜索
         if (event.key === 'Enter' && !event.isComposing) {
           if (searchResults.length > 0 && isDropdownOpen) {
             event.preventDefault();
-            const targetBookmark = searchResults[selectedIndex] ?? searchResults[0];
-            if (targetBookmark) {
-              openBookmarkResult(targetBookmark, event);
+            if (selectedIndex < searchResults.length) {
+              const targetBookmark = searchResults[selectedIndex] ?? searchResults[0];
+              if (targetBookmark) {
+                openBookmarkResult(targetBookmark, event);
+              }
+            } else {
+              const engineIdx = selectedIndex - searchResults.length;
+              const chosen = engineList[engineIdx] ?? currentEngine;
+              openSearchEngine(chosen, query);
             }
+          } else if (query.trim()) {
+            event.preventDefault();
+            const chosen = (isDropdownOpen && selectedIndex >= 0 && selectedIndex < engineList.length)
+              ? engineList[selectedIndex]
+              : currentEngine;
+            openSearchEngine(chosen, query);
           }
           return;
         }
@@ -364,7 +401,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [editor, showWebDav, manage, bookmarkMenu, searchResults, selectedIndex, isDropdownOpen, query, network]);
+  }, [editor, showWebDav, manage, bookmarkMenu, searchResults, selectedIndex, isDropdownOpen, query, network, currentEngine]);
   useEffect(() => {
     if (!notice) { setUndo(null); return; }
     const timer = window.setTimeout(() => { setNotice(''); setUndo(null); }, 5000);
@@ -650,16 +687,11 @@ export default function App() {
             <option value="space">当前 Space</option>
             <option value="folder">当前文件夹</option>
           </select>
-          <kbd title="按 Enter 打开当前选中书签，/ 或 Ctrl+K 聚焦">↵</kbd>
+          <kbd title="按 Enter 打开当前选中书签或搜索，/ 或 Ctrl+K 聚焦，Alt+Enter 直接联网搜索">↵</kbd>
         </div>
         {isDropdownOpen && searching && (
           <div className="search-dropdown-menu" role="listbox" aria-label="搜索结果">
-            {searchResults.length === 0 ? (
-              <div className="search-dropdown-empty">
-                <Icon name="search" size={20} />
-                <span>未找到匹配的书签</span>
-              </div>
-            ) : (
+            {searchResults.length > 0 && (
               <>
                 <div className="dropdown-section-header">
                   <span>搜索结果</span>
@@ -709,6 +741,55 @@ export default function App() {
                 })}
               </>
             )}
+
+            {searchResults.length === 0 ? (
+              <div className="search-dropdown-empty">
+                <Icon name="search" size={13} />
+                <span>未找到匹配书签，可回车搜索</span>
+                <span className="section-count">Alt+↵</span>
+              </div>
+            ) : (
+              <div className="dropdown-section-header">
+                <span>搜索引擎</span>
+                <span className="section-count">Alt+↵ 联网搜索</span>
+              </div>
+            )}
+            {engineList.map((engId, engIdx) => {
+              const itemIndex = searchResults.length > 0 ? searchResults.length + engIdx : engIdx;
+              const isSelected = itemIndex === selectedIndex;
+              const item = SEARCH_ENGINES[engId];
+              const isDefault = engId === currentEngine;
+              return (
+                <div
+                  key={engId}
+                  ref={el => { if (isSelected) selectedItemRef.current = el; }}
+                  className={`search-dropdown-item search-dropdown-engine-item ${isSelected ? 'selected' : ''}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseEnter={() => setSelectedIndex(itemIndex)}
+                  onClick={() => openSearchEngine(engId, query)}
+                >
+                  <div className="item-icon-wrapper search-engine-badge" data-engine={engId}>
+                    {engId === 'google' ? 'G' : 'b'}
+                  </div>
+                  <div className="item-info">
+                    <div className="item-title">
+                      在 <strong>{item.name}</strong> 搜索「{query.trim()}」
+                    </div>
+                    <div className="item-subtitle">
+                      <span className="item-url">{item.url(query.trim())}</span>
+                    </div>
+                  </div>
+                  <div className="item-meta">
+                    {isSelected ? (
+                      <span className="dropdown-enter-hint"><kbd>↵</kbd> 搜索</span>
+                    ) : isDefault ? (
+                      <span className="dropdown-shortcut" title="默认搜索引擎，按 Alt+Enter 直接打开">默认 · Alt+↵</span>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
@@ -733,6 +814,24 @@ export default function App() {
             </button>
           ))}
         </div>
+        <strong>默认搜索引擎</strong>
+        <div className="search-engine-options-grid" role="radiogroup" aria-label="默认搜索引擎">
+          {(['google', 'bing'] as const).map(engId => (
+            <button
+              key={engId}
+              type="button"
+              role="radio"
+              aria-checked={currentEngine === engId}
+              className={`search-engine-card ${currentEngine === engId ? 'active' : ''}`}
+              onClick={() => setPreference({ searchEngine: engId, updatedAt: Date.now() })}
+              title={`设为默认搜索引擎：${SEARCH_ENGINES[engId].name}`}
+            >
+              <span className="search-engine-badge" data-engine={engId}>{engId === 'google' ? 'G' : 'b'}</span>
+              <span className="search-engine-name">{SEARCH_ENGINES[engId].name}</span>
+            </button>
+          ))}
+        </div>
+        <WallpaperControls settings={wallpaper.settings} status={wallpaper.status} onUpload={wallpaper.upload} onChange={wallpaper.change} />
         <strong>默认展示设置</strong>
         <DisplaySettings label="全局默认" overrides={globalDisplay} effective={globalDisplay} onChange={patch => changeDisplay({ kind: 'global' }, patch)} />
         <DisplaySettings label={`Space · ${space.name}`} overrides={getDisplayOverrides(space)} effective={resolveSpaceDisplay(data, spaceId)} inherited={globalDisplay} inheritLabel="全局" onChange={patch => changeDisplay({ kind: 'space', spaceId }, patch)} />
@@ -769,6 +868,6 @@ export default function App() {
       <button className="danger-text" onClick={() => setEditor(manage.kind === 'space' ? { kind: 'deleteSpace', spaceId: manage.id } : { kind: 'deleteFolder', folderId: manage.id })}>删除</button>
     </div></div>}
     {editor && <NavigationDialog editor={editor} data={data} spaceId={spaceId} folderId={folderId} onClose={() => setEditor(null)} onSave={saveDialog} />}
-    {showWebDav && <WebDavDialog data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => retainNewerDisplay(current, updated))} onNotify={msg => setNotice(msg)} />}
+    {showWebDav && <WebDavDialog onWallpaperSync={config => wallpaper.requestSync(config)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => retainNewerDisplay(current, updated))} onNotify={msg => setNotice(msg)} />}
   </div>;
 }

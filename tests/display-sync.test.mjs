@@ -120,7 +120,7 @@ test('WebDAV push and pull retain per-field display inheritance and whitelist sh
   data = updateDisplay(data, scopes[2], { listDensity: 'standard' });
   data = updateDisplay(data, scopes[3], { showUrl: false });
   Object.assign(data.preferences, {
-    searchEngine: 'github', browserToken: 'machine-secret', webdav: config,
+    searchEngine: 'bing', browserToken: 'machine-secret', webdav: config,
   });
 
   await withRemote(undefined, async server => {

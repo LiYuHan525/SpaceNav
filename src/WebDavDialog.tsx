@@ -22,11 +22,13 @@ export function WebDavDialog({
   data,
   onClose,
   onApplyData,
+  onWallpaperSync,
   onNotify,
 }: {
   data: NavData;
   onClose: () => void;
   onApplyData: (newData: NavData) => void;
+  onWallpaperSync?: (config: WebDavConfig) => void;
   onNotify: (msg: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -135,6 +137,7 @@ export function WebDavDialog({
       }
 
       await saveWebDavConfig(config);
+      onWallpaperSync?.(config);
       const result = await syncWebDav(config, data, {
         mode,
         lastSyncTime: lastSync ?? undefined,

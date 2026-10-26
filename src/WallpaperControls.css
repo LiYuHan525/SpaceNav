@@ -1,0 +1,14 @@
+.wallpaper-controls { border: 0; border-top: 1px solid var(--card-border); margin: 16px 0; padding: 12px 0 0; min-width: 0; }
+.wallpaper-controls legend { font-size: 12px; font-weight: 600; color: var(--text-primary); padding: 0 0 4px; }
+.wallpaper-controls .wallpaper-enable { flex-direction: row; align-items: center; gap: 8px; }
+.wallpaper-controls input[type=checkbox] { width: auto; accent-color: var(--accent-color); }
+.wallpaper-controls input[type=range] { width: 100%; accent-color: var(--accent-color); }
+.wallpaper-controls output { float: right; color: var(--text-primary); }
+.wallpaper-controls .wallpaper-file { border: 1px solid var(--button-default-border); border-radius: 6px; padding: 8px; cursor: pointer; background: var(--button-default-bg); }
+.wallpaper-file input { width: 100%; font-size: 11px; color: var(--text-secondary); }
+.wallpaper-help { font-size: 11px; color: var(--text-muted); line-height: 1.6; overflow-wrap: anywhere; }
+[data-wallpaper="true"] body::before { inset: calc(-1 * var(--app-bg-blur, 0px)); background-image: var(--wallpaper-image), var(--app-bg-gradient, none); filter: brightness(var(--wallpaper-brightness, .75)) blur(var(--app-bg-blur, 6px)); }
+[data-wallpaper="true"] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; background: rgb(0 0 0 / var(--wallpaper-overlay, .3)); }
+/* Keep dark-theme text readable even with a white image and the mask at zero. */
+[data-wallpaper="true"][data-theme="ocean-glass"] { --glass-panel-bg: rgba(23,31,35,.82); --top-area-bg: rgba(22,35,41,.82); }
+[data-wallpaper="true"][data-theme="graphite-glass"] { --glass-panel-bg: rgba(29,32,37,.82); --top-area-bg: rgba(28,33,40,.82); }

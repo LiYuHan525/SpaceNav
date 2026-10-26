@@ -1,3 +1,4 @@
+import { sanitizeWallpaper } from './wallpaperModel.js';
 import { initialBookmarks, initialFolders, initialSpaces } from './data.js';
 import type { AppTheme, Bookmark, DisplayOptions, DisplayOverrides, DisplayPatch, DisplayScope, FolderView, Group, ListColumns, ListDensity, NavData, SearchEngine, Space, Tombstone, View, ViewMode } from './data.js';
 
@@ -108,10 +109,13 @@ export function migrateData(input: unknown): NavData {
   }
   const globalDisplay = getDisplayOverrides({ listColumns: prefs.globalListColumns, listDensity: prefs.globalListDensity, showUrl: prefs.globalShowUrl } as DisplayOverrides);
   const displayUpdatedAt = timestamp(prefs.displayUpdatedAt);
+  const wallpaper = sanitizeWallpaper(prefs.wallpaper);
+  const wallpaperPublished = sanitizeWallpaper(prefs.wallpaperPublished);
+  const wallpaperDestination = typeof prefs.wallpaperDestination === 'string' && /^https?:\/\//.test(prefs.wallpaperDestination) ? prefs.wallpaperDestination : undefined;
   const themeUpdatedAt = timestamp(prefs.themeUpdatedAt);
   const themeList: AppTheme[] = ['warm-gray', 'ocean-glass', 'graphite-glass'];
   const theme: AppTheme = themeList.includes(prefs.theme as AppTheme) ? (prefs.theme as AppTheme) : 'ocean-glass';
-  const searchEngine = ['baidu', 'google', 'bing', 'github'].includes(string(prefs.searchEngine)) ? (prefs.searchEngine as SearchEngine) : undefined;
+  const searchEngine = ['google', 'bing'].includes(string(prefs.searchEngine)) ? (prefs.searchEngine as SearchEngine) : undefined;
   const updatedAt = typeof prefs.updatedAt === 'number' && Number.isFinite(prefs.updatedAt) ? prefs.updatedAt : undefined;
   const tombstones: Tombstone[] = Array.isArray(raw.tombstones)
     ? raw.tombstones
@@ -123,7 +127,7 @@ export function migrateData(input: unknown): NavData {
         }))
         .filter(t => !!t.id && t.deletedAt > Date.now() - 90 * 86400 * 1000)
     : [];
-  return { version: 2, spaces, folders, groups, bookmarks, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', ...(globalDisplay.listColumns !== undefined ? { globalListColumns: globalDisplay.listColumns } : {}), ...(globalDisplay.listDensity !== undefined ? { globalListDensity: globalDisplay.listDensity } : {}), ...(globalDisplay.showUrl !== undefined ? { globalShowUrl: globalDisplay.showUrl } : {}), ...(displayUpdatedAt !== undefined ? { displayUpdatedAt } : {}), network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, theme, ...(themeUpdatedAt !== undefined ? { themeUpdatedAt } : {}), ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
+  return { version: 2, spaces, folders, groups, bookmarks, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', ...(globalDisplay.listColumns !== undefined ? { globalListColumns: globalDisplay.listColumns } : {}), ...(globalDisplay.listDensity !== undefined ? { globalListDensity: globalDisplay.listDensity } : {}), ...(globalDisplay.showUrl !== undefined ? { globalShowUrl: globalDisplay.showUrl } : {}), ...(displayUpdatedAt !== undefined ? { displayUpdatedAt } : {}), network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, theme, ...(wallpaper ? { wallpaper } : {}), ...(wallpaperPublished ? { wallpaperPublished } : {}), ...(wallpaperDestination ? { wallpaperDestination } : {}), ...(themeUpdatedAt !== undefined ? { themeUpdatedAt } : {}), ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
 }
 
 export function addTombstones(data: NavData, items: { id: string; type: Tombstone['type'] }[]): Tombstone[] {

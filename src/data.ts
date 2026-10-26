@@ -1,3 +1,5 @@
+import type { WallpaperSettings } from './wallpaperModel.js';
+export type { WallpaperRef, WallpaperSettings } from './wallpaperModel.js';
 export type Network = 'internal' | 'external';
 export type View = 'grid' | 'list';
 export type ViewMode = View | 'inherit';
@@ -53,7 +55,7 @@ export interface Tombstone {
   deletedAt: number;
 }
 
-export type SearchEngine = 'baidu' | 'google' | 'bing' | 'github';
+export type SearchEngine = 'google' | 'bing';
 
 export interface SearchEngineItem {
   id: SearchEngine;
@@ -62,11 +64,6 @@ export interface SearchEngineItem {
 }
 
 export const SEARCH_ENGINES: Record<SearchEngine, SearchEngineItem> = {
-  baidu: {
-    id: 'baidu',
-    name: '百度',
-    url: q => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}`,
-  },
   google: {
     id: 'google',
     name: 'Google',
@@ -76,11 +73,6 @@ export const SEARCH_ENGINES: Record<SearchEngine, SearchEngineItem> = {
     id: 'bing',
     name: '必应',
     url: q => `https://www.bing.com/search?q=${encodeURIComponent(q)}`,
-  },
-  github: {
-    id: 'github',
-    name: 'GitHub',
-    url: q => `https://github.com/search?q=${encodeURIComponent(q)}`,
   },
 };
 
@@ -137,6 +129,9 @@ export interface NavData {
     ungroupedCollapsed?: Record<string, boolean>;
     theme?: AppTheme;
     themeUpdatedAt?: number;
+    wallpaper?: WallpaperSettings;
+    wallpaperPublished?: WallpaperSettings;
+    wallpaperDestination?: string;
     searchEngine?: SearchEngine;
     updatedAt?: number;
   };
