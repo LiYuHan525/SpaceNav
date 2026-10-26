@@ -67,11 +67,12 @@ export default function App() {
   const theme = preferences.theme ?? 'ocean-glass';
 
   useEffect(() => {
+    if (!ready) return;
     document.documentElement.dataset.theme = theme;
     try {
       localStorage.setItem('spacenav_theme', theme);
     } catch {}
-  }, [theme]);
+  }, [theme, ready]);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<SearchScope>('space');
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -721,7 +722,7 @@ export default function App() {
               role="radio"
               aria-checked={theme === t.id}
               className={`theme-option-card ${theme === t.id ? 'active' : ''}`}
-              onClick={() => setPreference({ theme: t.id, updatedAt: Date.now() })}
+              onClick={() => { const updatedAt = Math.max(Date.now(), (preferences.updatedAt ?? 0) + 1, (preferences.themeUpdatedAt ?? 0) + 1); setPreference({ theme: t.id, themeUpdatedAt: updatedAt, updatedAt }); }}
               title={t.name}
             >
               <div className="theme-preview-palette" style={{ background: t.previewBg }}>

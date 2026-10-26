@@ -17,6 +17,8 @@ const files = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^\"]+)"/g)].map((ma
 assert.ok(files.some((file) => file.endsWith('.js')));
 assert.ok(files.some((file) => file.endsWith('.css')));
 assert.ok(!/<script[^>]*>\s*[^<\s]/.test(html), 'No inline script');
+assert.ok(html.includes('src="./theme-init.js"'), 'Early theme script is present');
+await access(path.join(dist, 'theme-init.js'));
 assert.ok(!/(?:src|href)="https?:/.test(html), 'No remote executable assets');
 for (const file of files) await access(path.resolve(dist, file));
 console.log(JSON.stringify({ result: 'PASS', manifestVersion: 3, newtab: manifest.chrome_url_overrides.newtab, assets: files, permissions: manifest.permissions, note: 'Static package validation; actual Chrome loading remains a separate check.' }, null, 2));

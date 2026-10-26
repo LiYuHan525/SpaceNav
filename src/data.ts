@@ -136,6 +136,7 @@ export interface NavData {
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
     theme?: AppTheme;
+    themeUpdatedAt?: number;
     searchEngine?: SearchEngine;
     updatedAt?: number;
   };

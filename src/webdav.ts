@@ -25,6 +25,7 @@ export interface SyncedNavData {
     displayUpdatedAt?: number;
     network: Network;
     theme?: AppTheme;
+    themeUpdatedAt?: number;
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
   };
@@ -158,6 +159,14 @@ function mergeGlobalDisplay(local: NavData['preferences'], remote?: SyncedNavDat
   return globalDisplayPreferences(winner);
 }
 
+function mergeTheme(local: NavData['preferences'], remote?: SyncedNavData['preferences']): Pick<NavData['preferences'], 'theme' | 'themeUpdatedAt'> {
+  const winner = (local.themeUpdatedAt ?? 0) > (remote?.themeUpdatedAt ?? 0) ? local : remote ?? local;
+  return {
+    theme: winner.theme ?? local.theme ?? 'ocean-glass',
+    ...(winner.themeUpdatedAt !== undefined ? { themeUpdatedAt: winner.themeUpdatedAt } : {}),
+  };
+}
+
 function folderDisplayTimestamp(value?: FolderView): number {
   return typeof value === 'object' ? value.updatedAt ?? 0 : 0;
 }
@@ -185,11 +194,15 @@ function mergeSpaceDisplay(local: Space | undefined, remote: Space): Space {
   };
 }
 
-// Automatic sync results may arrive after a local display edit. Retain newer
-// display revisions without bringing back resources removed by that result.
+// Automatic sync results may arrive after a local display or theme edit. Retain newer
+// setting revisions without bringing back resources removed by that result.
 export function retainNewerDisplay(current: NavData, incoming: NavData): NavData {
   let retained = false;
   let preferences = incoming.preferences;
+  if ((current.preferences.themeUpdatedAt ?? 0) > (incoming.preferences.themeUpdatedAt ?? 0)) {
+    preferences = { ...preferences, ...mergeTheme(current.preferences, incoming.preferences) };
+    retained = true;
+  }
   if ((current.preferences.displayUpdatedAt ?? 0) > (incoming.preferences.displayUpdatedAt ?? 0)) {
     preferences = { ...preferences };
     for (const key of ['globalListColumns', 'globalListDensity', 'globalShowUrl', 'displayUpdatedAt'] as const) delete preferences[key];
@@ -245,6 +258,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
       ...globalDisplayPreferences(data.preferences),
       network: data.preferences.network,
       theme: data.preferences.theme ?? 'ocean-glass',
+      ...(data.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: data.preferences.themeUpdatedAt } : {}),
       folderViews: { ...data.preferences.folderViews },
       ungroupedCollapsed: { ...(data.preferences.ungroupedCollapsed ?? {}) },
     },
@@ -335,7 +349,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
     preferences: {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
-      theme: remote.preferences?.theme ?? local.preferences.theme ?? 'ocean-glass',
+      ...mergeTheme(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
       folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews),
@@ -360,7 +374,7 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
     preferences: {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
-      theme: remote.preferences?.theme ?? local.preferences.theme ?? 'ocean-glass',
+      ...mergeTheme(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       selectedFolders: local.preferences.selectedFolders,
       folderViews: mergeFolderViews(local.preferences.folderViews, remote.preferences?.folderViews, true),
@@ -427,6 +441,8 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
       preferences: {
         ...globalDisplayPreferences(migrated.preferences),
         network: migrated.preferences.network,
+        theme: migrated.preferences.theme,
+        ...(migrated.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: migrated.preferences.themeUpdatedAt } : {}),
         folderViews: migrated.preferences.folderViews,
         ungroupedCollapsed: migrated.preferences.ungroupedCollapsed,
       },
