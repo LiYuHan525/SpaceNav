@@ -170,8 +170,7 @@ export function useNavigation() {
             }
             const seeded = ensureCmiiSpace(loaded);
             if (seeded !== loaded) {
-              loaded = seeded;
-              void transactNavigation(() => seeded);
+              loaded = await transactNavigation(ensureCmiiSpace, { skipUnchanged: true });
             }
             if (!active) return;
             if (generation !== requestedGeneration) {

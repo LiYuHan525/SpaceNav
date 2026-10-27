@@ -220,7 +220,6 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
                         </button>
                       ))}
                     </div>
-                    {tagActionError && <p className="tag-action-error">{tagActionError}</p>}
                   </div>
                 )}
 
@@ -239,7 +238,18 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
                             onBlur={e => {
                               const nextName = e.target.value.trim().slice(0, 12);
                               if (nextName && nextName !== tag.name) {
-                                onSaveTag?.({ ...tag, name: nextName });
+                                if (currentSpaceTags.some(item => item.id !== tag.id && item.name.trim().toLowerCase() === nextName.toLowerCase())) {
+                                  setTagActionError('当前 Space 中已存在同名标签');
+                                  e.target.value = tag.name;
+                                  return;
+                                }
+                                try {
+                                  onSaveTag?.({ ...tag, name: nextName });
+                                  setTagActionError('');
+                                } catch (reason) {
+                                  setTagActionError(reason instanceof Error ? reason.message : String(reason));
+                                  e.target.value = tag.name;
+                                }
                               } else {
                                 e.target.value = tag.name;
                               }
@@ -277,6 +287,7 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
                     </div>
                   </div>
                 )}
+                {tagActionError && <p className="tag-action-error" role="alert">{tagActionError}</p>}
               </div>
 
               <label>图标文字<input name="icon" maxLength={4} defaultValue={bookmark?.icon === 'auto' ? '' : bookmark?.icon ?? ''} placeholder="留空自动获取网站图标" /></label>

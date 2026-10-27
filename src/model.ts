@@ -228,7 +228,7 @@ export function updateGroup(data: NavData, id: string, patch: { name?: string; c
   if (!data.groups.some(group => group.id === id)) throw new Error('分组不存在。');
   if (patch.name !== undefined) assertName(patch.name);
   if (patch.view !== undefined && !isMode(patch.view)) throw new Error('展示模式无效。');
-  return { ...data, groups: data.groups.map(group => group.id === id ? { ...group, ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}), updatedAt: Date.now() } : group) };
+  return { ...data, groups: data.groups.map(group => group.id === id ? { ...group, ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}), updatedAt: Date.now() } : group), preferences: { ...data.preferences, updatedAt: Date.now() } };
 }
 export function deleteGroup(data: NavData, id: string): NavData {
   if (!data.groups.some(group => group.id === id)) throw new Error('分组不存在。');
@@ -285,6 +285,7 @@ export function moveBookmark(data: NavData, id: string, spaceId: string, folderI
   const order = Math.max(-1, ...data.bookmarks.filter(item => item.spaceId === spaceId && item.folderId === folderId && (item.groupId ?? null) === nextGroup).map(item => item.order ?? 0)) + 1;
   return {
     ...data,
+    preferences: { ...data.preferences, updatedAt: Date.now() },
     bookmarks: data.bookmarks.map(item => item.id === id ? {
       ...item,
       spaceId,
@@ -331,7 +332,7 @@ export function saveBookmark(data: NavData, bookmark: Bookmark): NavData {
     externalUrl: bookmark.externalUrl,
     name: bookmark.name.trim(),
     groupId: bookmark.groupId ?? null,
-    ...(tagId !== undefined ? { tagId } : previous?.tagId !== undefined ? { tagId: previous.tagId } : {}),
+    ...(tagId !== undefined ? { tagId } : previous?.tagId !== undefined && (previous.tagId === null || (data.tags ?? []).some(tag => tag.id === previous.tagId && tag.spaceId === bookmark.spaceId)) ? { tagId: previous.tagId } : {}),
     order: bookmark.order ?? Math.max(-1, ...data.bookmarks.map(value => value.order ?? 0)) + 1,
     createdAt: previous?.createdAt ?? Date.now(),
     updatedAt: Date.now(),
@@ -368,7 +369,7 @@ export function updateSpace(data: NavData, id: string, patch: Partial<Pick<Space
   if (!data.spaces.some(item => item.id === id)) throw new Error('Space 不存在。');
   if (patch.name !== undefined) assertName(patch.name);
   if (patch.view !== undefined && !isMode(patch.view)) throw new Error('展示模式无效。');
-  return { ...data, spaces: data.spaces.map(item => item.id === id ? { ...item, ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}) } : item) };
+  return { ...data, spaces: data.spaces.map(item => item.id === id ? { ...item, ...patch, ...(patch.name !== undefined ? { name: patch.name.trim() } : {}) } : item), preferences: { ...data.preferences, updatedAt: Date.now() } };
 }
 export function deleteSpace(data: NavData, id: string): NavData {
   if (!data.spaces.some(item => item.id === id)) throw new Error('Space 不存在。');
@@ -391,11 +392,11 @@ function reorder<T extends { id: string }>(items: T[], sourceId: string, targetI
   const next = items.filter(item => item.id !== sourceId);
   next.splice(next.findIndex(item => item.id === targetId), 0, source); return next;
 }
-export function reorderSpace(data: NavData, sourceId: string, targetId: string): NavData { return { ...data, spaces: reorder(data.spaces, sourceId, targetId) }; }
+export function reorderSpace(data: NavData, sourceId: string, targetId: string): NavData { const spaces = reorder(data.spaces, sourceId, targetId); return spaces === data.spaces ? data : { ...data, spaces, preferences: { ...data.preferences, updatedAt: Date.now() } }; }
 export function updateFolder(data: NavData, id: string | null, patch: { name: string }): NavData {
   if (!data.folders.some(item => item.id === id)) throw new Error('系统未分类目录不可修改，或文件夹不存在。');
   assertName(patch.name);
-  return { ...data, folders: data.folders.map(item => item.id === id ? { ...item, name: patch.name.trim() } : item) };
+  return { ...data, folders: data.folders.map(item => item.id === id ? { ...item, name: patch.name.trim() } : item), preferences: { ...data.preferences, updatedAt: Date.now() } };
 }
 export function deleteFolder(data: NavData, id: string | null, deleteBookmarks = false): NavData {
   const folder = data.folders.find(item => item.id === id);
@@ -418,7 +419,8 @@ export function reorderFolder(data: NavData, sourceId: string, targetId: string)
   const source = data.folders.find(item => item.id === sourceId);
   const target = data.folders.find(item => item.id === targetId);
   if (!source || !target || source.spaceId !== target.spaceId) throw new Error('只能调整同一 Space 的文件夹顺序。');
-  return { ...data, folders: reorder(data.folders, sourceId, targetId) };
+  const folders = reorder(data.folders, sourceId, targetId);
+  return folders === data.folders ? data : { ...data, folders, preferences: { ...data.preferences, updatedAt: Date.now() } };
 }
 export function duplicateBookmark(data: NavData, id: string, newId: string): NavData {
   assertUniqueId(data, newId);

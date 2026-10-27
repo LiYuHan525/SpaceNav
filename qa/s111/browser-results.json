@@ -1,0 +1,448 @@
+{
+  "hierarchy": {
+    "foldMemoryAcrossSpaceFolderRefresh": true,
+    "spaceCrud": true,
+    "folderCrud": true,
+    "groupCrud": true,
+    "deleteKeepsBookmarks": true,
+    "totalBookmarks": 8,
+    "temporarySpaceRemoved": true,
+    "temporaryFolderRemoved": true,
+    "temporaryGroupRemoved": true,
+    "selectedSpace": "qa-a"
+  },
+  "bookmark": {
+    "edit": true,
+    "customIcon": true,
+    "singleUrlFallbackBothModes": true,
+    "createTag": true,
+    "copyNewId": true,
+    "deleteWithoutConfirm": true,
+    "undoSameId": true,
+    "moveSameFolderGroup": true,
+    "moveCrossFolderAndSpaceClearsRefs": true,
+    "refreshRestoresSpace": true
+  },
+  "drag": {
+    "nativeListCrossRowSort": true,
+    "refreshSameOrder": true,
+    "emptyGroupNativeSort": true,
+    "cancelAfterViewportResizeKeepsOrder": true,
+    "modeSwitchNativeGridSort": true,
+    "noNavigationAfterDrag": true
+  },
+  "responsive": [
+    {
+      "width": 800,
+      "mode": "list",
+      "columns": 2,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 800,
+      "mode": "grid",
+      "columns": 4,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1024,
+      "mode": "list",
+      "columns": 3,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1024,
+      "mode": "grid",
+      "columns": 5,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1280,
+      "mode": "list",
+      "columns": 4,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1280,
+      "mode": "grid",
+      "columns": 7,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1440,
+      "mode": "list",
+      "columns": 4,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1440,
+      "mode": "grid",
+      "columns": 8,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1600,
+      "mode": "list",
+      "columns": 4,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1600,
+      "mode": "grid",
+      "columns": 9,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1920,
+      "mode": "list",
+      "columns": 4,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 1920,
+      "mode": "grid",
+      "columns": 11,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 2560,
+      "mode": "list",
+      "columns": 4,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    },
+    {
+      "width": 2560,
+      "mode": "grid",
+      "columns": 11,
+      "noHorizontalOverflow": true,
+      "cardsWithinContainer": true,
+      "verticalGroups": true,
+      "tagCount": 3
+    }
+  ],
+  "menu": {
+    "nativeRightClick": true,
+    "escapeCloses": true,
+    "outsideCloses": true,
+    "injectedEdgeCoordinatesClamp": true,
+    "menu": {
+      "left": 252,
+      "top": 378,
+      "right": 460,
+      "bottom": 615.3333435058594,
+      "width": 800,
+      "height": 900
+    }
+  },
+  "display": {
+    "columns": [
+      {
+        "limit": "1",
+        "count": 1
+      },
+      {
+        "limit": "2",
+        "count": 2
+      },
+      {
+        "limit": "3",
+        "count": 3
+      },
+      {
+        "limit": "4",
+        "count": 4
+      },
+      {
+        "limit": "auto",
+        "count": 4
+      }
+    ],
+    "standardDensity": true,
+    "urlFollowsNetwork": true,
+    "mixedGroupViews": true,
+    "groupRestoresInheritance": true,
+    "folderRestoresInheritance": true
+  },
+  "search": {
+    "globalSpaceInheritance": true,
+    "searchTagInCollapsedGroup": true,
+    "tagResults": 4,
+    "scopeChangeClearsSelection": true,
+    "composingArrowNotIntercepted": true,
+    "directUrlNavigatesCurrentPage": true,
+    "slashShortcut": true,
+    "ctrlKShortcut": true,
+    "startupHashPreservedAfterFix": true
+  },
+  "tag-and-open": {
+    "renameAndColorAllReferences": true,
+    "duplicateRenameRejected": true,
+    "deleteTagKeepsBookmarks": true,
+    "tagReferencesCleared": true,
+    "copyUrlViaClipboardTestDouble": true,
+    "newTabOpen": true,
+    "defaultCurrentTabOpen": true,
+    "startupHashPreserved": true,
+    "slashDoesNotHijackEditor": true,
+    "bookmarkCount": 11
+  },
+  "appearance": {
+    "themes": [
+      {
+        "theme": "warm-gray",
+        "instant": true,
+        "otherPage": true
+      },
+      {
+        "theme": "graphite-glass",
+        "instant": true,
+        "otherPage": true
+      },
+      {
+        "theme": "ocean-glass",
+        "instant": true,
+        "otherPage": true
+      }
+    ],
+    "images": [
+      {
+        "ext": "jpg",
+        "mime": "image/jpeg",
+        "bytes": 91663,
+        "hash": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "width": 3200,
+        "height": 1800,
+        "cacheCount": 1,
+        "noBinaryInSettings": true
+      },
+      {
+        "ext": "png",
+        "mime": "image/png",
+        "bytes": 5048127,
+        "hash": "29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61",
+        "width": 3200,
+        "height": 1800,
+        "cacheCount": 2,
+        "noBinaryInSettings": true
+      },
+      {
+        "ext": "webp",
+        "mime": "image/webp",
+        "bytes": 27730,
+        "hash": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "width": 3200,
+        "height": 1800,
+        "cacheCount": 3,
+        "noBinaryInSettings": true
+      }
+    ],
+    "rawBytesPreserved": true,
+    "noResizeOrReencode": true,
+    "parametersSaved": true,
+    "resetAndReenable": true,
+    "refreshRestores": true
+  },
+  "chrome-concurrency": {
+    "backend": "native chrome.storage.local",
+    "namespaceAdapter": true,
+    "nativeWebLocks": true,
+    "twoPageQueuedWrites": true,
+    "crossPageUIUpdate": true,
+    "originalIdsRetained": true,
+    "refreshBothPages": true,
+    "before": 13,
+    "after": 15,
+    "qaKeysRemoved": true
+  },
+  "webdav-basic": {
+    "server": "127.0.0.1:4215 isolated mock",
+    "configurationSaved": true,
+    "manualHttpSync": true,
+    "auth401Visible": true,
+    "http503Visible": true,
+    "localEditingDuringNetworkError": true,
+    "autoSyncAfterLocalEdit": true,
+    "successStatus": true,
+    "localSearchEngineRetained": true,
+    "remoteBookmarks": 12,
+    "events": [
+      {
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "method": "PUT",
+        "status": 200,
+        "bookmarks": 11
+      },
+      {
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "method": "PUT",
+        "status": 503
+      },
+      {
+        "method": "GET",
+        "status": 503
+      },
+      {
+        "method": "PUT",
+        "status": 503
+      },
+      {
+        "method": "PUT",
+        "status": 503
+      },
+      {
+        "method": "PUT",
+        "status": 503
+      },
+      {
+        "method": "GET",
+        "status": 503
+      },
+      {
+        "method": "GET",
+        "status": 503
+      },
+      {
+        "method": "GET",
+        "status": 503
+      },
+      {
+        "method": "GET",
+        "status": 503
+      },
+      {
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "method": "PUT",
+        "status": 200,
+        "bookmarks": 12
+      }
+    ]
+  },
+  "theme-dialog": {
+    "themes": [
+      {
+        "id": "warm-gray",
+        "menu": {
+          "background": "rgb(250, 249, 246)",
+          "color": "rgb(53, 68, 61)",
+          "inside": true
+        },
+        "dialog": {
+          "background": "rgb(250, 249, 246)",
+          "color": "rgb(53, 68, 61)",
+          "inside": true
+        }
+      },
+      {
+        "id": "graphite-glass",
+        "menu": {
+          "background": "rgba(27, 33, 40, 0.9)",
+          "color": "rgb(227, 230, 232)",
+          "inside": true
+        },
+        "dialog": {
+          "background": "rgba(26, 31, 38, 0.93)",
+          "color": "rgb(227, 230, 232)",
+          "inside": true
+        }
+      },
+      {
+        "id": "ocean-glass",
+        "menu": {
+          "background": "rgba(22, 33, 38, 0.9)",
+          "color": "rgb(228, 236, 234)",
+          "inside": true
+        },
+        "dialog": {
+          "background": "rgba(21, 31, 36, 0.93)",
+          "color": "rgb(228, 236, 234)",
+          "inside": true
+        }
+      }
+    ],
+    "narrowDialogInside": true,
+    "startupHashPreserved": true
+  },
+  "final-integrity": {
+    "origin": "http://127.0.0.1:4211",
+    "spaces": 2,
+    "folders": 2,
+    "groups": 2,
+    "bookmarks": 12,
+    "tags": 1,
+    "uniqueIds": true,
+    "validFolders": true,
+    "validGroups": true,
+    "validBookmarks": true,
+    "qaWebDavRemoved": true,
+    "noStorageError": true
+  },
+  "preview-concurrency": {
+    "status": "FAILED",
+    "backend": "localStorage",
+    "sameNativeLock": true,
+    "observedWrites": [
+      [
+        "并发页面 B",
+        "并发重测 A"
+      ],
+      [
+        "并发页面 B",
+        "并发重测 B"
+      ]
+    ],
+    "finalNames": [
+      "并发页面 B",
+      "并发重测 B"
+    ],
+    "missing": "并发重测 A",
+    "notAChromeStorageFailure": true
+  }
+}

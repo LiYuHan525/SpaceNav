@@ -1,0 +1,56 @@
+{
+  "outcome": "reproduced",
+  "before": {
+    "count": 22,
+    "ids": [
+      "synthetic-bookmark-01",
+      "synthetic-bookmark-02",
+      "synthetic-bookmark-03",
+      "synthetic-bookmark-04",
+      "synthetic-bookmark-05",
+      "synthetic-bookmark-06",
+      "synthetic-bookmark-07",
+      "synthetic-bookmark-08",
+      "synthetic-bookmark-09",
+      "synthetic-bookmark-10",
+      "synthetic-bookmark-11",
+      "synthetic-bookmark-12",
+      "synthetic-bookmark-13",
+      "synthetic-bookmark-14",
+      "synthetic-bookmark-15",
+      "synthetic-bookmark-16",
+      "synthetic-bookmark-17",
+      "synthetic-bookmark-18",
+      "synthetic-bookmark-19",
+      "synthetic-bookmark-20",
+      "synthetic-bookmark-21",
+      "synthetic-added-during-sync"
+    ]
+  },
+  "after": {
+    "count": 21,
+    "ids": [
+      "synthetic-bookmark-01",
+      "synthetic-bookmark-02",
+      "synthetic-bookmark-03",
+      "synthetic-bookmark-04",
+      "synthetic-bookmark-05",
+      "synthetic-bookmark-06",
+      "synthetic-bookmark-07",
+      "synthetic-bookmark-08",
+      "synthetic-bookmark-09",
+      "synthetic-bookmark-10",
+      "synthetic-bookmark-11",
+      "synthetic-bookmark-12",
+      "synthetic-bookmark-13",
+      "synthetic-bookmark-14",
+      "synthetic-bookmark-15",
+      "synthetic-bookmark-16",
+      "synthetic-bookmark-17",
+      "synthetic-bookmark-18",
+      "synthetic-bookmark-19",
+      "synthetic-bookmark-20",
+      "synthetic-bookmark-21"
+    ]
+  }
+}

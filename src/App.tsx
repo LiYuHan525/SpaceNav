@@ -311,6 +311,7 @@ export default function App() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (event.isComposing || event.keyCode === 229) return;
       const target = event.target;
       const isInput = target instanceof HTMLElement && (target.matches('input,textarea,select') || target.isContentEditable);
 
@@ -462,31 +463,24 @@ export default function App() {
     try { setData(update); return true; }
     catch (reason) { setNotice(reason instanceof Error ? reason.message : String(reason)); return false; }
   }
-  function setPreference(patch: Partial<NavData['preferences']>) { setData(previous => ({ ...previous, preferences: { ...previous.preferences, ...patch } })); }
+  function setPreference(patch: Partial<NavData['preferences']>) { setData(previous => ({ ...previous, preferences: { ...previous.preferences, ...patch, updatedAt: Math.max(Date.now(), (previous.preferences.updatedAt ?? 0) + 1, patch.updatedAt ?? 0) } })); }
   function changeSpace(id: string) {
-    const targetFolderId = preferences.selectedFolders[id] ?? null;
-    const targetKey = folderKey(id, targetFolderId);
     change(value => ({
       ...value,
-      groups: value.groups.map(g => (g.spaceId === id && (g.folderId ?? null) === (targetFolderId ?? null) && g.collapsed) ? { ...g, collapsed: false } : g),
       preferences: {
         ...value.preferences,
         spaceId: id,
-        ungroupedCollapsed: { ...value.preferences.ungroupedCollapsed, [targetKey]: false },
       },
     }));
     setQuery('');
     setNotice('');
   }
   function selectFolder(id: string | null) {
-    const targetKey = folderKey(spaceId, id);
     change(value => ({
       ...value,
-      groups: value.groups.map(g => (g.spaceId === spaceId && (g.folderId ?? null) === (id ?? null) && g.collapsed) ? { ...g, collapsed: false } : g),
       preferences: {
         ...value.preferences,
         selectedFolders: { ...value.preferences.selectedFolders, [spaceId]: id },
-        ungroupedCollapsed: { ...value.preferences.ungroupedCollapsed, [targetKey]: false },
       },
     }));
   }
@@ -513,11 +507,11 @@ export default function App() {
     let next = data;
     if (editor.kind === 'space') {
       if (!name) throw new Error('请输入名称。');
-      next = editor.spaceId ? updateSpace(data, editor.spaceId, { name, icon: String(form.get('icon') ?? 'work') }) : { ...data, spaces: [...data.spaces, { id, name, icon: String(form.get('icon') ?? 'work') }], preferences: { ...data.preferences, spaceId: id } };
+      next = editor.spaceId ? updateSpace(data, editor.spaceId, { name, icon: String(form.get('icon') ?? 'work') }) : { ...data, spaces: [...data.spaces, { id, name, icon: String(form.get('icon') ?? 'work') }], preferences: { ...data.preferences, spaceId: id, updatedAt: Date.now() } };
     } else if (editor.kind === 'folder') {
       if (!name) throw new Error('请输入名称。');
       if (!data.spaces.some(item => item.id === spaceId)) throw new Error('Space 已不存在。');
-      next = editor.folderId ? updateFolder(data, editor.folderId, { name }) : { ...data, folders: [...data.folders, { id, spaceId, name }], preferences: { ...data.preferences, selectedFolders: { ...data.preferences.selectedFolders, [spaceId]: id } } };
+      next = editor.folderId ? updateFolder(data, editor.folderId, { name }) : { ...data, folders: [...data.folders, { id, spaceId, name }], preferences: { ...data.preferences, selectedFolders: { ...data.preferences.selectedFolders, [spaceId]: id }, updatedAt: Date.now() } };
     } else if (editor.kind === 'deleteSpace') {
       next = deleteSpace(data, editor.spaceId);
     } else if (editor.kind === 'deleteFolder') {
@@ -791,7 +785,7 @@ export default function App() {
               <Icon name="close" size={16} />
             </button>
           )}
-          <select aria-label="搜索范围" value={scope} onChange={event => setScope(event.target.value as SearchScope)}>
+          <select aria-label="搜索范围" value={scope} onChange={event => { setScope(event.target.value as SearchScope); setSelectedIndex(-1); setHasExplicitSelection(false); }}>
             <option value="space">当前 Space</option>
             <option value="folder">当前文件夹</option>
           </select>
