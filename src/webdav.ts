@@ -301,6 +301,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
   }
   const spaces = Array.from(spaceMap.values());
   if (!spaces.length && local.spaces.length) spaces.push(local.spaces[0]);
+  if (!spaces.length) spaces.push({ id: 'work', name: '工作空间', icon: 'briefcase' });
 
   // 2. Folders
   const folderMap = new Map<string, Folder>();
@@ -328,14 +329,21 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
 
   // 4. Bookmarks
   const bookmarkMap = new Map<string, Bookmark>();
+  function rescueBookmark(b: Bookmark): Bookmark {
+    if (spaceMap.has(b.spaceId)) return b;
+    const fallbackSpaceId = spaces[0]?.id ?? 'work';
+    return { ...b, spaceId: fallbackSpaceId, folderId: null, groupId: null };
+  }
+
   for (const b of local.bookmarks) {
-    if (!isDeleted(b.id, b.updatedAt) && spaceMap.has(b.spaceId)) bookmarkMap.set(b.id, b);
+    if (!isDeleted(b.id, b.updatedAt)) bookmarkMap.set(b.id, rescueBookmark(b));
   }
   for (const b of remote.bookmarks) {
-    if (isDeleted(b.id, b.updatedAt) || !spaceMap.has(b.spaceId)) continue;
+    if (isDeleted(b.id, b.updatedAt)) continue;
+    const rescued = rescueBookmark(b);
     const existing = bookmarkMap.get(b.id);
     if (!existing || (b.updatedAt ?? 0) >= (existing.updatedAt ?? 0)) {
-      bookmarkMap.set(b.id, b);
+      bookmarkMap.set(b.id, rescued);
     }
   }
   const bookmarks = Array.from(bookmarkMap.values());
@@ -430,8 +438,22 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
     throw new Error(`从 WebDAV 下载数据失败: HTTP ${response.status}`);
   }
 
-  const raw = await response.json();
-  if (typeof raw?.version === 'number' && raw.version > 2) {
+  let raw: unknown;
+  if (typeof response.text === 'function') {
+    const text = await response.text();
+    if (!text.trim()) {
+      throw new Error('WebDAV 远程数据文件内容为空，为防止数据被覆盖，已中止同步。');
+    }
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      throw new Error('WebDAV 远程数据文件已损坏（无法解析为有效 JSON），已保留本地数据。');
+    }
+  } else {
+    raw = await response.json();
+  }
+  const rawObj = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  if (typeof rawObj.version === 'number' && rawObj.version > 2) {
     throw new Error('远程数据版本较新，请升级扩展后再同步，现有本地数据已受保护。');
   }
 
@@ -439,7 +461,7 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
   return {
     data: {
       version: 2,
-      updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : 0,
+      updatedAt: typeof rawObj.updatedAt === 'number' ? rawObj.updatedAt : 0,
       spaces: migrated.spaces,
       folders: migrated.folders,
       groups: migrated.groups,
