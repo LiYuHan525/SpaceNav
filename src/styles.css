@@ -571,6 +571,11 @@ button svg { flex-shrink: 0; }
   color: #00A4EF;
   border: 1px solid rgba(0, 164, 239, 0.35);
 }
+.search-engine-badge[data-engine='url'] {
+  background: var(--item-active-bg);
+  color: var(--accent-color);
+  border: 1px solid var(--accent-active-border);
+}
 
 /* Search Container & Row */
 .search-container { position: relative; width: 100%; max-width: 760px; justify-self: center; z-index: 60; }

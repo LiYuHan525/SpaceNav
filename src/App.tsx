@@ -7,7 +7,7 @@ import type { CSSProperties, DragEvent } from 'react';
 import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode, SearchEngine } from './data';
 import { resolveUrl, THEMES, SEARCH_ENGINES } from './data';
 import type { SearchScope } from './search';
-import { searchBookmarks } from './search';
+import { searchBookmarks, resolveDirectUrl, resolveEnterAction } from './search';
 import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, updateGroup, updateSpace, updateFolder, validUrl } from './model';
 import { Icon } from './Icon';
 import { DisplaySettings } from './DisplaySettings';
@@ -100,7 +100,8 @@ export default function App() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const selectedItemRef = useRef<HTMLDivElement | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [hasExplicitSelection, setHasExplicitSelection] = useState(false);
   const activeSpaceRef = useRef<HTMLButtonElement>(null);
   const settingsRef = useRef<HTMLDetailsElement>(null);
   const [displayMenu, setDisplayMenu] = useState<{ scope: DisplayMenuScope; anchor: HTMLElement } | null>(null);
@@ -133,7 +134,33 @@ export default function App() {
   const currentEngine: SearchEngine = preferences.searchEngine ?? 'google';
   const engineList: SearchEngine[] = currentEngine === 'bing' ? ['bing', 'google'] : ['google', 'bing'];
 
+  const directUrl = resolveDirectUrl(query);
   const searchResults = searchBookmarks(bookmarks, { query, scope, spaceId, folderId });
+
+  type SearchNavTarget =
+    | { kind: 'url'; url: string }
+    | { kind: 'bookmark'; bookmark: Bookmark }
+    | { kind: 'engine'; engine: SearchEngine };
+
+  const navItems: SearchNavTarget[] = [];
+  if (directUrl) {
+    navItems.push({ kind: 'url', url: directUrl });
+  }
+  for (const b of searchResults) {
+    navItems.push({ kind: 'bookmark', bookmark: b });
+  }
+  for (const eng of engineList) {
+    navItems.push({ kind: 'engine', engine: eng });
+  }
+
+  function navigateDirectUrl(url: string, event?: React.MouseEvent | React.KeyboardEvent | MouseEvent | KeyboardEvent | { ctrlKey?: boolean; metaKey?: boolean }) {
+    setIsDropdownOpen(false);
+    if (event && (event.ctrlKey || event.metaKey)) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.assign(url);
+    }
+  }
 
   function openBookmarkResult(bookmark: Bookmark, event?: React.MouseEvent | React.KeyboardEvent | MouseEvent | KeyboardEvent | { ctrlKey?: boolean; metaKey?: boolean }) {
     const url = resolveUrl(bookmark, network);
@@ -160,7 +187,8 @@ export default function App() {
   useEffect(() => {
     setQuery('');
     setIsDropdownOpen(false);
-    setSelectedIndex(0);
+    setSelectedIndex(-1);
+    setHasExplicitSelection(false);
   }, [spaceId]);
 
   useEffect(() => { closeBookmarkMenu(); }, [spaceId, folderId, query, editor, closeBookmarkMenu]);
@@ -174,10 +202,10 @@ export default function App() {
   }, [ready]);
 
   useEffect(() => {
-    if (isDropdownOpen) {
+    if (isDropdownOpen && hasExplicitSelection) {
       selectedItemRef.current?.scrollIntoView({ block: 'nearest' });
     }
-  }, [selectedIndex, isDropdownOpen]);
+  }, [selectedIndex, isDropdownOpen, hasExplicitSelection]);
 
   useEffect(() => {
     function handleOutside(event: Event) {
@@ -295,23 +323,15 @@ export default function App() {
           }
         }
 
-        // Alt+Enter: 直接使用默认搜索引擎在新标签页中联网搜索
-        if (event.key === 'Enter' && event.altKey && !event.isComposing) {
-          event.preventDefault();
-          if (query.trim()) {
-            openSearchEngine(currentEngine, query);
-          }
-          return;
-        }
-
-        const totalNavItems = searchResults.length > 0 ? searchResults.length + engineList.length : engineList.length;
+        const totalNavItems = navItems.length;
 
         // ArrowUp / ArrowDown navigation inside search input
         if (event.key === 'ArrowDown') {
           if (totalNavItems > 0) {
             event.preventDefault();
             setIsDropdownOpen(true);
-            setSelectedIndex(prev => (prev + 1) % totalNavItems);
+            setHasExplicitSelection(true);
+            setSelectedIndex(prev => (prev < 0 ? 0 : (prev + 1) % totalNavItems));
           }
           return;
         }
@@ -320,32 +340,53 @@ export default function App() {
           if (totalNavItems > 0) {
             event.preventDefault();
             setIsDropdownOpen(true);
-            setSelectedIndex(prev => (prev - 1 + totalNavItems) % totalNavItems);
+            setHasExplicitSelection(true);
+            setSelectedIndex(prev => (prev <= 0 ? totalNavItems - 1 : (prev - 1) % totalNavItems));
           }
           return;
         }
 
-        // Pressing Enter inside search input
-        // 若有匹配书签则优先打开首个/选中的书签；若无匹配书签，则直接在新标签页中调用搜索引擎搜索
-        if (event.key === 'Enter' && !event.isComposing) {
-          if (searchResults.length > 0 && isDropdownOpen) {
-            event.preventDefault();
-            if (selectedIndex < searchResults.length) {
-              const targetBookmark = searchResults[selectedIndex] ?? searchResults[0];
-              if (targetBookmark) {
-                openBookmarkResult(targetBookmark, event);
-              }
-            } else {
-              const engineIdx = selectedIndex - searchResults.length;
-              const chosen = engineList[engineIdx] ?? currentEngine;
-              openSearchEngine(chosen, query);
-            }
-          } else if (query.trim()) {
-            event.preventDefault();
-            const chosen = (isDropdownOpen && selectedIndex >= 0 && selectedIndex < engineList.length)
-              ? engineList[selectedIndex]
-              : currentEngine;
-            openSearchEngine(chosen, query);
+        // Pressing Enter inside search input (handles priority 1..5, Alt+Enter, direct URL, engines)
+        if (event.key === 'Enter') {
+          if (event.isComposing) {
+            return;
+          }
+
+          const selectedTarget = hasExplicitSelection && selectedIndex >= 0 && selectedIndex < navItems.length
+            ? (() => {
+                const item = navItems[selectedIndex];
+                if (item.kind === 'bookmark') return { kind: 'bookmark' as const, bookmark: item.bookmark };
+                if (item.kind === 'url') return { kind: 'direct-url' as const, url: item.url };
+                if (item.kind === 'engine') return { kind: 'engine' as const, engineId: item.engine };
+                return undefined;
+              })()
+            : undefined;
+
+          const resolution = resolveEnterAction({
+            query,
+            hasExplicitSelection,
+            selectedItem: selectedTarget,
+            altKey: event.altKey,
+            isComposing: event.isComposing,
+            currentEngine,
+          });
+
+          if (resolution.action === 'noop') {
+            return;
+          }
+
+          event.preventDefault();
+          if (resolution.action === 'open-bookmark') {
+            openBookmarkResult(resolution.bookmark, event);
+            return;
+          }
+          if (resolution.action === 'navigate-url') {
+            navigateDirectUrl(resolution.url, event);
+            return;
+          }
+          if (resolution.action === 'search-engine') {
+            openSearchEngine(resolution.engine, resolution.query);
+            return;
           }
           return;
         }
@@ -355,7 +396,8 @@ export default function App() {
           event.preventDefault();
           if (query.length > 0) {
             setQuery('');
-            setSelectedIndex(0);
+            setSelectedIndex(-1);
+            setHasExplicitSelection(false);
             setIsDropdownOpen(false);
           } else {
             setIsDropdownOpen(false);
@@ -401,7 +443,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [editor, showWebDav, manage, bookmarkMenu, searchResults, selectedIndex, isDropdownOpen, query, network, currentEngine]);
+  }, [editor, showWebDav, manage, bookmarkMenu, searchResults, selectedIndex, hasExplicitSelection, navItems, isDropdownOpen, query, network, currentEngine]);
   useEffect(() => {
     if (!notice) { setUndo(null); return; }
     const timer = window.setTimeout(() => { setNotice(''); setUndo(null); }, 5000);
@@ -666,7 +708,8 @@ export default function App() {
             onFocus={() => { if (query.trim()) setIsDropdownOpen(true); }}
             onChange={event => {
               setQuery(event.target.value);
-              setSelectedIndex(0);
+              setSelectedIndex(-1);
+              setHasExplicitSelection(false);
               setIsDropdownOpen(true);
             }}
           />
@@ -676,6 +719,8 @@ export default function App() {
               aria-label="清空搜索"
               onClick={() => {
                 setQuery('');
+                setSelectedIndex(-1);
+                setHasExplicitSelection(false);
                 setIsDropdownOpen(false);
                 searchRef.current?.focus();
               }}
@@ -687,10 +732,54 @@ export default function App() {
             <option value="space">当前 Space</option>
             <option value="folder">当前文件夹</option>
           </select>
-          <kbd title="按 Enter 打开当前选中书签或搜索，/ 或 Ctrl+K 聚焦，Alt+Enter 直接联网搜索">↵</kbd>
+          <kbd title={directUrl ? `按 Enter 访问 ${directUrl}，/ 或 Ctrl+K 聚焦，Alt+Enter 直接联网搜索` : "按 Enter 打开当前选中书签或搜索，/ 或 Ctrl+K 聚焦，Alt+Enter 直接联网搜索"}>↵</kbd>
         </div>
         {isDropdownOpen && searching && (
           <div className="search-dropdown-menu" role="listbox" aria-label="搜索结果">
+            {directUrl && (
+              <>
+                <div className="dropdown-section-header">
+                  <span>快捷直达</span>
+                  <span className="section-count">↵ 直接访问</span>
+                </div>
+                {(() => {
+                  const itemIndex = navItems.findIndex(item => item.kind === 'url');
+                  const isSelected = hasExplicitSelection && selectedIndex === itemIndex;
+                  return (
+                    <div
+                      key="direct-url-action"
+                      ref={el => { if (isSelected) selectedItemRef.current = el; }}
+                      className={`search-dropdown-item search-dropdown-engine-item ${isSelected ? 'selected' : ''}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => {
+                        setSelectedIndex(itemIndex);
+                        setHasExplicitSelection(true);
+                      }}
+                      onClick={e => navigateDirectUrl(directUrl, e)}
+                    >
+                      <div className="item-icon-wrapper search-engine-badge" data-engine="url">
+                        <Icon name="link" size={14} />
+                      </div>
+                      <div className="item-info">
+                        <div className="item-title">
+                          访问 <strong>{directUrl}</strong>
+                        </div>
+                        <div className="item-subtitle">
+                          <span className="item-url">直接在当前标签页打开</span>
+                        </div>
+                      </div>
+                      <div className="item-meta">
+                        {(!hasExplicitSelection || isSelected) && (
+                          <span className="dropdown-enter-hint"><kbd>↵</kbd> 访问</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </>
+            )}
+
             {searchResults.length > 0 && (
               <>
                 <div className="dropdown-section-header">
@@ -698,7 +787,8 @@ export default function App() {
                   <span className="section-count">{searchResults.length} 个结果</span>
                 </div>
                 {searchResults.map((b, index) => {
-                  const isSelected = index === selectedIndex;
+                  const itemIndex = navItems.findIndex(item => item.kind === 'bookmark' && item.bookmark.id === b.id);
+                  const isSelected = hasExplicitSelection && selectedIndex === itemIndex;
                   const bFolder = folders.find(f => f.id === b.folderId)?.name ?? '未分类';
                   const bGroup = groups.find(g => g.id === b.groupId)?.name ?? '未分组';
                   const pathStr = `${bFolder} / ${bGroup}`;
@@ -710,7 +800,10 @@ export default function App() {
                       className={`search-dropdown-item ${isSelected ? 'selected' : ''}`}
                       role="option"
                       aria-selected={isSelected}
-                      onMouseEnter={() => setSelectedIndex(index)}
+                      onMouseEnter={() => {
+                        setSelectedIndex(itemIndex);
+                        setHasExplicitSelection(true);
+                      }}
                       onClick={e => openBookmarkResult(b, e)}
                     >
                       <div className="item-icon-wrapper">
@@ -742,21 +835,21 @@ export default function App() {
               </>
             )}
 
-            {searchResults.length === 0 ? (
+            {searchResults.length === 0 && !directUrl ? (
               <div className="search-dropdown-empty">
                 <Icon name="search" size={13} />
-                <span>未找到匹配书签，可回车搜索</span>
-                <span className="section-count">Alt+↵</span>
+                <span>使用 Google / Bing 搜索</span>
+                <span className="section-count">↵ / Alt+↵</span>
               </div>
             ) : (
               <div className="dropdown-section-header">
-                <span>搜索引擎</span>
+                <span>使用 Google / Bing 搜索</span>
                 <span className="section-count">Alt+↵ 联网搜索</span>
               </div>
             )}
-            {engineList.map((engId, engIdx) => {
-              const itemIndex = searchResults.length > 0 ? searchResults.length + engIdx : engIdx;
-              const isSelected = itemIndex === selectedIndex;
+            {engineList.map((engId) => {
+              const itemIndex = navItems.findIndex(item => item.kind === 'engine' && item.engine === engId);
+              const isSelected = hasExplicitSelection && selectedIndex === itemIndex;
               const item = SEARCH_ENGINES[engId];
               const isDefault = engId === currentEngine;
               return (
@@ -766,7 +859,10 @@ export default function App() {
                   className={`search-dropdown-item search-dropdown-engine-item ${isSelected ? 'selected' : ''}`}
                   role="option"
                   aria-selected={isSelected}
-                  onMouseEnter={() => setSelectedIndex(itemIndex)}
+                  onMouseEnter={() => {
+                    setSelectedIndex(itemIndex);
+                    setHasExplicitSelection(true);
+                  }}
                   onClick={() => openSearchEngine(engId, query)}
                 >
                   <div className="item-icon-wrapper search-engine-badge" data-engine={engId}>
@@ -783,6 +879,8 @@ export default function App() {
                   <div className="item-meta">
                     {isSelected ? (
                       <span className="dropdown-enter-hint"><kbd>↵</kbd> 搜索</span>
+                    ) : isDefault && !hasExplicitSelection && !directUrl ? (
+                      <span className="dropdown-enter-hint" title="默认搜索引擎，按 Enter 或 Alt+Enter 搜索"><kbd>↵</kbd> 搜索</span>
                     ) : isDefault ? (
                       <span className="dropdown-shortcut" title="默认搜索引擎，按 Alt+Enter 直接打开">默认 · Alt+↵</span>
                     ) : null}

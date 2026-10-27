@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { searchBookmarks, getBookmarkMatchPriority } from '../.test-build/search.js';
+import { searchBookmarks, getBookmarkMatchPriority, resolveDirectUrl, resolveEnterAction } from '../.test-build/search.js';
 import { SEARCH_ENGINES } from '../.test-build/data.js';
 import { migrateData } from '../.test-build/model.js';
 
@@ -236,4 +236,177 @@ test('migrateData 仅接受 google 和 bing 为合法搜索引擎', () => {
   const withGithub = migrateData({ ...baseData, preferences: { searchEngine: 'github' } });
   assert.equal(withGithub.preferences.searchEngine, undefined);
 });
+
+test('resolveDirectUrl: 完整 http/https 协议 URL 保留原协议', () => {
+  assert.equal(resolveDirectUrl('https://github.com'), 'https://github.com/');
+  assert.equal(resolveDirectUrl('http://192.168.1.100:8080'), 'http://192.168.1.100:8080/');
+  assert.equal(resolveDirectUrl('https://[::1]:8443'), 'https://[::1]:8443/');
+  assert.equal(resolveDirectUrl('https://example.com/path?query=1#frag'), 'https://example.com/path?query=1#frag');
+  assert.equal(resolveDirectUrl('   https://github.com   '), 'https://github.com/', '自动去除首尾空格');
+});
+
+test('resolveDirectUrl: 无协议的普通公网域名默认补 https://', () => {
+  assert.equal(resolveDirectUrl('github.com'), 'https://github.com/');
+  assert.equal(resolveDirectUrl('github.com/login'), 'https://github.com/login');
+  assert.equal(resolveDirectUrl('sub.domain.co.uk/test?a=1'), 'https://sub.domain.co.uk/test?a=1');
+});
+
+test('resolveDirectUrl: IPv4 地址默认补 http://', () => {
+  assert.equal(resolveDirectUrl('192.168.1.100:8080'), 'http://192.168.1.100:8080/');
+  assert.equal(resolveDirectUrl('127.0.0.1'), 'http://127.0.0.1/');
+  assert.equal(resolveDirectUrl('10.0.0.1/dashboard'), 'http://10.0.0.1/dashboard');
+  assert.equal(resolveDirectUrl('999.999.999.999'), null, '非法 IPv4');
+});
+
+test('resolveDirectUrl: localhost 与 .local 局域网域名默认补 http://', () => {
+  assert.equal(resolveDirectUrl('localhost:3000'), 'http://localhost:3000/');
+  assert.equal(resolveDirectUrl('localhost'), 'http://localhost/');
+  assert.equal(resolveDirectUrl('localhost/app'), 'http://localhost/app');
+  assert.equal(resolveDirectUrl('nas.local'), 'http://nas.local/');
+  assert.equal(resolveDirectUrl('printer.local:9100/status'), 'http://printer.local:9100/status');
+});
+
+test('resolveDirectUrl: IPv6 地址（带方括号及端口）', () => {
+  assert.equal(resolveDirectUrl('https://[::1]:8443'), 'https://[::1]:8443/');
+  assert.equal(resolveDirectUrl('[::1]:8443'), 'http://[::1]:8443/');
+  assert.equal(resolveDirectUrl('[2001:db8::1]'), 'http://[2001:db8::1]/');
+  assert.equal(resolveDirectUrl('[invalid-ipv6]'), null);
+});
+
+test('resolveDirectUrl: 排除普通单词与关键词搜索', () => {
+  assert.equal(resolveDirectUrl('Docker'), null, '单个单词 Docker');
+  assert.equal(resolveDirectUrl('docker'), null);
+  assert.equal(resolveDirectUrl('github'), null, '单个单词 github');
+  assert.equal(resolveDirectUrl('Docker 教程'), null, '带空格的搜索短语');
+  assert.equal(resolveDirectUrl('hello world'), null);
+});
+
+test('resolveDirectUrl: 排除包含空格或非法端口的输入', () => {
+  assert.equal(resolveDirectUrl('github. com'), null, '域名中间带空格');
+  assert.equal(resolveDirectUrl('http:// example.com'), null);
+  assert.equal(resolveDirectUrl('example.com:999999'), null, '端口超出范围');
+  assert.equal(resolveDirectUrl('example.com:0'), null, '端口为 0');
+  assert.equal(resolveDirectUrl('example.com:-80'), null, '端口为负数');
+});
+
+test('resolveDirectUrl: 拒绝非 http/https 的不安全协议', () => {
+  assert.equal(resolveDirectUrl('javascript:alert(1)'), null);
+  assert.equal(resolveDirectUrl('data:text/html,<h1>hi</h1>'), null);
+  assert.equal(resolveDirectUrl('file:///etc/passwd'), null);
+  assert.equal(resolveDirectUrl('chrome://settings'), null);
+  assert.equal(resolveDirectUrl('chrome-extension://xyz/options.html'), null);
+  assert.equal(resolveDirectUrl('ftp://ftp.example.com'), null);
+});
+
+test('resolveEnterAction: 优先级 1 - 用户明确选中搜索结果时执行该项', () => {
+  const bookmark = mockBookmarks[0];
+  const res = resolveEnterAction({
+    query: 'github.com',
+    hasExplicitSelection: true,
+    selectedItem: { kind: 'bookmark', bookmark },
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(res, { action: 'open-bookmark', bookmark });
+
+  const resDirect = resolveEnterAction({
+    query: 'github.com',
+    hasExplicitSelection: true,
+    selectedItem: { kind: 'direct-url', url: 'https://github.com/' },
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(resDirect, { action: 'navigate-url', url: 'https://github.com/' });
+
+  const resEngine = resolveEnterAction({
+    query: 'github.com',
+    hasExplicitSelection: true,
+    selectedItem: { kind: 'engine', engineId: 'bing' },
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(resEngine, { action: 'search-engine', engine: 'bing', query: 'github.com' });
+});
+
+test('resolveEnterAction: 优先级 2 - 有书签结果但未手动选中，输入为 URL 时直接在当前页导航', () => {
+  const res = resolveEnterAction({
+    query: 'github.com',
+    hasExplicitSelection: false,
+    selectedItem: undefined,
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(res, { action: 'navigate-url', url: 'https://github.com/' });
+
+  const resLocal = resolveEnterAction({
+    query: '192.168.1.100:8080',
+    hasExplicitSelection: false,
+    selectedItem: undefined,
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'bing',
+  });
+  assert.deepEqual(resLocal, { action: 'navigate-url', url: 'http://192.168.1.100:8080/' });
+});
+
+test('resolveEnterAction: 优先级 3 - 无明确选中且非 URL 时，使用默认搜索引擎', () => {
+  const res1 = resolveEnterAction({
+    query: 'Docker 教程',
+    hasExplicitSelection: false,
+    selectedItem: undefined,
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(res1, { action: 'search-engine', engine: 'google', query: 'Docker 教程' });
+
+  const res2 = resolveEnterAction({
+    query: 'Docker',
+    hasExplicitSelection: false,
+    selectedItem: undefined,
+    altKey: false,
+    isComposing: false,
+    currentEngine: 'bing',
+  });
+  assert.deepEqual(res2, { action: 'search-engine', engine: 'bing', query: 'Docker' });
+});
+
+test('resolveEnterAction: 优先级 4 - Alt+Enter 始终使用默认搜索引擎搜索原始输入', () => {
+  const resUrl = resolveEnterAction({
+    query: 'github.com',
+    hasExplicitSelection: false,
+    selectedItem: undefined,
+    altKey: true,
+    isComposing: false,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(resUrl, { action: 'search-engine', engine: 'google', query: 'github.com' });
+
+  const resSelected = resolveEnterAction({
+    query: 'https://github.com',
+    hasExplicitSelection: true,
+    selectedItem: { kind: 'bookmark', bookmark: mockBookmarks[0] },
+    altKey: true,
+    isComposing: false,
+    currentEngine: 'bing',
+  });
+  assert.deepEqual(resSelected, { action: 'search-engine', engine: 'bing', query: 'https://github.com' });
+});
+
+test('resolveEnterAction: 优先级 5 - 中文输入法正在组合输入时，不执行导航 (noop)', () => {
+  const res = resolveEnterAction({
+    query: 'zhongwen',
+    hasExplicitSelection: false,
+    selectedItem: undefined,
+    altKey: false,
+    isComposing: true,
+    currentEngine: 'google',
+  });
+  assert.deepEqual(res, { action: 'noop' });
+});
+
 
