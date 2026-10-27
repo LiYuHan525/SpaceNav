@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-10-27T03:01:34.435Z",
+  "environment": {
+    "url": "http://127.0.0.1:4174/?focus=true",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "devicePixelRatio": 1.5
+  },
+  "baselineStartup": {
+    "fcpMs": 120,
+    "firstPaintMs": 120,
+    "domInteractiveMs": 33.29999999701977,
+    "domContentLoadedMs": 102.09999999403954,
+    "domCompleteMs": 102.19999998807907,
+    "totalDurationMs": 102.19999998807907,
+    "jsHeapUsedMB": 3.25,
+    "scriptDurationMs": 0,
+    "layoutDurationMs": 0,
+    "recalcStyleDurationMs": 0,
+    "taskDurationMs": 0.02,
+    "nodeCount": 663
+  },
+  "resolutions": {
+    "1440x900@1x": {
+      "relayoutMs": 2.5,
+      "roundTripMs": 3.77
+    },
+    "1920x1080@1x": {
+      "relayoutMs": 3,
+      "roundTripMs": 4.31
+    },
+    "3840x2160@1x_4K_Native": {
+      "relayoutMs": 2.3,
+      "roundTripMs": 3.37
+    },
+    "1920x1080@2x_4K_DPR2": {
+      "relayoutMs": 2.8,
+      "roundTripMs": 3.64
+    }
+  },
+  "themes": {
+    "warm-gray": {
+      "styleRecalcMs": 4
+    },
+    "ocean-glass": {
+      "styleRecalcMs": 3
+    },
+    "graphite-glass": {
+      "styleRecalcMs": 3
+    }
+  },
+  "bookmarkScaling": {
+    "100": {
+      "avgFilterMs": 0.02,
+      "avgSignatureMs": 0.05,
+      "rawSignatureLength": 12399
+    },
+    "500": {
+      "avgFilterMs": 0.13,
+      "avgSignatureMs": 0.13,
+      "rawSignatureLength": 64089
+    },
+    "1000": {
+      "avgFilterMs": 0.195,
+      "avgSignatureMs": 0.295,
+      "rawSignatureLength": 128619
+    }
+  },
+  "searchLatency": {
+    "keystrokes": [
+      0.6,
+      0.5,
+      0.6,
+      0.4,
+      0.4,
+      0.7,
+      0.5,
+      0.6,
+      0.5,
+      0.8
+    ],
+    "avgMs": 0.56,
+    "maxMs": 0.8,
+    "longTaskCount": 0
+  },
+  "wallpaperImpact": {
+    "none": {
+      "recalcMs": 4.9
+    },
+    "1080p_blur0": {
+      "recalcMs": 5.9
+    },
+    "1080p_blur12": {
+      "recalcMs": 2.6
+    },
+    "4K_blur12": {
+      "recalcMs": 3
+    },
+    "4K_blur24": {
+      "recalcMs": 3.2
+    }
+  },
+  "memoryLeaks": {
+    "initialNodes": 663,
+    "finalNodes": 663,
+    "nodeDelta": 0,
+    "initialHeapMB": 3.2,
+    "finalHeapMB": 5.32,
+    "heapDeltaMB": 2.13
+  },
+  "contentSignatureCost": {}
+}

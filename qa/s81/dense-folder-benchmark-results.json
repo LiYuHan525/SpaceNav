@@ -1,0 +1,59 @@
+{
+  "100": {
+    "cardCount": 100,
+    "nodeCount": 1528,
+    "usedHeapMB": 5.26,
+    "fullRenderMs": 61.87,
+    "searchAvgMs": 0.34,
+    "searchMaxMs": 0.5,
+    "searchLatencies": [
+      0.5,
+      0.3,
+      0.2,
+      0.4,
+      0.4,
+      0.3,
+      0.3
+    ],
+    "groupCollapseMs": 0.5,
+    "groupExpandMs": 0.2
+  },
+  "500": {
+    "cardCount": 500,
+    "nodeCount": 6728,
+    "usedHeapMB": 7.65,
+    "fullRenderMs": 110.67,
+    "searchAvgMs": 0.37,
+    "searchMaxMs": 0.6,
+    "searchLatencies": [
+      0.4,
+      0.5,
+      0.3,
+      0.3,
+      0.2,
+      0.6,
+      0.3
+    ],
+    "groupCollapseMs": 0.4,
+    "groupExpandMs": 0.6
+  },
+  "1000": {
+    "cardCount": 1000,
+    "nodeCount": 13228,
+    "usedHeapMB": 23.09,
+    "fullRenderMs": 150.92,
+    "searchAvgMs": 0.36,
+    "searchMaxMs": 0.5,
+    "searchLatencies": [
+      0.3,
+      0.3,
+      0.3,
+      0.5,
+      0.4,
+      0.4,
+      0.3
+    ],
+    "groupCollapseMs": 0.6,
+    "groupExpandMs": 0.6
+  }
+}

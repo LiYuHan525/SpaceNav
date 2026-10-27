@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-10-27T03:02:57.268Z",
+  "runs": {
+    "100": {
+      "totalBookmarks": 100,
+      "renderedCards": 32,
+      "totalDomNodes": 628,
+      "usedHeapMB": 5.6,
+      "initialRenderMs": 59.92,
+      "searchAvgMs": 0.36,
+      "searchMaxMs": 0.6,
+      "searchLatencies": [
+        0.3,
+        0.3,
+        0.4,
+        0.6,
+        0.2
+      ],
+      "spaceSwitchMs": 0.4,
+      "folderSwitchMs": 0.2
+    },
+    "500": {
+      "totalBookmarks": 500,
+      "renderedCards": 32,
+      "totalDomNodes": 628,
+      "usedHeapMB": 8.6,
+      "initialRenderMs": 65.1,
+      "searchAvgMs": 0.3,
+      "searchMaxMs": 0.4,
+      "searchLatencies": [
+        0.3,
+        0.3,
+        0.4,
+        0.2,
+        0.3
+      ],
+      "spaceSwitchMs": 0.3,
+      "folderSwitchMs": 0.1
+    },
+    "1000": {
+      "totalBookmarks": 1000,
+      "renderedCards": 32,
+      "totalDomNodes": 628,
+      "usedHeapMB": 17.09,
+      "initialRenderMs": 69.93,
+      "searchAvgMs": 0.36,
+      "searchMaxMs": 0.4,
+      "searchLatencies": [
+        0.3,
+        0.4,
+        0.4,
+        0.4,
+        0.3
+      ],
+      "spaceSwitchMs": 0.3,
+      "folderSwitchMs": 0.1
+    }
+  }
+}

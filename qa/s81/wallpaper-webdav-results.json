@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-10-27T03:05:16.759Z",
+  "wallpaper": {
+    "write1080Ms": 6,
+    "read1080Ms": 0.6,
+    "write4kMs": 5.9,
+    "read4kMs": 0.4
+  },
+  "webdav": {
+    "configState": {
+      "cfg": null,
+      "syncStatus": null,
+      "lastSync": null
+    }
+  }
+}

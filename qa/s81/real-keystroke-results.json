@@ -1,0 +1,50 @@
+{
+  "100": {
+    "bookmarkCount": 100,
+    "keystrokeTimes": [
+      26.18,
+      18.4,
+      17.29,
+      17.12,
+      15.64,
+      16.34,
+      16.75
+    ],
+    "avgMs": 18.25,
+    "maxMs": 26.18,
+    "longTasksCount": 0,
+    "longTasks": []
+  },
+  "500": {
+    "bookmarkCount": 500,
+    "keystrokeTimes": [
+      33.62,
+      28.36,
+      21.48,
+      15.76,
+      18.62,
+      27.41,
+      21.05
+    ],
+    "avgMs": 23.76,
+    "maxMs": 33.62,
+    "longTasksCount": 0,
+    "longTasks": []
+  },
+  "1000": {
+    "bookmarkCount": 1000,
+    "keystrokeTimes": [
+      75.73,
+      33.24,
+      32.9,
+      22.4,
+      28.21,
+      23.04,
+      27.23
+    ],
+    "avgMs": 34.68,
+    "maxMs": 75.73,
+    "longTasksCount": 0,
+    "longTasks": []
+  }
+}

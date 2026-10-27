@@ -1,6 +1,6 @@
 import { useWallpaper } from './useWallpaper';
 import { WallpaperControls } from './WallpaperControls';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkContextMenu } from './BookmarkContextMenu';
 import type { BookmarkAction } from './BookmarkContextMenu';
 import type { CSSProperties, DragEvent } from 'react';
@@ -41,7 +41,7 @@ function startDrag(event: DragEvent, item: DragItem) {
 type DisplayMenuScope = Extract<DisplayScope, { kind: 'folder' | 'group' }>;
 const sortOrder = <T extends { order?: number }>(items: T[]) => [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-function SiteIcon({ bookmark, url }: { bookmark: Bookmark; url?: string }) {
+const SiteIcon = memo(function SiteIcon({ bookmark, url }: { bookmark: Bookmark; url?: string }) {
   const [failed, setFailed] = useState(false);
   let source: string | undefined;
   if (bookmark.icon === 'auto' && url && isExtension()) {
@@ -50,7 +50,7 @@ function SiteIcon({ bookmark, url }: { bookmark: Bookmark; url?: string }) {
   }
   useEffect(() => { setFailed(false); }, [source]);
   return <span className={`site-icon ${bookmark.color}`} aria-hidden="true">{source && !failed ? <img src={source} alt="" onError={() => setFailed(true)} /> : bookmark.icon === 'auto' ? bookmark.name.slice(0, 2).toUpperCase() : bookmark.icon}</span>;
-}
+});
 function renderHighlight(text: string, q: string) {
   if (!q.trim()) return text;
   const qTrim = q.trim();
@@ -119,10 +119,10 @@ export default function App() {
   const folderDisplay = resolveDisplay(data, spaceId, folderId);
   const view = folderDisplay.view;
   const searching = query.trim().length > 0;
-  const spaceBookmarks = bookmarks.filter(item => item.spaceId === spaceId);
-  const currentFolderBookmarks = sortOrder(spaceBookmarks.filter(item => item.folderId === folderId));
-  const currentGroups = sortOrder(groups.filter(item => item.spaceId === spaceId && item.folderId === folderId));
-  const ungrouped = currentFolderBookmarks.filter(item => !item.groupId);
+  const spaceBookmarks = useMemo(() => bookmarks.filter(item => item.spaceId === spaceId), [bookmarks, spaceId]);
+  const currentFolderBookmarks = useMemo(() => sortOrder(spaceBookmarks.filter(item => item.folderId === folderId)), [spaceBookmarks, folderId]);
+  const currentGroups = useMemo(() => sortOrder(groups.filter(item => item.spaceId === spaceId && item.folderId === folderId)), [groups, spaceId, folderId]);
+  const ungrouped = useMemo(() => currentFolderBookmarks.filter(item => !item.groupId), [currentFolderBookmarks]);
   const menuBookmark = bookmarks.find(item => item.id === bookmarkMenu?.id);
   const menuUrl = menuBookmark ? resolveUrl(menuBookmark, network) : undefined;
   const displayScope = displayMenu?.scope;
@@ -134,24 +134,30 @@ export default function App() {
   const currentEngine: SearchEngine = preferences.searchEngine ?? 'google';
   const engineList: SearchEngine[] = currentEngine === 'bing' ? ['bing', 'google'] : ['google', 'bing'];
 
-  const directUrl = resolveDirectUrl(query);
-  const searchResults = searchBookmarks(bookmarks, { query, scope, spaceId, folderId });
+  const directUrl = useMemo(() => resolveDirectUrl(query), [query]);
+  const searchResults = useMemo(
+    () => searchBookmarks(bookmarks, { query, scope, spaceId, folderId }),
+    [bookmarks, query, scope, spaceId, folderId],
+  );
 
   type SearchNavTarget =
     | { kind: 'url'; url: string }
     | { kind: 'bookmark'; bookmark: Bookmark }
     | { kind: 'engine'; engine: SearchEngine };
 
-  const navItems: SearchNavTarget[] = [];
-  if (directUrl) {
-    navItems.push({ kind: 'url', url: directUrl });
-  }
-  for (const b of searchResults) {
-    navItems.push({ kind: 'bookmark', bookmark: b });
-  }
-  for (const eng of engineList) {
-    navItems.push({ kind: 'engine', engine: eng });
-  }
+  const navItems = useMemo<SearchNavTarget[]>(() => {
+    const items: SearchNavTarget[] = [];
+    if (directUrl) {
+      items.push({ kind: 'url', url: directUrl });
+    }
+    for (const b of searchResults) {
+      items.push({ kind: 'bookmark', bookmark: b });
+    }
+    for (const eng of engineList) {
+      items.push({ kind: 'engine', engine: eng });
+    }
+    return items;
+  }, [directUrl, searchResults, engineList]);
 
   function navigateDirectUrl(url: string, event?: React.MouseEvent | React.KeyboardEvent | MouseEvent | KeyboardEvent | { ctrlKey?: boolean; metaKey?: boolean }) {
     setIsDropdownOpen(false);
@@ -232,7 +238,7 @@ export default function App() {
   const initialLoadedRef = useRef(false);
   const syncTimerRef = useRef<number | null>(null);
 
-  const contentSignature = [
+  const contentSignature = useMemo(() => [
     spaces.map(s => `${s.id}:${s.name}:${s.icon}:${JSON.stringify(getDisplayOverrides(s))}:${s.displayUpdatedAt ?? 0}`).join(','),
     folders.map(f => `${f.id}:${f.spaceId}:${f.name}`).join(','),
     groups.map(g => `${g.id}:${g.name}:${g.order}:${g.collapsed}:${JSON.stringify(getDisplayOverrides(g))}:${g.updatedAt}`).join(','),
@@ -245,7 +251,7 @@ export default function App() {
     JSON.stringify(preferences.folderViews),
     JSON.stringify(preferences.ungroupedCollapsed),
     (data.tombstones ?? []).length,
-  ].join('|');
+  ].join('|'), [spaces, folders, groups, bookmarks, preferences, data.tombstones]);
 
   useEffect(() => {
     if (!ready) return;
@@ -254,6 +260,7 @@ export default function App() {
       loadWebDavConfig().then(config => {
         if (config && config.autoSync && config.serverUrl && config.username) {
           loadLastSyncTime().then(lastSync => {
+            if (lastSync && Date.now() - lastSync < 15000) return;
             loadSyncStatus().then(status => {
               syncWebDav(config, data, { mode: 'auto', lastSyncTime: lastSync ?? undefined, lastEtag: status?.etag })
                 .then(res => {
@@ -687,6 +694,38 @@ export default function App() {
     </section>;
   }
 
+  const renderedBookmarkGroups = useMemo(() => {
+    return (
+      <>
+        {currentGroups.map(groupSection)}
+        {ungrouped.length > 0 && groupSection(null)}
+        {!currentGroups.length && !ungrouped.length && (
+          <div className="empty-state">
+            <Icon name="folder" size={36} />
+            <h2>文件夹还是空的</h2>
+            <p>添加书签，或创建分组整理网站。</p>
+            <button className="button" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}>
+              添加第一个书签
+            </button>
+          </div>
+        )}
+      </>
+    );
+  }, [
+    currentGroups,
+    ungrouped,
+    currentFolderBookmarks,
+    sortDrag,
+    sortTarget,
+    network,
+    data,
+    spaceId,
+    folderId,
+    view,
+    key,
+    ungroupedCollapsed,
+  ]);
+
   if (!ready) return <div className="load-state" role="status">{storageError ? <><p>{storageError}</p><button className="button" onClick={retry}>重试读取</button></> : '正在读取本地导航…'}</div>;
   return <div className="app-shell" onDragOver={event => {
     if (sortDragRef.current && !event.defaultPrevented) { event.preventDefault(); event.dataTransfer.dropEffect = 'none'; }
@@ -943,7 +982,7 @@ export default function App() {
       <section className="content" aria-labelledby="content-title"><h1 id="content-title" className="sr-only">{folderName}</h1>
         <div className="content-heading"><div className="view-control" role="group" aria-label="展示模式"><button aria-label="图标视图" title="文件夹使用图标视图" aria-pressed={view === 'grid'} onClick={() => setFolderView('grid')}><Icon name="grid" size={16} /></button><button aria-label="列表视图" title="文件夹使用列表视图" aria-pressed={view === 'list'} onClick={() => setFolderView('list')}><Icon name="list" size={18} /></button><button aria-label="文件夹展示设置" title="展示设置" aria-haspopup="dialog" aria-expanded={displayMenu?.scope.kind === 'folder'} onClick={event => openDisplayMenu({ kind: 'folder', spaceId, folderId }, event.currentTarget)}><Icon name="sliders" size={17} /></button></div><div className="navigation-actions"><button className="new-group-button" onClick={() => setEditor({ kind: 'group' })}><Icon name="plus" size={14} />新建分组</button><button className="button add-bookmark" aria-label="添加书签" title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}><Icon name="plus" size={18} />添加书签</button></div></div>
         <div className="bookmark-scroll">
-          {currentGroups.map(groupSection)}{ungrouped.length > 0 && groupSection(null)}{!currentGroups.length && !ungrouped.length && <div className="empty-state"><Icon name="folder" size={36} /><h2>文件夹还是空的</h2><p>添加书签，或创建分组整理网站。</p><button className="button" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}>添加第一个书签</button></div>}
+          {renderedBookmarkGroups}
         </div>
       </section>
     </main>
