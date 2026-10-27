@@ -8,7 +8,7 @@ import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode, Se
 import { resolveUrl, THEMES, SEARCH_ENGINES } from './data';
 import type { SearchScope } from './search';
 import { searchBookmarks, resolveDirectUrl, resolveEnterAction } from './search';
-import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, updateGroup, updateSpace, updateFolder, validUrl } from './model';
+import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, removeTag, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, saveTag, updateGroup, updateSpace, updateFolder, validUrl } from './model';
 import { Icon } from './Icon';
 import { DisplaySettings } from './DisplaySettings';
 import { DisplaySettingsPopover } from './DisplaySettingsPopover';
@@ -136,8 +136,8 @@ export default function App() {
 
   const directUrl = useMemo(() => resolveDirectUrl(query), [query]);
   const searchResults = useMemo(
-    () => searchBookmarks(bookmarks, { query, scope, spaceId, folderId }),
-    [bookmarks, query, scope, spaceId, folderId],
+    () => searchBookmarks(bookmarks, { query, scope, spaceId, folderId, tags: data.tags }),
+    [bookmarks, query, scope, spaceId, folderId, data.tags],
   );
 
   type SearchNavTarget =
@@ -242,7 +242,8 @@ export default function App() {
     spaces.map(s => `${s.id}:${s.name}:${s.icon}:${JSON.stringify(getDisplayOverrides(s))}:${s.displayUpdatedAt ?? 0}`).join(','),
     folders.map(f => `${f.id}:${f.spaceId}:${f.name}`).join(','),
     groups.map(g => `${g.id}:${g.name}:${g.order}:${g.collapsed}:${JSON.stringify(getDisplayOverrides(g))}:${g.updatedAt}`).join(','),
-    bookmarks.map(b => `${b.id}:${b.name}:${b.folderId}:${b.groupId}:${b.order}:${b.internalUrl}:${b.externalUrl}:${b.updatedAt}`).join(','),
+    bookmarks.map(b => `${b.id}:${b.name}:${b.folderId}:${b.groupId}:${b.tagId}:${b.order}:${b.internalUrl}:${b.externalUrl}:${b.updatedAt}`).join(','),
+    (data.tags ?? []).map(t => `${t.id}:${t.spaceId}:${t.name}:${t.color}:${t.updatedAt}`).join(','),
     preferences.network,
     preferences.theme ?? 'ocean-glass',
     JSON.stringify([preferences.wallpaper, preferences.wallpaperPublished, preferences.wallpaperDestination]),
@@ -251,7 +252,7 @@ export default function App() {
     JSON.stringify(preferences.folderViews),
     JSON.stringify(preferences.ungroupedCollapsed),
     (data.tombstones ?? []).length,
-  ].join('|'), [spaces, folders, groups, bookmarks, preferences, data.tombstones]);
+  ].join('|'), [spaces, folders, groups, bookmarks, data.tags, preferences, data.tombstones]);
 
   useEffect(() => {
     if (!ready) return;
@@ -531,9 +532,11 @@ export default function App() {
     } else if (editor.kind === 'bookmark') {
       const previous = data.bookmarks.find(item => item.id === editor.bookmarkId);
       if (editor.bookmarkId && !previous) throw new Error('书签已不存在。');
+      const tagId = String(form.get('tagId') ?? '') || null;
       next = saveBookmark(data, {
         ...previous, id: previous?.id ?? id, spaceId: previous?.spaceId ?? spaceId, folderId: previous ? previous.folderId : folderId,
         name, groupId: String(form.get('groupId') ?? '') || null,
+        tagId,
         internalUrl: String(form.get('internalUrl') ?? '').trim() || undefined,
         externalUrl: String(form.get('externalUrl') ?? '').trim() || undefined,
         icon: String(form.get('icon') ?? '').trim() || 'auto', color: previous?.color ?? 'blue',
@@ -644,7 +647,28 @@ export default function App() {
   function bookmarkCard(bookmark: Bookmark, mode = view) {
     const selectedUrl = resolveUrl(bookmark, network);
     const url = selectedUrl && validUrl(selectedUrl) ? selectedUrl : undefined;
-    const details = <><SiteIcon bookmark={bookmark} url={url} /><span className="bookmark-text"><span className="bookmark-name">{bookmark.name}</span><span className={`bookmark-url ${url ? '' : 'unavailable-text'}`} title={url}>{url || '请编辑有效地址'}</span></span>{mode === 'list' && <span className="open-indicator" aria-hidden="true">↗</span>}</>;
+    const tag = (data.tags ?? []).find(t => t.id === bookmark.tagId && t.spaceId === bookmark.spaceId);
+    const tagBadge = tag ? <span className={`bookmark-tag tag-color-${tag.color}`} title={tag.name}>{tag.name}</span> : null;
+    const details = mode === 'grid' ? (
+      <>
+        <SiteIcon bookmark={bookmark} url={url} />
+        <span className="bookmark-text">
+          <span className="bookmark-name">{bookmark.name}</span>
+          <span className={`bookmark-url ${url ? '' : 'unavailable-text'}`} title={url}>{url || '请编辑有效地址'}</span>
+          {tagBadge}
+        </span>
+      </>
+    ) : (
+      <>
+        <SiteIcon bookmark={bookmark} url={url} />
+        <span className="bookmark-text">
+          <span className="bookmark-name">{bookmark.name}</span>
+          <span className={`bookmark-url ${url ? '' : 'unavailable-text'}`} title={url}>{url || '请编辑有效地址'}</span>
+        </span>
+        {tagBadge}
+        <span className="open-indicator" aria-hidden="true">↗</span>
+      </>
+    );
     return <div key={bookmark.id} className={`bookmark-item ${sortDrag?.type === 'bookmark' && sortDrag.id === bookmark.id ? 'is-dragging' : ''}`} data-bookmark-id={bookmark.id} data-drop-edge={sortDrag?.type === 'bookmark' && sortTarget?.id === bookmark.id ? sortTarget.edge : undefined} draggable={true}
       onClickCapture={event => {
         const suppressed = suppressedBookmarkClick.current;
@@ -850,7 +874,11 @@ export default function App() {
                       </div>
                       <div className="item-info">
                         <div className="item-title">
-                          {renderHighlight(b.name, query.trim())}
+                          <span className="item-title-text">{renderHighlight(b.name, query.trim())}</span>
+                          {(() => {
+                            const tag = (data.tags ?? []).find(t => t.id === b.tagId && t.spaceId === b.spaceId);
+                            return tag ? <span className={`bookmark-tag tag-color-${tag.color}`}>{tag.name}</span> : null;
+                          })()}
                         </div>
                         <div className="item-subtitle">
                           <span className="item-path">{pathStr}</span>
@@ -1004,7 +1032,7 @@ export default function App() {
       })}>{direction === -1 ? '前移' : '后移'}</button>)}
       <button className="danger-text" onClick={() => setEditor(manage.kind === 'space' ? { kind: 'deleteSpace', spaceId: manage.id } : { kind: 'deleteFolder', folderId: manage.id })}>删除</button>
     </div></div>}
-    {editor && <NavigationDialog editor={editor} data={data} spaceId={spaceId} folderId={folderId} onClose={() => setEditor(null)} onSave={saveDialog} />}
+    {editor && <NavigationDialog editor={editor} data={data} spaceId={spaceId} folderId={folderId} onClose={() => setEditor(null)} onSave={saveDialog} onSaveTag={tag => setData(prev => saveTag(prev, tag))} onDeleteTag={tagId => { setData(prev => removeTag(prev, tagId)); setNotice('标签已删除'); }} />}
     {showWebDav && <WebDavDialog onWallpaperSync={(config, snapshot, forcePublish = true) => wallpaper.requestSync(config, forcePublish, snapshot)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => retainNewerDisplay(current, updated))} onNotify={msg => setNotice(msg)} />}
   </div>;
 }

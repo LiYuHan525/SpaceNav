@@ -35,6 +35,14 @@ export interface Group extends DisplayOverrides {
   id: string; spaceId: string; folderId: string | null; name: string;
   order: number; collapsed: boolean; view: ViewMode; createdAt: number; updatedAt: number;
 }
+export interface BookmarkTag {
+  id: string;
+  spaceId: string;
+  name: string;
+  color: string;
+  createdAt?: number;
+  updatedAt?: number;
+}
 export interface Bookmark {
   id: string;
   spaceId: string;
@@ -45,15 +53,29 @@ export interface Bookmark {
   internalUrl?: string;
   externalUrl?: string;
   groupId?: string | null;
+  tagId?: string | null;
   order?: number;
   createdAt?: number;
   updatedAt?: number;
 }
 export interface Tombstone {
   id: string;
-  type: 'space' | 'folder' | 'group' | 'bookmark';
+  type: 'space' | 'folder' | 'group' | 'bookmark' | 'tag';
   deletedAt: number;
 }
+
+export const TAG_COLORS = [
+  { id: 'blue', name: '蓝色' },
+  { id: 'cyan', name: '青绿' },
+  { id: 'green', name: '绿色' },
+  { id: 'purple', name: '紫色' },
+  { id: 'orange', name: '橙色' },
+  { id: 'red', name: '红色' },
+  { id: 'amber', name: '黄色' },
+  { id: 'gray', name: '灰色' },
+] as const;
+
+export type TagColor = typeof TAG_COLORS[number]['id'];
 
 export type SearchEngine = 'google' | 'bing';
 
@@ -117,6 +139,7 @@ export interface NavData {
   folders: Folder[];
   groups: Group[];
   bookmarks: Bookmark[];
+  tags?: BookmarkTag[];
   tombstones?: Tombstone[];
   preferences: {
     globalView: View; network: Network; spaceId: string;

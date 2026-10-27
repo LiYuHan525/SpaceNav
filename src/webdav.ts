@@ -1,4 +1,4 @@
-import type { AppTheme, Bookmark, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network, WallpaperSettings } from './data.js';
+import type { AppTheme, Bookmark, BookmarkTag, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network, WallpaperSettings } from './data.js';
 import { folderKey, getDisplayOverrides, migrateData } from './model.js';
 import type { WebDavConfig } from './storage.js';
 import { mergeWallpaperPreferences, retainWallpaper, safePublishedWallpaper, wallpaperDestinationKey } from './wallpaperModel.js';
@@ -17,6 +17,7 @@ export interface SyncedNavData {
   folders: Folder[];
   groups: Group[];
   bookmarks: Bookmark[];
+  tags?: BookmarkTag[];
   tombstones?: Tombstone[];
   preferences: {
     globalView: View;
@@ -257,6 +258,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
     folders: data.folders,
     groups: data.groups,
     bookmarks: data.bookmarks,
+    tags: data.tags,
     tombstones: data.tombstones,
     preferences: {
       ...globalDisplayPreferences(data.preferences),
@@ -348,6 +350,20 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
   }
   const bookmarks = Array.from(bookmarkMap.values());
 
+  // 5. Tags
+  const tagMap = new Map<string, BookmarkTag>();
+  for (const t of local.tags ?? []) {
+    if (!isDeleted(t.id, t.updatedAt) && spaceMap.has(t.spaceId)) tagMap.set(t.id, t);
+  }
+  for (const t of remote.tags ?? []) {
+    if (isDeleted(t.id, t.updatedAt) || !spaceMap.has(t.spaceId)) continue;
+    const existing = tagMap.get(t.id);
+    if (!existing || (t.updatedAt ?? 0) >= (existing.updatedAt ?? 0)) {
+      tagMap.set(t.id, t);
+    }
+  }
+  const tags = Array.from(tagMap.values());
+
   const targetSpaceId = spaces.some(space => space.id === local.preferences.spaceId)
     ? local.preferences.spaceId
     : spaces[0]?.id ?? 'work';
@@ -358,6 +374,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
     folders,
     groups,
     bookmarks,
+    tags,
     ...(tombstones.length ? { tombstones } : {}),
     preferences: {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
@@ -384,6 +401,7 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
     folders: remote.folders,
     groups: remote.groups,
     bookmarks: remote.bookmarks,
+    tags: remote.tags,
     ...(remote.tombstones ? { tombstones: remote.tombstones } : {}),
     preferences: {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
@@ -466,6 +484,7 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
       folders: migrated.folders,
       groups: migrated.groups,
       bookmarks: migrated.bookmarks,
+      tags: migrated.tags,
       tombstones: migrated.tombstones,
       preferences: {
         ...globalDisplayPreferences(migrated.preferences),

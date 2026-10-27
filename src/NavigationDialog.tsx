@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { NavData } from './data';
+import type { NavData, TagColor } from './data';
+import { TAG_COLORS } from './data';
 import { folderKey } from './model';
 import { Icon } from './Icon';
 
@@ -19,9 +20,12 @@ const spaceIconOptions = [
   { value: 'book', label: '学习' },
 ] as const;
 
-export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onSave }: {
+export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onSave, onSaveTag, onDeleteTag }: {
   editor: Editor; data: NavData; spaceId: string; folderId: string | null;
-  onClose: () => void; onSave: (form: FormData, destination?: { spaceId: string; folderId: string | null }) => void;
+  onClose: () => void;
+  onSave: (form: FormData, destination?: { spaceId: string; folderId: string | null }) => void;
+  onSaveTag?: (tag: { id: string; spaceId: string; name: string; color: string }) => void;
+  onDeleteTag?: (tagId: string) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
@@ -31,6 +35,15 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
   const folder = editor.kind === 'folder' && editor.folderId ? data.folders.find(item => item.id === editor.folderId) : undefined;
   const itemSpace = bookmark?.spaceId ?? spaceId;
   const itemFolder = bookmark ? bookmark.folderId : folderId;
+
+  const currentSpaceTags = (data.tags ?? []).filter(item => item.spaceId === itemSpace);
+  const [selectedTagId, setSelectedTagId] = useState<string>(() => bookmark?.tagId ?? '');
+  const [isCreatingTag, setIsCreatingTag] = useState(false);
+  const [newTagName, setNewTagName] = useState('');
+  const [newTagColor, setNewTagColor] = useState<TagColor>('blue');
+  const [isManagingTags, setIsManagingTags] = useState(false);
+  const [tagActionError, setTagActionError] = useState('');
+
   const destinations = data.spaces.flatMap(spaceItem => [
     { key: folderKey(spaceItem.id, null), spaceId: spaceItem.id, folderId: null as string | null, label: `${spaceItem.name} / 未分类` },
     ...data.folders.filter(item => item.spaceId === spaceItem.id).map(item => ({ key: folderKey(spaceItem.id, item.id), spaceId: spaceItem.id, folderId: item.id, label: `${spaceItem.name} / ${item.name}` })),
@@ -58,11 +71,46 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
   const destructive = editor.kind === 'deleteGroup' || editor.kind === 'deleteSpace' || editor.kind === 'deleteFolder';
   useEffect(() => { ref.current?.showModal(); }, []);
 
+  function handleCreateTag() {
+    const trimmed = newTagName.trim().slice(0, 12);
+    if (!trimmed) {
+      setTagActionError('请输入标签名称');
+      return;
+    }
+    const duplicate = currentSpaceTags.some(t => t.name.trim().toLowerCase() === trimmed.toLowerCase());
+    if (duplicate) {
+      setTagActionError('当前 Space 中已存在同名标签');
+      return;
+    }
+    const newId = crypto.randomUUID();
+    onSaveTag?.({ id: newId, spaceId: itemSpace, name: trimmed, color: newTagColor });
+    setSelectedTagId(newId);
+    setNewTagName('');
+    setIsCreatingTag(false);
+    setTagActionError('');
+  }
+
   return <dialog ref={ref} onCancel={onClose} aria-labelledby="dialog-title"><form onSubmit={event => {
     event.preventDefault();
     try {
       if (editor.kind === 'move' && !destination) throw new Error('没有可用的目标文件夹。');
-      onSave(new FormData(event.currentTarget), destination);
+      let finalTagId = selectedTagId;
+      if (editor.kind === 'bookmark' && isCreatingTag && newTagName.trim()) {
+        const trimmed = newTagName.trim().slice(0, 12);
+        const existing = currentSpaceTags.find(t => t.name.trim().toLowerCase() === trimmed.toLowerCase());
+        if (existing) {
+          finalTagId = existing.id;
+        } else {
+          const newId = crypto.randomUUID();
+          onSaveTag?.({ id: newId, spaceId: itemSpace, name: trimmed, color: newTagColor });
+          finalTagId = newId;
+        }
+      }
+      const form = new FormData(event.currentTarget);
+      if (editor.kind === 'bookmark') {
+        form.set('tagId', finalTagId);
+      }
+      onSave(form, destination);
     } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
   }}>
     <div className="dialog-heading"><h2 id="dialog-title">{titles[editor.kind]}</h2><button type="button" className="icon-button" aria-label="关闭弹窗" onClick={onClose}><Icon name="close" /></button></div>
@@ -84,6 +132,153 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
               <div className="url-fields"><label>内网 URL<input name="internalUrl" type="url" defaultValue={bookmark?.internalUrl ?? ''} placeholder="http://nas.local" /></label><label>外网 URL<input name="externalUrl" type="url" defaultValue={bookmark?.externalUrl ?? ''} placeholder="https://example.com" /></label></div>
               <p className="field-hint">至少填写一个地址；仅有一个地址时，内外网模式均使用该地址。</p>
               <label>所属分组<select name="groupId" defaultValue={bookmark?.groupId ?? editor.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              
+              <div className="tag-field-section">
+                <div className="tag-field-header">
+                  <span className="tag-field-title">书签标签</span>
+                  <div className="tag-field-actions">
+                    {currentSpaceTags.length > 0 && (
+                      <button
+                        type="button"
+                        className="tag-text-button"
+                        onClick={() => { setIsManagingTags(prev => !prev); setIsCreatingTag(false); }}
+                      >
+                        {isManagingTags ? '收起管理' : '维护标签'}
+                      </button>
+                    )}
+                    {!isCreatingTag && (
+                      <button
+                        type="button"
+                        className="tag-text-button"
+                        onClick={() => { setIsCreatingTag(true); setIsManagingTags(false); }}
+                      >
+                        + 新建标签
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <select
+                  aria-label="书签标签"
+                  value={selectedTagId}
+                  onChange={event => {
+                    if (event.target.value === '__new__') {
+                      setIsCreatingTag(true);
+                      setIsManagingTags(false);
+                    } else {
+                      setSelectedTagId(event.target.value);
+                    }
+                  }}
+                >
+                  <option value="">无标签</option>
+                  {currentSpaceTags.map(tag => (
+                    <option key={tag.id} value={tag.id}>
+                      {tag.name} ({TAG_COLORS.find(c => c.id === tag.color)?.name ?? tag.color})
+                    </option>
+                  ))}
+                  <option value="__new__">+ 新建标签…</option>
+                </select>
+
+                {isCreatingTag && (
+                  <div className="tag-create-panel">
+                    <div className="tag-create-row">
+                      <input
+                        type="text"
+                        maxLength={12}
+                        value={newTagName}
+                        onChange={e => { setNewTagName(e.target.value); setTagActionError(''); }}
+                        placeholder="标签名称 (2-12字符)"
+                        className="tag-create-input"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        className="button primary tag-confirm-btn"
+                        onClick={handleCreateTag}
+                      >
+                        确定创建
+                      </button>
+                      <button
+                        type="button"
+                        className="button tag-cancel-btn"
+                        onClick={() => { setIsCreatingTag(false); setTagActionError(''); }}
+                      >
+                        取消
+                      </button>
+                    </div>
+                    <div className="tag-color-palette" role="radiogroup" aria-label="选择标签颜色">
+                      {TAG_COLORS.map(c => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          className={`tag-color-dot ${newTagColor === c.id ? 'active' : ''} tag-color-${c.id}`}
+                          title={c.name}
+                          aria-label={c.name}
+                          onClick={() => setNewTagColor(c.id)}
+                        >
+                          {newTagColor === c.id ? '✓' : ''}
+                        </button>
+                      ))}
+                    </div>
+                    {tagActionError && <p className="tag-action-error">{tagActionError}</p>}
+                  </div>
+                )}
+
+                {isManagingTags && currentSpaceTags.length > 0 && (
+                  <div className="tag-manage-panel">
+                    <div className="tag-manage-list">
+                      {currentSpaceTags.map(tag => (
+                        <div key={tag.id} className="tag-manage-item">
+                          <span className={`bookmark-tag tag-color-${tag.color}`}>{tag.name}</span>
+                          <input
+                            type="text"
+                            maxLength={12}
+                            defaultValue={tag.name}
+                            className="tag-manage-name-input"
+                            title="修改名称（失焦保存）"
+                            onBlur={e => {
+                              const nextName = e.target.value.trim().slice(0, 12);
+                              if (nextName && nextName !== tag.name) {
+                                onSaveTag?.({ ...tag, name: nextName });
+                              } else {
+                                e.target.value = tag.name;
+                              }
+                            }}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                              }
+                            }}
+                          />
+                          <select
+                            value={tag.color}
+                            className="tag-manage-color-select"
+                            title="修改颜色"
+                            onChange={e => onSaveTag?.({ ...tag, color: e.target.value })}
+                          >
+                            {TAG_COLORS.map(c => (
+                              <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            className="tag-manage-del-btn danger-text"
+                            title="删除标签（仅解除关联，不删除书签）"
+                            onClick={() => {
+                              if (selectedTagId === tag.id) setSelectedTagId('');
+                              onDeleteTag?.(tag.id);
+                            }}
+                          >
+                            删除
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <label>图标文字<input name="icon" maxLength={4} defaultValue={bookmark?.icon === 'auto' ? '' : bookmark?.icon ?? ''} placeholder="留空自动获取网站图标" /></label>
               <p className="field-hint">手动填写后保留自定义图标；自动图标不可用时显示名称缩写。</p>
             </>}

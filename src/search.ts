@@ -1,4 +1,4 @@
-import type { Bookmark, SearchEngine } from './data.js';
+import type { Bookmark, BookmarkTag, SearchEngine } from './data.js';
 
 export type SearchScope = 'space' | 'folder';
 
@@ -7,6 +7,7 @@ export interface SearchOptions {
   scope: SearchScope;
   spaceId: string;
   folderId: string | null;
+  tags?: BookmarkTag[];
 }
 
 /**
@@ -15,10 +16,11 @@ export interface SearchOptions {
  * 2. 名称前缀匹配
  * 3. 名称包含匹配
  * 4. URL 匹配（internalUrl 或 externalUrl 包含）
- * 5. 不匹配
+ * 5. 标签匹配（Bookmark tagId 对应的 tag name 匹配或包含）
+ * 6. 不匹配
  */
-export function getBookmarkMatchPriority(b: Bookmark, q: string): number {
-  if (!q) return 5;
+export function getBookmarkMatchPriority(b: Bookmark, q: string, tags?: BookmarkTag[]): number {
+  if (!q) return 6;
   const nameLower = b.name.toLowerCase();
   if (nameLower === q) return 1;
   if (nameLower.startsWith(q)) return 2;
@@ -26,7 +28,11 @@ export function getBookmarkMatchPriority(b: Bookmark, q: string): number {
   const iUrl = b.internalUrl?.toLowerCase() ?? '';
   const eUrl = b.externalUrl?.toLowerCase() ?? '';
   if (iUrl.includes(q) || eUrl.includes(q)) return 4;
-  return 5;
+  if (b.tagId && tags) {
+    const tag = tags.find(t => t.id === b.tagId && t.spaceId === b.spaceId);
+    if (tag && tag.name.toLowerCase().includes(q)) return 5;
+  }
+  return 6;
 }
 
 /**
@@ -45,8 +51,8 @@ export function searchBookmarks(bookmarks: Bookmark[], options: SearchOptions): 
 
   // 2. 匹配与稳定排序（相同优先级保持原有书签顺序）
   const withPriority = inScope
-    .map((b, index) => ({ b, index, priority: getBookmarkMatchPriority(b, q) }))
-    .filter(item => item.priority <= 4);
+    .map((b, index) => ({ b, index, priority: getBookmarkMatchPriority(b, q, options.tags) }))
+    .filter(item => item.priority <= 5);
 
   withPriority.sort((a, b) => {
     if (a.priority !== b.priority) {
