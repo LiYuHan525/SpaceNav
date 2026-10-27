@@ -16,11 +16,11 @@ import { NavigationDialog } from './NavigationDialog';
 import type { Editor } from './NavigationDialog';
 import { WebDavDialog } from './WebDavDialog';
 import { isExtension, loadLastSyncTime, loadSyncStatus, loadWebDavConfig, saveLastSyncTime, saveSyncStatus } from './storage';
-import { retainNewerDisplay, syncWebDav } from './webdav';
+import { reconcileSyncResult, syncWebDav } from './webdav';
 import { useNavigation } from './useNavigation';
 
 import { bookmarkDropTarget } from './bookmarkDrop';
-import { applySortDrop, canSortDrop, retainNewerSorts } from './dragSort';
+import { applySortDrop, canSortDrop } from './dragSort';
 import type { SortDrag, SortTarget } from './dragSort';
 
 const DRAG_TYPE = 'application/x-spacenav';
@@ -237,6 +237,8 @@ export default function App() {
 
   const initialLoadedRef = useRef(false);
   const syncTimerRef = useRef<number | null>(null);
+  const syncInProgressRef = useRef(false);
+  const syncQueuedRef = useRef(false);
 
   const contentSignature = useMemo(() => [
     spaces.map(s => `${s.id}:${s.name}:${s.icon}:${JSON.stringify(getDisplayOverrides(s))}:${s.displayUpdatedAt ?? 0}`).join(','),
@@ -263,16 +265,25 @@ export default function App() {
           loadLastSyncTime().then(lastSync => {
             if (lastSync && Date.now() - lastSync < 15000) return;
             loadSyncStatus().then(status => {
+              syncInProgressRef.current = true;
               syncWebDav(config, data, { mode: 'auto', lastSyncTime: lastSync ?? undefined, lastEtag: status?.etag })
                 .then(res => {
                   saveLastSyncTime(res.timestamp);
                   saveSyncStatus({ lastSyncTime: res.timestamp, status: 'success', message: res.message, etag: res.etag });
                   if (res.mergedData) {
-                    setData(current => retainNewerSorts(current, retainNewerDisplay(current, res.mergedData!)));
+                    setData(current => reconcileSyncResult(current, res.mergedData!));
                   }
                 })
                 .catch(err => {
                   saveSyncStatus({ lastSyncTime: lastSync ?? Date.now(), status: 'error', message: err instanceof Error ? err.message : String(err) });
+                })
+                .finally(() => {
+                  syncInProgressRef.current = false;
+                  if (syncQueuedRef.current) {
+                    syncQueuedRef.current = false;
+                    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+                    syncTimerRef.current = window.setTimeout(triggerSync, 500);
+                  }
                 });
             });
           });
@@ -281,28 +292,43 @@ export default function App() {
       return;
     }
 
-    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
-    syncTimerRef.current = window.setTimeout(() => {
+    const triggerSync = () => {
+      if (syncInProgressRef.current) {
+        syncQueuedRef.current = true;
+        return;
+      }
       loadWebDavConfig().then(config => {
         if (config && config.autoSync && config.serverUrl && config.username) {
           loadLastSyncTime().then(lastSync => {
             loadSyncStatus().then(status => {
+              syncInProgressRef.current = true;
               syncWebDav(config, data, { mode: 'auto', lastSyncTime: lastSync ?? undefined, lastEtag: status?.etag })
                 .then(res => {
                   saveLastSyncTime(res.timestamp);
                   saveSyncStatus({ lastSyncTime: res.timestamp, status: 'success', message: res.message, etag: res.etag });
                   if (res.mergedData) {
-                    setData(current => retainNewerSorts(current, retainNewerDisplay(current, res.mergedData!)));
+                    setData(current => reconcileSyncResult(current, res.mergedData!));
                   }
                 })
                 .catch(err => {
                   saveSyncStatus({ lastSyncTime: lastSync ?? Date.now(), status: 'error', message: err instanceof Error ? err.message : String(err) });
+                })
+                .finally(() => {
+                  syncInProgressRef.current = false;
+                  if (syncQueuedRef.current) {
+                    syncQueuedRef.current = false;
+                    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+                    syncTimerRef.current = window.setTimeout(triggerSync, 500);
+                  }
                 });
             });
           });
         }
       });
-    }, 2500);
+    };
+
+    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = window.setTimeout(triggerSync, 2500);
 
     return () => {
       if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
@@ -1027,6 +1053,6 @@ export default function App() {
       <button className="danger-text" onClick={() => setEditor(manage.kind === 'space' ? { kind: 'deleteSpace', spaceId: manage.id } : { kind: 'deleteFolder', folderId: manage.id })}>删除</button>
     </div></div>}
     {editor && <NavigationDialog editor={editor} data={data} spaceId={spaceId} folderId={folderId} onClose={() => setEditor(null)} onSave={saveDialog} onSaveTag={tag => setData(prev => saveTag(prev, tag))} onDeleteTag={tagId => { setData(prev => removeTag(prev, tagId)); setNotice('标签已删除'); }} />}
-    {showWebDav && <WebDavDialog onWallpaperSync={(config, snapshot, forcePublish = true) => wallpaper.requestSync(config, forcePublish, snapshot)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => retainNewerDisplay(current, updated))} onNotify={msg => setNotice(msg)} />}
+    {showWebDav && <WebDavDialog onWallpaperSync={(config, snapshot, forcePublish = true) => wallpaper.requestSync(config, forcePublish, snapshot)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => reconcileSyncResult(current, updated))} onNotify={msg => setNotice(msg)} />}
   </div>;
 }

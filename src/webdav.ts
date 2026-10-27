@@ -1,5 +1,6 @@
 import type { AppTheme, Bookmark, BookmarkTag, Folder, Group, NavData, Space, Tombstone, View, FolderView, ListColumns, ListDensity, Network, WallpaperSettings } from './data.js';
 import { folderKey, getDisplayOverrides, migrateData } from './model.js';
+import { retainNewerSorts } from './dragSort.js';
 import type { WebDavConfig } from './storage.js';
 import { mergeWallpaperPreferences, retainWallpaper, safePublishedWallpaper, wallpaperDestinationKey } from './wallpaperModel.js';
 
@@ -417,6 +418,21 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
       updatedAt: remote.updatedAt,
     },
   });
+}
+
+// Reconcile an incoming WebDAV sync result with current local state.
+// Merges local modifications made while network requests were in flight with incoming data,
+// strictly protecting local additions, edits, deletions (tombstones), and sorts from being overwritten.
+export function reconcileSyncResult(current: NavData, incoming: NavData): NavData {
+  if (current === incoming) return current;
+  const incomingPayload = extractSyncPayload(
+    incoming,
+    typeof (incoming as { updatedAt?: number }).updatedAt === 'number'
+      ? (incoming as { updatedAt?: number }).updatedAt!
+      : (incoming.preferences.updatedAt ?? 0),
+  );
+  const merged = smartMerge(current, incomingPayload);
+  return retainNewerSorts(current, retainNewerDisplay(current, merged));
 }
 
 export async function testWebDav(config: WebDavConfig): Promise<{ ok: boolean; status: number; message: string }> {

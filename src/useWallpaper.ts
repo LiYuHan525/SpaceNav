@@ -7,8 +7,7 @@ import { prepareWallpaper } from './wallpaperImage';
 import { syncWallpaperAsset } from './wallpaperSync';
 import { loadWebDavConfig, loadSyncStatus, loadNavigation, transactNavigation, saveLastSyncTime, saveSyncStatus, WEBDAV_CONFIG_KEY } from './storage';
 import type { WebDavConfig } from './storage';
-import { resolveWebDavUrls, retainNewerDisplay, syncWebDav } from './webdav';
-import { retainNewerSorts } from './dragSort';
+import { reconcileSyncResult, resolveWebDavUrls, syncWebDav } from './webdav';
 
 export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<NavData>>, ready: boolean) {
   const latest = useRef(data); latest.current = data;
@@ -80,7 +79,7 @@ export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<Nav
         if (!publishConfig || wallpaperDestinationKey(resolveWebDavUrls(publishConfig).targetDirUrl, publishConfig.username) !== destination) return;
         const synced = await syncWebDav(publishConfig, current, { mode: 'auto', lastEtag: syncStatus?.etag });
         await saveLastSyncTime(synced.timestamp); await saveSyncStatus({ lastSyncTime: synced.timestamp, status: 'success', message: synced.message, etag: synced.etag });
-        if (synced.mergedData && mounted.current) setData(value => retainNewerSorts(value, retainNewerDisplay(value, synced.mergedData!)));
+        if (synced.mergedData && mounted.current) setData(value => reconcileSyncResult(value, synced.mergedData!));
       }
     })().catch(error => { if (mounted.current) setStatus(`壁纸待同步：${error instanceof Error ? error.message : '请稍后重试'}`); }).finally(() => tasks.current.delete(key));
     task.promise = work; tasks.current.set(key, task);
