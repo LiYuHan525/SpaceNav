@@ -1,0 +1,475 @@
+[
+  {
+    "viewportWidth": 2560,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 2560,
+    "appShell": {
+      "width": 1800,
+      "left": 380,
+      "right": 2180
+    },
+    "topArea": {
+      "width": 1480,
+      "left": 540,
+      "right": 2020
+    },
+    "workspace": {
+      "width": 1704,
+      "left": 428,
+      "right": 2132
+    },
+    "sidebar": {
+      "width": 200
+    },
+    "content": {
+      "width": 1502.666748046875
+    },
+    "scroll": {
+      "width": 1462.666748046875
+    },
+    "bookmarks": {
+      "width": 1454.666748046875
+    },
+    "card": {
+      "width": 353.16668701171875,
+      "height": 50
+    },
+    "colCount": 4,
+    "gridCols": "353.167px 353.167px 353.167px 353.167px",
+    "topWsWidthDiff": 224,
+    "topWsLeftDiff": 112,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 1920,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1920,
+    "appShell": {
+      "width": 1800,
+      "left": 60,
+      "right": 1860
+    },
+    "topArea": {
+      "width": 1480,
+      "left": 220,
+      "right": 1700
+    },
+    "workspace": {
+      "width": 1704,
+      "left": 108,
+      "right": 1812
+    },
+    "sidebar": {
+      "width": 200
+    },
+    "content": {
+      "width": 1502.666748046875
+    },
+    "scroll": {
+      "width": 1462.666748046875
+    },
+    "bookmarks": {
+      "width": 1454.666748046875
+    },
+    "card": {
+      "width": 353.16668701171875,
+      "height": 50
+    },
+    "colCount": 4,
+    "gridCols": "353.167px 353.167px 353.167px 353.167px",
+    "topWsWidthDiff": 224,
+    "topWsLeftDiff": 112,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 1600,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1600,
+    "appShell": {
+      "width": 1600,
+      "left": 0,
+      "right": 1600
+    },
+    "topArea": {
+      "width": 1456,
+      "left": 72,
+      "right": 1528
+    },
+    "workspace": {
+      "width": 1504,
+      "left": 48,
+      "right": 1552
+    },
+    "sidebar": {
+      "width": 200
+    },
+    "content": {
+      "width": 1302.666748046875
+    },
+    "scroll": {
+      "width": 1262.666748046875
+    },
+    "bookmarks": {
+      "width": 1254.666748046875
+    },
+    "card": {
+      "width": 303.16668701171875,
+      "height": 50
+    },
+    "colCount": 4,
+    "gridCols": "303.167px 303.167px 303.167px 303.167px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1440,
+    "appShell": {
+      "width": 1440,
+      "left": 0,
+      "right": 1440
+    },
+    "topArea": {
+      "width": 1328,
+      "left": 56,
+      "right": 1384
+    },
+    "workspace": {
+      "width": 1376,
+      "left": 32,
+      "right": 1408
+    },
+    "sidebar": {
+      "width": 190
+    },
+    "content": {
+      "width": 1184.666748046875
+    },
+    "scroll": {
+      "width": 1152.666748046875
+    },
+    "bookmarks": {
+      "width": 1144.666748046875
+    },
+    "card": {
+      "width": 275.66668701171875,
+      "height": 50
+    },
+    "colCount": 4,
+    "gridCols": "275.667px 275.667px 275.667px 275.667px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 1280,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1280,
+    "appShell": {
+      "width": 1280,
+      "left": 0,
+      "right": 1280
+    },
+    "topArea": {
+      "width": 1168,
+      "left": 56,
+      "right": 1224
+    },
+    "workspace": {
+      "width": 1216,
+      "left": 32,
+      "right": 1248
+    },
+    "sidebar": {
+      "width": 190
+    },
+    "content": {
+      "width": 1024.666748046875
+    },
+    "scroll": {
+      "width": 992.6666870117188
+    },
+    "bookmarks": {
+      "width": 984.6666870117188
+    },
+    "card": {
+      "width": 235.6666717529297,
+      "height": 50
+    },
+    "colCount": 4,
+    "gridCols": "235.667px 235.667px 235.667px 235.667px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 1024,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1024,
+    "appShell": {
+      "width": 1024,
+      "left": 0,
+      "right": 1024
+    },
+    "topArea": {
+      "width": 912,
+      "left": 56,
+      "right": 968
+    },
+    "workspace": {
+      "width": 960,
+      "left": 32,
+      "right": 992
+    },
+    "sidebar": {
+      "width": 190
+    },
+    "content": {
+      "width": 768.6666870117188
+    },
+    "scroll": {
+      "width": 736.6666870117188
+    },
+    "bookmarks": {
+      "width": 718.6666870117188
+    },
+    "card": {
+      "width": 230.21875,
+      "height": 50
+    },
+    "colCount": 3,
+    "gridCols": "230.219px 230.219px 230.229px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 800,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 800,
+    "appShell": {
+      "width": 800,
+      "left": 0,
+      "right": 800
+    },
+    "topArea": {
+      "width": 728,
+      "left": 36,
+      "right": 764
+    },
+    "workspace": {
+      "width": 776,
+      "left": 12,
+      "right": 788
+    },
+    "sidebar": {
+      "width": 170
+    },
+    "content": {
+      "width": 604.6666870117188
+    },
+    "scroll": {
+      "width": 580.6666870117188
+    },
+    "bookmarks": {
+      "width": 562.6666870117188
+    },
+    "card": {
+      "width": 274.3333435058594,
+      "height": 50
+    },
+    "colCount": 2,
+    "gridCols": "274.333px 274.333px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "list"
+  },
+  {
+    "viewportWidth": 2560,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 2560,
+    "appShell": {
+      "width": 1800,
+      "left": 380,
+      "right": 2180
+    },
+    "topArea": {
+      "width": 1480,
+      "left": 540,
+      "right": 2020
+    },
+    "workspace": {
+      "width": 1704,
+      "left": 428,
+      "right": 2132
+    },
+    "sidebar": {
+      "width": 200
+    },
+    "content": {
+      "width": 1502.666748046875
+    },
+    "scroll": {
+      "width": 1462.666748046875
+    },
+    "bookmarks": {
+      "width": 1454.666748046875
+    },
+    "card": {
+      "width": 108,
+      "height": 104
+    },
+    "colCount": 11,
+    "gridCols": "108px 108px 108px 108px 108px 108px 108px 108px 108px 108px 108px",
+    "topWsWidthDiff": 224,
+    "topWsLeftDiff": 112,
+    "mode": "grid"
+  },
+  {
+    "viewportWidth": 1920,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1920,
+    "appShell": {
+      "width": 1800,
+      "left": 60,
+      "right": 1860
+    },
+    "topArea": {
+      "width": 1480,
+      "left": 220,
+      "right": 1700
+    },
+    "workspace": {
+      "width": 1704,
+      "left": 108,
+      "right": 1812
+    },
+    "sidebar": {
+      "width": 200
+    },
+    "content": {
+      "width": 1502.666748046875
+    },
+    "scroll": {
+      "width": 1462.666748046875
+    },
+    "bookmarks": {
+      "width": 1454.666748046875
+    },
+    "card": {
+      "width": 108,
+      "height": 104
+    },
+    "colCount": 11,
+    "gridCols": "108px 108px 108px 108px 108px 108px 108px 108px 108px 108px 108px",
+    "topWsWidthDiff": 224,
+    "topWsLeftDiff": 112,
+    "mode": "grid"
+  },
+  {
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 1440,
+    "appShell": {
+      "width": 1440,
+      "left": 0,
+      "right": 1440
+    },
+    "topArea": {
+      "width": 1328,
+      "left": 56,
+      "right": 1384
+    },
+    "workspace": {
+      "width": 1376,
+      "left": 32,
+      "right": 1408
+    },
+    "sidebar": {
+      "width": 190
+    },
+    "content": {
+      "width": 1184.666748046875
+    },
+    "scroll": {
+      "width": 1152.666748046875
+    },
+    "bookmarks": {
+      "width": 1144.666748046875
+    },
+    "card": {
+      "width": 108,
+      "height": 104
+    },
+    "colCount": 9,
+    "gridCols": "108px 108px 108px 108px 108px 108px 108px 108px 108px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "grid"
+  },
+  {
+    "viewportWidth": 800,
+    "viewportHeight": 900,
+    "dpr": 1.0000000298023224,
+    "hasHScroll": false,
+    "scrollWidth": 800,
+    "appShell": {
+      "width": 800,
+      "left": 0,
+      "right": 800
+    },
+    "topArea": {
+      "width": 728,
+      "left": 36,
+      "right": 764
+    },
+    "workspace": {
+      "width": 776,
+      "left": 12,
+      "right": 788
+    },
+    "sidebar": {
+      "width": 170
+    },
+    "content": {
+      "width": 604.6666870117188
+    },
+    "scroll": {
+      "width": 580.6666870117188
+    },
+    "bookmarks": {
+      "width": 562.6666870117188
+    },
+    "card": {
+      "width": 108,
+      "height": 104
+    },
+    "colCount": 4,
+    "gridCols": "108px 108px 108px 108px",
+    "topWsWidthDiff": 48,
+    "topWsLeftDiff": 24,
+    "mode": "grid"
+  }
+]
