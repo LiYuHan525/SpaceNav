@@ -200,12 +200,6 @@ export default function App() {
   useEffect(() => { closeBookmarkMenu(); }, [spaceId, folderId, query, editor, closeBookmarkMenu]);
   useEffect(() => { if (bookmarkMenu && !menuBookmark) closeBookmarkMenu(); }, [bookmarkMenu, menuBookmark, closeBookmarkMenu]);
   useEffect(() => { activeSpaceRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [spaceId, ready]);
-  useEffect(() => {
-    if (ready) {
-      searchRef.current?.focus();
-      searchRef.current?.select();
-    }
-  }, [ready]);
 
   useEffect(() => {
     if (isDropdownOpen && hasExplicitSelection) {
@@ -791,7 +785,6 @@ export default function App() {
           <Icon name="search" />
           <input
             ref={searchRef}
-            autoFocus
             aria-label="搜索书签"
             placeholder={scope === 'space' ? `搜索「${space.name}」的全部书签 (/ 或 Ctrl+K)` : `搜索「${folderName}」的书签 (/ 或 Ctrl+K)`}
             value={query}

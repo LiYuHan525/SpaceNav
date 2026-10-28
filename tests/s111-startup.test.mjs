@@ -8,15 +8,16 @@ import ts from 'typescript';
 const mainPath = fileURLToPath(new URL('../src/main.tsx', import.meta.url));
 const mainSource = readFileSync(mainPath, 'utf8');
 const mainAst = ts.createSourceFile(mainPath, mainSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const startupIf = [...mainAst.statements].reverse().find(ts.isIfStatement);
-assert.ok(startupIf, 'Expected main.tsx to end with the startup focus guard');
-const startupJs = ts.transpile(startupIf.getText(mainAst), {
+
+const renderStatement = [...mainAst.statements].reverse().find(ts.isExpressionStatement);
+assert.ok(renderStatement, 'Expected main.tsx to end with createRoot render statement');
+const renderJs = ts.transpile(renderStatement.getText(mainAst), {
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.None,
   jsx: ts.JsxEmit.React,
 });
 
-function runStartupGuard({ pathname, search, hash }) {
+function runStartup({ pathname, search, hash }) {
   const replacements = [];
   const renders = [];
   const container = { id: 'root' };
@@ -39,28 +40,27 @@ function runStartupGuard({ pathname, search, hash }) {
     App: { name: 'App' },
   };
 
-  vm.runInNewContext(startupJs, context, { filename: mainPath });
+  vm.runInNewContext(renderJs, context, { filename: mainPath });
   return { replacements, renders };
 }
 
-test('S11.1: startup redirect preserves an existing query and direct-navigation hash', () => {
-  const result = runStartupGuard({ pathname: '/newtab', search: '?q=hello&mode=internal', hash: '#direct' });
-
-  assert.deepEqual(result.replacements, ['/newtab?q=hello&mode=internal&focus=true#direct']);
-  assert.equal(result.renders.length, 0);
-});
-
-test('S11.1: startup redirect preserves a hash when there is no query', () => {
-  const result = runStartupGuard({ pathname: '/newtab', search: '', hash: '#direct' });
-
-  assert.deepEqual(result.replacements, ['/newtab?focus=true#direct']);
-  assert.equal(result.renders.length, 0);
-});
-
-test('S11.1: an existing focus=true query renders directly without replacing location', () => {
-  const result = runStartupGuard({ pathname: '/newtab', search: '?focus=true&q=hello', hash: '#direct' });
+test('startup: renders App directly into root without replacing location', () => {
+  const result = runStartup({ pathname: '/newtab', search: '', hash: '' });
 
   assert.deepEqual(result.replacements, []);
   assert.equal(result.renders.length, 1);
   assert.equal(result.renders[0].type.name, 'StrictMode');
+});
+
+test('startup: preserves browser address bar focus by not hijacking location on any query/hash', () => {
+  const result = runStartup({ pathname: '/newtab', search: '?q=hello', hash: '#direct' });
+
+  assert.deepEqual(result.replacements, []);
+  assert.equal(result.renders.length, 1);
+  assert.equal(result.renders[0].type.name, 'StrictMode');
+});
+
+test('startup: main.tsx contains no location.replace or focus=true hack', () => {
+  assert.ok(!mainSource.includes('location.replace'), 'main.tsx must not call location.replace');
+  assert.ok(!mainSource.includes('focus=true'), 'main.tsx must not append focus=true');
 });
