@@ -425,6 +425,9 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
 // strictly protecting local additions, edits, deletions (tombstones), and sorts from being overwritten.
 export function reconcileSyncResult(current: NavData, incoming: NavData): NavData {
   if (current === incoming) return current;
+  if (!current.preferences.updatedAt && !current.tombstones?.length) {
+    return incoming;
+  }
   const incomingPayload = extractSyncPayload(
     incoming,
     typeof (incoming as { updatedAt?: number }).updatedAt === 'number'

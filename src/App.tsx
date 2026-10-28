@@ -330,8 +330,16 @@ export default function App() {
     if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
     syncTimerRef.current = window.setTimeout(triggerSync, 2500);
 
+    const onWake = () => { triggerSync(); };
+    window.addEventListener('focus', onWake);
+    window.addEventListener('online', onWake);
+    window.addEventListener('spacenav:webdav-config', onWake);
+
     return () => {
       if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+      window.removeEventListener('focus', onWake);
+      window.removeEventListener('online', onWake);
+      window.removeEventListener('spacenav:webdav-config', onWake);
     };
   }, [ready, contentSignature]);
 
