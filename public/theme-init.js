@@ -3,7 +3,7 @@
   let theme = 'ocean-glass';
   try {
     const cached = localStorage.getItem('spacenav_theme');
-    if (['warm-gray', 'ocean-glass', 'graphite-glass'].includes(cached)) theme = cached;
+    if (['warm-gray', 'ocean-glass', 'graphite-glass', 'deep-indigo'].includes(cached)) theme = cached;
   } catch { /* Storage can be unavailable before navigation data loads. */ }
   document.documentElement.dataset.theme = theme;
 })();

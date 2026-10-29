@@ -206,6 +206,107 @@
   --network-btn-active-text: #E3E6E8;
 }
 
+[data-theme="deep-indigo"] {
+  --app-bg-image: none;
+  --app-bg-overlay: none;
+  --app-bg-blur: 0px;
+  --app-bg: #101627;
+  --app-bg-gradient: linear-gradient(135deg, #293554 0%, #101627 50%, #1B2540 100%);
+  --app-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+
+  /* Typography */
+  --text-primary: #ECF1FF;
+  color-scheme: dark;
+  --text-secondary: #A9B9D8;
+  --text-muted: #A9B9D8;
+  --text-hint: #A9B9D8;
+  --text-inverse: #101627;
+
+  /* Accent */
+  --accent-color: #91A8F2;
+  --accent-hover: #A7BAF7;
+  --accent-active-bg: rgba(145, 168, 242, 0.18);
+  --accent-active-border: rgba(145, 168, 242, 0.35);
+
+  /* Level 1: Top Navigation */
+  --top-area-bg: rgba(27, 37, 64, 0.70);
+  --top-area-border: rgba(145, 168, 242, 0.12);
+  --top-area-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.20);
+  --top-area-shadow: 0 12px 32px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --top-area-text: #ECF1FF;
+  --top-area-text-muted: #A9B9D8;
+
+  /* Level 1: Workspace & Sidebar */
+  --glass-panel-bg: rgba(27, 37, 64, 0.82);
+  --glass-panel-border: rgba(145, 168, 242, 0.11);
+  --glass-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 1px 0 0 rgba(255, 255, 255, 0.04), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --glass-panel-shadow: 0 18px 48px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.20);
+  --glass-blur: blur(20px) saturate(120%);
+
+  --glass-sidebar-bg: rgba(0, 0, 0, 0.14);
+  --glass-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  /* Level 2: Cards & Controls */
+  --card-bg: #293554;
+  --card-border: #435474;
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --card-hover-bg: #334263;
+  --card-hover-border: rgba(145, 168, 242, 0.32);
+  --card-hover-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.17);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  --card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.26), 0 2px 6px rgba(145, 168, 242, 0.10);
+
+  --item-hover-bg: rgba(255, 255, 255, 0.07);
+  --item-active-bg: rgba(145, 168, 242, 0.18);
+  --item-active-border: rgba(145, 168, 242, 0.38);
+  --item-active-text: #ECF1FF;
+  --item-active-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+  --search-row-bg: rgba(16, 22, 39, 0.58);
+  --search-row-border: rgba(255, 255, 255, 0.09);
+  --search-row-highlight: inset 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --search-row-text: #ECF1FF;
+  --search-row-placeholder: #A9B9D8;
+
+  /* Level 3: Elevated Overlays, Popups & Dialogs */
+  --dropdown-bg: #1B2540;
+  --dropdown-surface: rgba(27, 37, 64, 0.90);
+  --dropdown-border: rgba(145, 168, 242, 0.12);
+  --dropdown-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --dropdown-blur: blur(28px) saturate(130%);
+  --dropdown-item-hover: rgba(255, 255, 255, 0.08);
+  --dropdown-item-selected: rgba(145, 168, 242, 0.20);
+  --dropdown-shadow: 0 20px 48px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.22);
+
+  --dialog-bg: #1B2540;
+  --dialog-surface: rgba(27, 37, 64, 0.93);
+  --dialog-border: rgba(145, 168, 242, 0.14);
+  --dialog-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 4px 16px rgba(0, 0, 0, 0.28);
+  --dialog-backdrop: rgba(10, 14, 25, 0.70);
+  --dialog-input-bg: rgba(0, 0, 0, 0.28);
+  --dialog-input-border: rgba(255, 255, 255, 0.11);
+
+  --button-default-bg: rgba(255, 255, 255, 0.07);
+  --button-default-border: rgba(255, 255, 255, 0.11);
+  --button-default-hover: rgba(255, 255, 255, 0.13);
+  --button-default-text: #ECF1FF;
+
+  --space-pill-bg: rgba(255, 255, 255, 0.06);
+  --space-pill-border: rgba(255, 255, 255, 0.08);
+  --space-pill-hover: rgba(255, 255, 255, 0.11);
+  --space-pill-active-bg: rgba(145, 168, 242, 0.20);
+  --space-pill-active-border: rgba(145, 168, 242, 0.40);
+  --space-pill-active-text: #ECF1FF;
+  --space-pill-active-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 2px 8px rgba(145, 168, 242, 0.18);
+
+  --network-btn-bg: rgba(16, 22, 39, 0.45);
+  --network-btn-border: rgba(255, 255, 255, 0.10);
+  --network-btn-active: rgba(145, 168, 242, 0.22);
+  --network-btn-active-border: rgba(145, 168, 242, 0.40);
+  --network-btn-active-text: #ECF1FF;
+}
+
 [data-theme="warm-gray"] {
   --app-bg-image: none;
   --app-bg-overlay: none;
@@ -1459,6 +1560,8 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
   [data-theme="ocean-glass"] .top-area {
     background: var(--dialog-bg);
   }
+  [data-theme="deep-indigo"] .workspace,
+  [data-theme="deep-indigo"] .top-area,
   [data-theme="graphite-glass"] .workspace,
   [data-theme="graphite-glass"] .top-area {
     background: var(--dialog-bg);

@@ -4,11 +4,11 @@ import { THEMES, DEFAULT_THEME } from '../.test-build/data.js';
 import { createInitialData, migrateData } from '../.test-build/model.js';
 import { extractSyncPayload, mergeRemoteIntoLocal, smartMerge, syncWebDav, retainNewerDisplay } from '../.test-build/webdav.js';
 
-test('theme configuration contains the 3 specified themes with metadata', () => {
+test('theme configuration contains the original themes and deep-indigo with metadata', () => {
   assert.equal(DEFAULT_THEME, 'ocean-glass');
-  assert.equal(THEMES.length, 3);
+  assert.equal(THEMES.length, 4);
   const themeIds = THEMES.map(t => t.id);
-  assert.deepEqual(themeIds, ['ocean-glass', 'graphite-glass', 'warm-gray']);
+  assert.deepEqual(themeIds, ['ocean-glass', 'graphite-glass', 'warm-gray', 'deep-indigo']);
 
   for (const theme of THEMES) {
     assert.ok(theme.id);
@@ -48,7 +48,7 @@ test('migrateData defaults to ocean-glass when theme is missing or invalid', () 
 test('migrateData preserves valid themes', () => {
   const base = createInitialData();
 
-  for (const validTheme of ['warm-gray', 'ocean-glass', 'graphite-glass']) {
+  for (const validTheme of ['warm-gray', 'ocean-glass', 'graphite-glass', 'deep-indigo']) {
     const data = {
       ...base,
       preferences: {

@@ -138,7 +138,7 @@ export function migrateData(input: unknown): NavData {
   const wallpaperPublished = sanitizeWallpaper(prefs.wallpaperPublished);
   const wallpaperDestination = typeof prefs.wallpaperDestination === 'string' && /^https?:\/\//.test(prefs.wallpaperDestination) ? prefs.wallpaperDestination : undefined;
   const themeUpdatedAt = timestamp(prefs.themeUpdatedAt);
-  const themeList: AppTheme[] = ['warm-gray', 'ocean-glass', 'graphite-glass'];
+  const themeList: AppTheme[] = ['warm-gray', 'ocean-glass', 'graphite-glass', 'deep-indigo'];
   const theme: AppTheme = themeList.includes(prefs.theme as AppTheme) ? (prefs.theme as AppTheme) : 'ocean-glass';
   const searchEngine = ['google', 'bing'].includes(string(prefs.searchEngine)) ? (prefs.searchEngine as SearchEngine) : undefined;
   const updatedAt = typeof prefs.updatedAt === 'number' && Number.isFinite(prefs.updatedAt) ? prefs.updatedAt : undefined;

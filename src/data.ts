@@ -98,7 +98,7 @@ export const SEARCH_ENGINES: Record<SearchEngine, SearchEngineItem> = {
   },
 };
 
-export type AppTheme = 'warm-gray' | 'ocean-glass' | 'graphite-glass';
+export type AppTheme = 'warm-gray' | 'ocean-glass' | 'graphite-glass' | 'deep-indigo';
 export const DEFAULT_THEME: AppTheme = 'ocean-glass';
 
 export interface ThemeMeta {
@@ -130,6 +130,13 @@ export const THEMES: ThemeMeta[] = [
     previewBg: '#F1F0EB',
     primaryColor: '#35443D',
     accentColor: '#648A76',
+  },
+  {
+    id: 'deep-indigo',
+    name: '深海靛蓝',
+    previewBg: 'linear-gradient(135deg, #293554 0%, #101627 55%, #1B2540 100%)',
+    primaryColor: '#ECF1FF',
+    accentColor: '#91A8F2',
   },
 ];
 
