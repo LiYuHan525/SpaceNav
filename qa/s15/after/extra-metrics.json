@@ -1,0 +1,46 @@
+{
+  "layer": {
+    "heading": {
+      "x": 492,
+      "y": 87.33333587646484,
+      "width": 251.33334350585938,
+      "height": 23.39583396911621,
+      "top": 87.33333587646484,
+      "right": 743.3333435058594,
+      "bottom": 110.72916984558105,
+      "left": 492
+    },
+    "topElement": {
+      "tag": "STRONG",
+      "class": ""
+    },
+    "headingVisible": true,
+    "searchZ": "60",
+    "settingsZ": "80"
+  },
+  "tag": {
+    "display": "block",
+    "width": 80,
+    "textWidth": 112,
+    "leadingOffset": 6.666656494140625,
+    "title": "生产基础设施核心服务"
+  },
+  "drag": {
+    "x": 673.3333740234375,
+    "y": 172,
+    "width": 24,
+    "height": 28,
+    "top": 172,
+    "right": 697.3333740234375,
+    "bottom": 200,
+    "left": 673.3333740234375
+  },
+  "folderGap": "4px",
+  "folderHeight": 44,
+  "sidebarPadding": "18px 10px 16px",
+  "media": {
+    "hoverNone": false,
+    "coarse": true
+  },
+  "bookmarkMenuOpacity": "1"
+}

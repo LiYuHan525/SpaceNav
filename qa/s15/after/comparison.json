@@ -1,0 +1,230 @@
+[
+  {
+    "width": 800,
+    "mode": "bookmarks list",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1233,
+      1233
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      22,
+      22
+    ]
+  },
+  {
+    "width": 800,
+    "mode": "bookmarks grid",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1179,
+      1179
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      20,
+      20
+    ]
+  },
+  {
+    "width": 1024,
+    "mode": "bookmarks list",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1233,
+      1233
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      30,
+      33
+    ]
+  },
+  {
+    "width": 1024,
+    "mode": "bookmarks grid",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1179,
+      1179
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      25,
+      25
+    ]
+  },
+  {
+    "width": 1280,
+    "mode": "bookmarks list",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1233,
+      1233
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      38,
+      42
+    ]
+  },
+  {
+    "width": 1280,
+    "mode": "bookmarks grid",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1179,
+      1179
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      30,
+      30
+    ]
+  },
+  {
+    "width": 1440,
+    "mode": "bookmarks list",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1233,
+      1233
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      38,
+      42
+    ]
+  },
+  {
+    "width": 1440,
+    "mode": "bookmarks grid",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1179,
+      1179
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      30,
+      38
+    ]
+  },
+  {
+    "width": 1920,
+    "mode": "bookmarks list",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1233,
+      1233
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      44,
+      44
+    ]
+  },
+  {
+    "width": 1920,
+    "mode": "bookmarks grid",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1179,
+      1179
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      44,
+      44
+    ]
+  },
+  {
+    "width": 2560,
+    "mode": "bookmarks list",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1233,
+      1233
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      54,
+      54
+    ]
+  },
+  {
+    "width": 2560,
+    "mode": "bookmarks grid",
+    "sameDataAndTheme": true,
+    "sameColumns": true,
+    "sameSidebarWidth": true,
+    "domBeforeAfter": [
+      1179,
+      1179
+    ],
+    "blurBeforeAfter": [
+      62,
+      62
+    ],
+    "visibleBeforeAfter": [
+      54,
+      54
+    ]
+  }
+]

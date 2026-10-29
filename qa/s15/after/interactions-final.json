@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Pinyin initials, folded-group result, keyboard selection and Enter",
+    "pass": true,
+    "detail": {
+      "results": 10,
+      "selected": "D楚雄平台生产基础设施核心服务开发导航 / 开发工具·http://127.0.0.1:4316/?focus=true#opened↵ 打开Ctrl+8",
+      "url": "http://127.0.0.1:4316/?focus=true#opened"
+    }
+  },
+  {
+    "name": "Folder scrollbar accessible via native wheel",
+    "pass": true,
+    "detail": {
+      "hit": "<span>项目目录 03 · 长名称示例</span>",
+      "top": 519.3333129882812
+    }
+  },
+  {
+    "name": "Keyboard focus reveals Group controls; persisted Group sort",
+    "pass": true,
+    "detail": {
+      "opacity": "1",
+      "order": [
+        "g15-deploy",
+        "g15-code",
+        "g15-folded",
+        "g15-empty",
+        "ungrouped"
+      ]
+    }
+  },
+  {
+    "name": "800px popover remains within viewport, settings Escape",
+    "pass": true,
+    "detail": {
+      "x": 266.66668701171875,
+      "y": 170,
+      "width": 300,
+      "height": 426.1145935058594,
+      "top": 170,
+      "right": 566.6666870117188,
+      "bottom": 596.1145935058594,
+      "left": 266.66668701171875
+    }
+  }
+]

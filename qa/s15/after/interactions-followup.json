@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Sidebar scrolling (await asynchronous wheel)",
+    "pass": false,
+    "error": "Error: page.waitForFunction timed out after 10000ms on page p1; last URL was \"http://127.0.0.1:4316/?focus=true\"; last title was \"SpaceNav · 新标签页\"."
+  },
+  {
+    "name": "List right click / Escape and keyboard edit / delete / Undo",
+    "pass": true,
+    "detail": [
+      "打开网站",
+      "在新标签页打开",
+      "复制当前 URL",
+      "编辑书签",
+      "复制书签",
+      "移动到文件夹 / 分组",
+      "删除书签"
+    ]
+  },
+  {
+    "name": "Native list drag across rows and persisted reload",
+    "pass": true,
+    "detail": {
+      "before": [
+        "b15-0",
+        "b15-1",
+        "b15-2",
+        "b15-3",
+        "b15-4",
+        "b15-5",
+        "b15-6",
+        "b15-7"
+      ],
+      "after": [
+        "b15-0",
+        "b15-6",
+        "b15-1",
+        "b15-2",
+        "b15-3",
+        "b15-4",
+        "b15-5",
+        "b15-7"
+      ]
+    }
+  },
+  {
+    "name": "Native grid drag; right menu outside close",
+    "pass": true,
+    "detail": {
+      "before": [
+        "b15-0",
+        "b15-6",
+        "b15-1",
+        "b15-2",
+        "b15-3",
+        "b15-4",
+        "b15-5",
+        "b15-7"
+      ],
+      "after": [
+        "b15-0",
+        "b15-6",
+        "b15-1",
+        "b15-5",
+        "b15-2",
+        "b15-3",
+        "b15-4",
+        "b15-7"
+      ]
+    }
+  },
+  {
+    "name": "Native Group handle sorting, collapse preserved",
+    "pass": true,
+    "detail": {
+      "before": [
+        "g15-code",
+        "g15-deploy",
+        "g15-folded",
+        "g15-empty",
+        "ungrouped"
+      ],
+      "after": [
+        "g15-deploy",
+        "g15-code",
+        "g15-folded",
+        "g15-empty",
+        "ungrouped"
+      ]
+    }
+  }
+]

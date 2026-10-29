@@ -20,7 +20,7 @@
 .display-popover-heading strong { color: var(--text-primary); font-size: 13px; }
 .display-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
 .display-fields legend { font-size: 12px; font-weight: 600; color: var(--text-primary); padding: 0; margin-bottom: 8px; max-width: 100%; overflow-wrap: anywhere; }
-.display-fields .display-field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px; padding: 0; color: var(--text-secondary); font-size: 11px; }
+.display-fields .display-field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 8px; padding: 0; color: var(--text-secondary); font-size: 11px; }
 .display-fields select { width: 100%; min-width: 0; padding: 7px 8px; background: var(--dialog-input-bg); color: var(--text-primary); border: 1px solid var(--dialog-input-border); border-radius: 5px; font-size: 12px; }
 .display-effective { font-size: 11px; color: var(--text-muted); line-height: 1.6; margin: 2px 0 8px; }
 .display-reset { border: 0; background: none; padding: 4px 0; color: var(--accent-color); font-size: 11px; cursor: pointer; }

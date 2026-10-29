@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Folder columns 1/2/3/4/auto; standard density and URL network selection",
+    "pass": true,
+    "detail": {
+      "cols": [
+        1,
+        2,
+        3,
+        4,
+        4
+      ],
+      "height": 64,
+      "internal": "http://10.0.0.1:8080"
+    }
+  },
+  {
+    "name": "Space and Folder switching, sidebar scrolling",
+    "pass": false,
+    "error": "Error: folder wheel"
+  },
+  {
+    "name": "Group collapse persists on reload, then restores",
+    "pass": true,
+    "detail": true
+  },
+  {
+    "name": "Pinyin and keyboard search, local same-tab open",
+    "pass": false,
+    "error": "Error: page.waitForFunction timed out after 10000ms on page p1; last URL was \"chrome-error://chromewebdata/\"; last title was \"example.test\"."
+  },
+  {
+    "name": "List context menu has seven actions, keyboard Escape restores focus",
+    "pass": false,
+    "error": "ElementResolutionError: page.click timed out after 3000ms: Selector [data-bookmark-id=\"b15-0\"] .bookmark-card matched 0 elements"
+  },
+  {
+    "name": "Keyboard Shift+F10; edit dialog and delete Undo",
+    "pass": false,
+    "error": "ElementResolutionError: page.focus timed out after 3000ms: Selector [data-bookmark-id=\"b15-0\"] .bookmark-card matched 0 elements"
+  }
+]
