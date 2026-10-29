@@ -3,6 +3,7 @@ import { folderKey, getDisplayOverrides, migrateData } from './model.js';
 import { retainNewerSorts } from './dragSort.js';
 import type { WebDavConfig } from './storage.js';
 import { mergeWallpaperPreferences, retainWallpaper, safePublishedWallpaper, wallpaperDestinationKey } from './wallpaperModel.js';
+import { sanitizePanelOpacity } from './panelOpacity.js';
 
 export class WebDavPreconditionError extends Error {
   constructor(message = '远程文件已被其他设备修改，需要重新读取合并。') {
@@ -29,6 +30,8 @@ export interface SyncedNavData {
     network: Network;
     theme?: AppTheme;
     themeUpdatedAt?: number;
+    panelOpacity?: number;
+    panelOpacityUpdatedAt?: number;
     wallpaper?: WallpaperSettings;
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
@@ -171,6 +174,48 @@ function mergeTheme(local: NavData['preferences'], remote?: SyncedNavData['prefe
   };
 }
 
+type PanelOpacitySyncPreferences = Pick<NavData['preferences'], 'panelOpacity' | 'panelOpacityUpdatedAt'>;
+
+function finiteOpacityRevision(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function panelOpacityPreferences(preferences?: Partial<PanelOpacitySyncPreferences>): PanelOpacitySyncPreferences {
+  const panelOpacity = sanitizePanelOpacity(preferences?.panelOpacity);
+  const panelOpacityUpdatedAt = finiteOpacityRevision(preferences?.panelOpacityUpdatedAt);
+  return {
+    ...(panelOpacity !== undefined ? { panelOpacity } : {}),
+    ...(panelOpacityUpdatedAt !== undefined ? { panelOpacityUpdatedAt } : {}),
+  };
+}
+
+function remoteOmitsPanelOpacity(remote?: Partial<PanelOpacitySyncPreferences>): boolean {
+  return sanitizePanelOpacity(remote?.panelOpacity) === undefined
+    && finiteOpacityRevision(remote?.panelOpacityUpdatedAt) === undefined;
+}
+
+function shouldRetainLocalPanelOpacity(
+  local: Partial<PanelOpacitySyncPreferences>,
+  remote?: Partial<PanelOpacitySyncPreferences>,
+): boolean {
+  const localRevision = finiteOpacityRevision(local.panelOpacityUpdatedAt) ?? 0;
+  const remoteRevision = finiteOpacityRevision(remote?.panelOpacityUpdatedAt) ?? 0;
+  const localHasValueOrReset = local.panelOpacity !== undefined || local.panelOpacityUpdatedAt !== undefined;
+  return (remoteOmitsPanelOpacity(remote) && localHasValueOrReset) || localRevision > remoteRevision;
+}
+
+function mergePanelOpacity(
+  local: NavData['preferences'],
+  remote?: SyncedNavData['preferences'],
+): PanelOpacitySyncPreferences {
+  if (remoteOmitsPanelOpacity(remote)) return panelOpacityPreferences(local);
+  const winner = (finiteOpacityRevision(local.panelOpacityUpdatedAt) ?? 0)
+    > (finiteOpacityRevision(remote?.panelOpacityUpdatedAt) ?? 0)
+    ? local
+    : remote ?? local;
+  return panelOpacityPreferences(winner);
+}
+
 function folderDisplayTimestamp(value?: FolderView): number {
   return typeof value === 'object' ? value.updatedAt ?? 0 : 0;
 }
@@ -206,6 +251,13 @@ export function retainNewerDisplay(current: NavData, incoming: NavData): NavData
   let preferences = incoming.preferences;
   if ((current.preferences.themeUpdatedAt ?? 0) > (incoming.preferences.themeUpdatedAt ?? 0)) {
     preferences = { ...preferences, ...mergeTheme(current.preferences, incoming.preferences) };
+    retained = true;
+  }
+  if (shouldRetainLocalPanelOpacity(current.preferences, incoming.preferences)) {
+    preferences = { ...preferences };
+    delete preferences.panelOpacity;
+    delete preferences.panelOpacityUpdatedAt;
+    Object.assign(preferences, mergePanelOpacity(current.preferences, incoming.preferences));
     retained = true;
   }
   if ((current.preferences.displayUpdatedAt ?? 0) > (incoming.preferences.displayUpdatedAt ?? 0)) {
@@ -266,6 +318,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
       network: data.preferences.network,
       theme: data.preferences.theme ?? 'ocean-glass',
       ...(data.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: data.preferences.themeUpdatedAt } : {}),
+      ...panelOpacityPreferences(data.preferences),
       ...(wallpaper ? { wallpaper } : {}),
       folderViews: { ...data.preferences.folderViews },
       ungroupedCollapsed: { ...(data.preferences.ungroupedCollapsed ?? {}) },
@@ -381,6 +434,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
       ...mergeTheme(local.preferences, remote.preferences),
+      ...mergePanelOpacity(local.preferences, remote.preferences),
       ...mergeWallpaperPreferences(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       ...(local.preferences.searchEngine ? { searchEngine: local.preferences.searchEngine } : {}),
@@ -409,6 +463,7 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
       ...mergeGlobalDisplay(local.preferences, remote.preferences),
       network: remote.preferences?.network ?? local.preferences.network,
       ...mergeTheme(local.preferences, remote.preferences),
+      ...mergePanelOpacity(local.preferences, remote.preferences),
       ...mergeWallpaperPreferences(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       ...(local.preferences.searchEngine ? { searchEngine: local.preferences.searchEngine } : {}),
@@ -425,7 +480,12 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
 // strictly protecting local additions, edits, deletions (tombstones), and sorts from being overwritten.
 export function reconcileSyncResult(current: NavData, incoming: NavData): NavData {
   if (current === incoming) return current;
-  if (!current.preferences.updatedAt && !current.tombstones?.length) {
+  if (
+    !current.preferences.updatedAt
+    && !current.tombstones?.length
+    && current.preferences.panelOpacity === undefined
+    && current.preferences.panelOpacityUpdatedAt === undefined
+  ) {
     return incoming;
   }
   const incomingPayload = extractSyncPayload(
@@ -512,6 +572,7 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
         network: migrated.preferences.network,
         theme: migrated.preferences.theme,
         ...(migrated.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: migrated.preferences.themeUpdatedAt } : {}),
+        ...panelOpacityPreferences(migrated.preferences),
         ...(migrated.preferences.wallpaper ? { wallpaper: migrated.preferences.wallpaper } : {}),
         folderViews: migrated.preferences.folderViews,
         ungroupedCollapsed: migrated.preferences.ungroupedCollapsed,

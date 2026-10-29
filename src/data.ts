@@ -159,6 +159,8 @@ export interface NavData {
     ungroupedCollapsed?: Record<string, boolean>;
     theme?: AppTheme;
     themeUpdatedAt?: number;
+    panelOpacity?: number;
+    panelOpacityUpdatedAt?: number;
     wallpaper?: WallpaperSettings;
     wallpaperPublished?: WallpaperSettings;
     wallpaperDestination?: string;

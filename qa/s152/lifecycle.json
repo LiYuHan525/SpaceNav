@@ -1,0 +1,33 @@
+[
+  {
+    "name": "Rapid input previews without App render, storage write, Blob read or new URL; debounce saves latest",
+    "pass": false,
+    "error": "Error: expected one write"
+  },
+  {
+    "name": "Esc closes settings and flushes draft; reload restores value",
+    "pass": true,
+    "detail": true
+  },
+  {
+    "name": "Native keyboard slider and blur, repeated same value is no-op",
+    "pass": false,
+    "error": "Error: JavaScript evaluation failed at line 0, column 0: TypeError: Cannot read properties of undefined (reading 'writes')\n    at <anonymous>:2:47\n    at __egoPageEvaluate (<anonymous>:2:142)\n    at <anonymous>:3:9; expression: ()=>({count:window.s152.writes,at:JSON.parse(localStorage.getItem('spaceNavData')).preferences.panelOpacityUpdatedAt})"
+  },
+  {
+    "name": "Theme switching retains opacity; Contain keeps cached URL and config",
+    "pass": true,
+    "detail": {
+      "fit": "contain",
+      "sameImage": true
+    }
+  },
+  {
+    "name": "Restore default affects opacity only; clears override and preserves revision",
+    "pass": true,
+    "detail": {
+      "theme": "warm-gray",
+      "revision": 1793264473750
+    }
+  }
+]

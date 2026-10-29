@@ -1,0 +1,10 @@
+{
+  "scenarioCount": 15,
+  "opacityOnly": true,
+  "sameMaterialAndGeometryWithinEachTheme": true,
+  "legacyViewportCases": 12,
+  "custom20ViewportCases": 12,
+  "sameViewportGeometry": true,
+  "lifecycleCasesPassed": 5,
+  "interactionCasesPassed": 6
+}

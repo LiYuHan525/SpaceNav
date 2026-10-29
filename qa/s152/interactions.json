@@ -1,0 +1,89 @@
+[
+  {
+    "name": "Native pointer slider release persists selected value",
+    "pass": true,
+    "detail": 0.75
+  },
+  {
+    "name": "Cover / Contain, positioning, disable/re-enable preserve opacity and object URL",
+    "pass": true,
+    "detail": {
+      "before": {
+        "url": "url(\"blob:http://127.0.0.1:4317/8c60e13f-e684-41f2-a48b-561cd0decabc\")",
+        "opacity": 0.75
+      },
+      "after": {
+        "url": "url(\"blob:http://127.0.0.1:4317/8c60e13f-e684-41f2-a48b-561cd0decabc\")",
+        "opacity": 0.75,
+        "fit": "contain",
+        "x": "15%",
+        "y": "85%"
+      }
+    }
+  },
+  {
+    "name": "800px settings slider remains visible and accessible",
+    "pass": true,
+    "detail": {
+      "x": 494,
+      "y": 376.57293701171875,
+      "width": 251.33334350585938,
+      "height": 16,
+      "top": 376.57293701171875,
+      "right": 745.3333435058594,
+      "bottom": 392.57293701171875,
+      "left": 494
+    }
+  },
+  {
+    "name": "Space / Folder switching and Group collapse retain global opacity",
+    "pass": true,
+    "detail": true
+  },
+  {
+    "name": "List/grid right menu and native bookmark/group dragging still work",
+    "pass": true,
+    "detail": {
+      "bookmarkBefore": [
+        "b15-0",
+        "b15-1",
+        "b15-2",
+        "b15-3",
+        "b15-4",
+        "b15-5",
+        "b15-6",
+        "b15-7"
+      ],
+      "bookmarkAfter": [
+        "b15-0",
+        "b15-6",
+        "b15-1",
+        "b15-2",
+        "b15-3",
+        "b15-4",
+        "b15-5",
+        "b15-7"
+      ],
+      "menus": [
+        7,
+        7
+      ],
+      "groups": [
+        "g15-deploy",
+        "g15-code",
+        "g15-folded",
+        "g15-empty",
+        "ungrouped"
+      ]
+    }
+  },
+  {
+    "name": "Network URL selection and pinyin keyboard same-tab navigation",
+    "pass": true,
+    "detail": {
+      "internal": "http://10.0.0.1:8080",
+      "results": 10,
+      "url": "http://127.0.0.1:4317/?focus=true#opened"
+    }
+  }
+]

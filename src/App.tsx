@@ -1,6 +1,8 @@
 import { useWallpaper } from './useWallpaper';
 import { usePinyinIndex } from './usePinyinIndex';
 import { WallpaperControls } from './WallpaperControls';
+import { PanelOpacityControls } from './PanelOpacityControls';
+import { updatePanelOpacity } from './panelOpacity';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkContextMenu } from './BookmarkContextMenu';
 import type { BookmarkAction } from './BookmarkContextMenu';
@@ -69,6 +71,7 @@ export default function App() {
   const { spaces, folders, groups, bookmarks, preferences } = data;
   const { spaceId, network, selectedFolders } = preferences;
   const theme = preferences.theme ?? 'ocean-glass';
+  const commitPanelOpacity = useCallback((value: number | undefined) => setData(current => updatePanelOpacity(current, value)), [setData]);
 
   useEffect(() => {
     if (!ready) return;
@@ -248,6 +251,7 @@ export default function App() {
     (data.tags ?? []).map(t => `${t.id}:${t.spaceId}:${t.name}:${t.color}:${t.updatedAt}`).join(','),
     preferences.network,
     preferences.theme ?? 'ocean-glass',
+    JSON.stringify([preferences.panelOpacity, preferences.panelOpacityUpdatedAt]),
     JSON.stringify([preferences.wallpaper, preferences.wallpaperPublished, preferences.wallpaperDestination]),
     preferences.globalView,
     JSON.stringify([preferences.globalListColumns, preferences.globalListDensity, preferences.globalShowUrl, preferences.displayUpdatedAt]),
@@ -1006,6 +1010,7 @@ export default function App() {
             </button>
           ))}
         </div>
+        <PanelOpacityControls value={preferences.panelOpacity} revision={preferences.panelOpacityUpdatedAt} theme={theme} hasWallpaper={wallpaper.settings.enabled && !!wallpaper.settings.asset} ready={ready} onCommit={commitPanelOpacity} />
         <strong>默认搜索引擎</strong>
         <div className="search-engine-options-grid" role="radiogroup" aria-label="默认搜索引擎">
           {(['google', 'bing'] as const).map(engId => (

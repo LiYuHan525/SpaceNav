@@ -1617,3 +1617,34 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
   .grid .bookmark-card { padding: 10px 8px; min-height: 100px; }
   .url-fields { flex-direction: column; gap: 0; }
 }
+
+/* Explicit opacity replaces only the workspace base alpha; all material layers stay intact.
+   Missing preference uses the original theme/wallpaper background unchanged. */
+@supports (background-color: rgb(from red r g b / .5)) {
+  [data-panel-opacity="custom"] .workspace {
+    background-color: rgb(from var(--glass-panel-bg) r g b / var(--panel-opacity));
+  }
+}
+
+/* Local theme material protects labels/controls on low-alpha wallpaper.
+   It does not cover the empty panel area or add a blur/filter layer. */
+[data-wallpaper="true"][data-panel-opacity-low="true"] .group-name,
+[data-wallpaper="true"][data-panel-opacity-low="true"] .group-count,
+[data-wallpaper="true"][data-panel-opacity-low="true"] .group-chevron {
+  background-color: var(--glass-panel-bg);
+  box-shadow: 0 0 0 3px var(--glass-panel-bg);
+  border-radius: 2px;
+}
+[data-wallpaper="true"][data-panel-opacity-low="true"] .group-empty {
+  width: fit-content;
+  background-color: var(--glass-panel-bg);
+  border-radius: 4px;
+}
+[data-wallpaper="true"][data-panel-opacity-low="true"] .view-control,
+[data-wallpaper="true"][data-panel-opacity-low="true"] .new-group-button,
+[data-wallpaper="true"][data-panel-opacity-low="true"] .add-bookmark,
+[data-wallpaper="true"][data-panel-opacity-low="true"] .group-actions > button,
+[data-wallpaper="true"][data-panel-opacity-low="true"] .group-menu-trigger {
+  background-color: var(--glass-panel-bg);
+  border-radius: 5px;
+}
