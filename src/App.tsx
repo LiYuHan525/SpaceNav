@@ -1017,7 +1017,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <WallpaperControls settings={wallpaper.settings} status={wallpaper.status} onUpload={wallpaper.upload} onChange={wallpaper.change} />
+        <WallpaperControls settings={wallpaper.settings} status={wallpaper.status} onUpload={wallpaper.upload} onChange={wallpaper.change} onCommit={wallpaper.flushDisplay} />
         <strong>默认展示设置</strong>
         <DisplaySettings label="全局默认" overrides={globalDisplay} effective={globalDisplay} onChange={patch => changeDisplay({ kind: 'global' }, patch)} />
         <DisplaySettings label={`Space · ${space.name}`} overrides={getDisplayOverrides(space)} effective={resolveSpaceDisplay(data, spaceId)} inherited={globalDisplay} inheritLabel="全局" onChange={patch => changeDisplay({ kind: 'space', spaceId }, patch)} />

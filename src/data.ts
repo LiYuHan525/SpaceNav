@@ -1,5 +1,5 @@
 import type { WallpaperSettings } from './wallpaperModel.js';
-export type { WallpaperRef, WallpaperSettings } from './wallpaperModel.js';
+export type { WallpaperRef, WallpaperSettings, WallpaperFit, WallpaperDisplaySettings } from './wallpaperModel.js';
 export type Network = 'internal' | 'external';
 export type View = 'grid' | 'list';
 export type ViewMode = View | 'inherit';

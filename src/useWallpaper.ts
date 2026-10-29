@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { NavData, WallpaperRef, WallpaperSettings } from './data';
+import type { NavData, WallpaperRef, WallpaperSettings, WallpaperDisplaySettings } from './data';
 import { acknowledgeWallpaper, sameWallpaperAsset, updateWallpaper, wallpaperAssetKey, wallpaperDestinationKey, WALLPAPER_DEFAULTS } from './wallpaperModel';
 import { getWallpaperBlob, pruneWallpaperCache, putWallpaperBlob } from './wallpaperCache';
 import { prepareWallpaper } from './wallpaperImage';
@@ -19,7 +19,36 @@ export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<Nav
   const mounted = useRef(true);
   const tasks = useRef(new Map<string, { promise: Promise<void>; forcePublish: boolean }>());
   const selection = useRef(0);
-  const settings = data.preferences.wallpaper ?? WALLPAPER_DEFAULTS;
+  // Only the three display fields are buffered; image/cache work remains keyed by asset.
+  const pendingDisplay = useRef<Partial<WallpaperDisplaySettings>>({});
+  const displayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const flushDisplay = useCallback(() => {
+    clearTimeout(displayTimer.current);
+    const patch = pendingDisplay.current;
+    pendingDisplay.current = {};
+    if (Object.keys(patch).length) setData(value => updateWallpaper(value, patch));
+  }, [setData]);
+  const change = useCallback((patch: Parameters<typeof updateWallpaper>[1]) => {
+    if ('fit' in patch || 'positionX' in patch || 'positionY' in patch) {
+      pendingDisplay.current = { ...pendingDisplay.current, ...patch };
+      const root = document.documentElement;
+      if (patch.fit !== undefined) { root.dataset.wallpaperFit = patch.fit; root.style.setProperty('--wallpaper-fit', patch.fit); }
+      if (patch.positionX !== undefined) root.style.setProperty('--wallpaper-position-x', `${patch.positionX}%`);
+      if (patch.positionY !== undefined) root.style.setProperty('--wallpaper-position-y', `${patch.positionY}%`);
+      clearTimeout(displayTimer.current);
+      displayTimer.current = setTimeout(flushDisplay, 200);
+    } else setData(value => updateWallpaper(value, patch));
+  }, [setData, flushDisplay]);
+  useEffect(() => {
+    window.addEventListener('pagehide', flushDisplay);
+    return () => {
+      window.removeEventListener('pagehide', flushDisplay);
+      clearTimeout(displayTimer.current);
+      const patch = pendingDisplay.current;
+      if (Object.keys(patch).length) setData(value => updateWallpaper(value, patch));
+    };
+  }, [flushDisplay, setData]);
+  const settings = { ...WALLPAPER_DEFAULTS, ...data.preferences.wallpaper, ...pendingDisplay.current };
   const asset = settings.asset;
   const assetKey = asset ? wallpaperAssetKey(asset) : '';
   useEffect(() => {
@@ -39,13 +68,17 @@ export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<Nav
   }, [ready, assetKey, cacheRevision]);
   useEffect(() => {
     const root = document.documentElement;
+    root.dataset.wallpaperFit = settings.fit;
     root.dataset.wallpaper = settings.enabled && background ? 'true' : 'false';
     if (background) root.style.setProperty('--wallpaper-image', `url("${background.url}")`);
     root.style.setProperty('--wallpaper-brightness', String(settings.brightness));
     root.style.setProperty('--app-bg-blur', `${settings.blur}px`);
     root.style.setProperty('--wallpaper-overlay', String(settings.overlay));
-    return () => { delete root.dataset.wallpaper; for (const key of ['--wallpaper-image', '--wallpaper-brightness', '--app-bg-blur', '--wallpaper-overlay']) root.style.removeProperty(key); };
-  }, [background, settings.enabled, settings.brightness, settings.blur, settings.overlay]);
+    root.style.setProperty('--wallpaper-fit', settings.fit);
+    root.style.setProperty('--wallpaper-position-x', `${settings.positionX}%`);
+    root.style.setProperty('--wallpaper-position-y', `${settings.positionY}%`);
+    return () => { delete root.dataset.wallpaper; delete root.dataset.wallpaperFit; for (const key of ['--wallpaper-image', '--wallpaper-brightness', '--app-bg-blur', '--wallpaper-overlay', '--wallpaper-fit', '--wallpaper-position-x', '--wallpaper-position-y']) root.style.removeProperty(key); };
+  }, [background, settings.enabled, settings.brightness, settings.blur, settings.overlay, settings.fit, settings.positionX, settings.positionY]);
   useEffect(() => {
     const wake = () => setRetry(v => v + 1);
     const storage = (event: StorageEvent) => { if (event.key === WEBDAV_CONFIG_KEY) wake(); };
@@ -103,5 +136,5 @@ export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<Nav
     setData(value => updateWallpaper(value, { asset: ref, enabled: true })); setCacheRevision(v => v + 1); setRetry(v => v + 1); setStatus('图片已缓存到本机');
     await pruneWallpaperCache([ref, latest.current.preferences.wallpaperPublished?.asset, active.current?.asset].filter((v): v is WallpaperRef => !!v));
   }
-  return { settings, status, upload, requestSync, change: (patch: Parameters<typeof updateWallpaper>[1]) => setData(value => updateWallpaper(value, patch)) };
+  return { settings, status, upload, requestSync, change, flushDisplay };
 }

@@ -1,0 +1,578 @@
+{
+  "viewport": {
+    "initial": {
+      "url": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")",
+      "asset": {
+        "id": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "version": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "file": "assets/wallpapers/wallpaper-0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4.jpg",
+        "mime": "image/jpeg"
+      }
+    },
+    "results": [
+      {
+        "width": 800,
+        "height": 900,
+        "fit": "cover",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 800,
+        "height": 900,
+        "fit": "contain",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1024,
+        "height": 900,
+        "fit": "cover",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1024,
+        "height": 900,
+        "fit": "contain",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1280,
+        "height": 900,
+        "fit": "cover",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1280,
+        "height": 900,
+        "fit": "contain",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "fit": "cover",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "fit": "contain",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "fit": "cover",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 2560,
+        "height": 1440,
+        "fit": "cover",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "width": 2560,
+        "height": 1440,
+        "fit": "contain",
+        "position": "0% 100%",
+        "repeat": "no-repeat",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "themeFill": "rgb(16, 22, 39)",
+        "pointer": "none",
+        "overflowX": false,
+        "overflowY": false,
+        "panelInside": true,
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      }
+    ],
+    "stats": {
+      "opens": 0,
+      "urls": 0,
+      "writes": 12,
+      "requests": 0
+    }
+  },
+  "position": {
+    "records": [
+      {
+        "x": 0,
+        "y": 0,
+        "position": "0% 0%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 0,
+        "y": 50,
+        "position": "0% 50%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 0,
+        "y": 100,
+        "position": "0% 100%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 50,
+        "y": 0,
+        "position": "50% 0%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 50,
+        "y": 50,
+        "position": "50% 50%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 50,
+        "y": 100,
+        "position": "50% 100%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 100,
+        "y": 0,
+        "position": "100% 0%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 100,
+        "y": 50,
+        "position": "100% 50%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 100,
+        "y": 100,
+        "position": "100% 100%",
+        "fit": "cover",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "position": "0% 0%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 0,
+        "y": 50,
+        "position": "0% 50%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 0,
+        "y": 100,
+        "position": "0% 100%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 50,
+        "y": 0,
+        "position": "50% 0%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 50,
+        "y": 50,
+        "position": "50% 50%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 50,
+        "y": 100,
+        "position": "50% 100%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 100,
+        "y": 0,
+        "position": "100% 0%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 100,
+        "y": 50,
+        "position": "100% 50%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      },
+      {
+        "x": 100,
+        "y": 100,
+        "position": "100% 100%",
+        "fit": "contain",
+        "image": "url(\"blob:http://127.0.0.1:4313/35c4d742-2f8c-4e14-8093-49c68b0beb02\")"
+      }
+    ],
+    "before": {
+      "enabled": true,
+      "asset": {
+        "id": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "version": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "file": "assets/wallpapers/wallpaper-0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4.jpg",
+        "mime": "image/jpeg"
+      },
+      "fit": "contain",
+      "positionX": 100,
+      "positionY": 100,
+      "brightness": 0.75,
+      "blur": 6,
+      "overlay": 0.3,
+      "updatedAt": 1793241285939
+    },
+    "reset": {
+      "enabled": true,
+      "asset": {
+        "id": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "version": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+        "file": "assets/wallpapers/wallpaper-0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4.jpg",
+        "mime": "image/jpeg"
+      },
+      "fit": "cover",
+      "positionX": 50,
+      "positionY": 50,
+      "brightness": 0.75,
+      "blur": 6,
+      "overlay": 0.3,
+      "updatedAt": 1793241286327
+    },
+    "stats": {
+      "opens": 0,
+      "urls": 0,
+      "writes": 38,
+      "requests": 0
+    },
+    "restored": {
+      "wallpaper": {
+        "enabled": true,
+        "asset": {
+          "id": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+          "version": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+          "file": "assets/wallpapers/wallpaper-0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4.jpg",
+          "mime": "image/jpeg"
+        },
+        "fit": "contain",
+        "positionX": 0,
+        "positionY": 100,
+        "brightness": 0.75,
+        "blur": 6,
+        "overlay": 0.3,
+        "updatedAt": 1793241289316
+      },
+      "position": "0% 100%"
+    },
+    "newTab": "0% 100%",
+    "cached": {
+      "count": 1,
+      "bytes": 91663,
+      "mime": "image/jpeg",
+      "hash": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4"
+    }
+  },
+  "final-ui": {
+    "assets": [
+      {
+        "ext": "png",
+        "id": "29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61",
+        "file": "assets/wallpapers/wallpaper-29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61.png",
+        "fit": "contain",
+        "x": 0,
+        "y": 100
+      },
+      {
+        "ext": "webp",
+        "id": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "file": "assets/wallpapers/wallpaper-1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5.webp",
+        "fit": "contain",
+        "x": 0,
+        "y": 100
+      }
+    ],
+    "before": {
+      "enabled": true,
+      "asset": {
+        "id": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "version": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "file": "assets/wallpapers/wallpaper-1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5.webp",
+        "mime": "image/webp"
+      },
+      "fit": "contain",
+      "positionX": 0,
+      "positionY": 100,
+      "brightness": 0.3,
+      "blur": 24,
+      "overlay": 0.8,
+      "updatedAt": 1793241351522
+    },
+    "reset": {
+      "enabled": true,
+      "asset": {
+        "id": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "version": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "file": "assets/wallpapers/wallpaper-1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5.webp",
+        "mime": "image/webp"
+      },
+      "fit": "cover",
+      "positionX": 50,
+      "positionY": 50,
+      "brightness": 0.3,
+      "blur": 24,
+      "overlay": 0.8,
+      "updatedAt": 1793241352077
+    },
+    "themes": [
+      "暖灰护眼",
+      "深海青液态玻璃",
+      "石墨液态玻璃",
+      "深海靛蓝"
+    ],
+    "resize": [
+      {
+        "width": 800,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 850,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1200,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1280,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1600,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 2560,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 1280,
+        "overflow": false,
+        "position": "50% 50%"
+      },
+      {
+        "width": 800,
+        "overflow": false,
+        "position": "50% 50%"
+      }
+    ],
+    "zoom": [
+      {
+        "width": 800,
+        "height": 900,
+        "dpr": 1.0000000298023224,
+        "overflow": false
+      },
+      {
+        "width": 800,
+        "height": 900,
+        "dpr": 1.0000000298023224,
+        "overflow": false
+      },
+      {
+        "width": 800,
+        "height": 900,
+        "dpr": 1.0000000298023224,
+        "overflow": false
+      }
+    ],
+    "disabled": {
+      "gradient": "none, none, none",
+      "w": {
+        "enabled": false,
+        "asset": {
+          "id": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+          "version": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+          "file": "assets/wallpapers/wallpaper-1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5.webp",
+          "mime": "image/webp"
+        },
+        "fit": "contain",
+        "positionX": 50,
+        "positionY": 50,
+        "brightness": 1,
+        "blur": 0,
+        "overlay": 0,
+        "updatedAt": 1793241362790
+      }
+    },
+    "final": {
+      "enabled": true,
+      "asset": {
+        "id": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "version": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+        "file": "assets/wallpapers/wallpaper-1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5.webp",
+        "mime": "image/webp"
+      },
+      "fit": "contain",
+      "positionX": 50,
+      "positionY": 50,
+      "brightness": 1,
+      "blur": 0,
+      "overlay": 0,
+      "updatedAt": 1793241365173
+    }
+  },
+  "cache": [
+    {
+      "bytes": 91663,
+      "mime": "image/jpeg",
+      "key": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4:0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4",
+      "hash": "0d409a50c71842772f86c6c928e3ff79796097404d2190de8ee27a5a8fb446e4"
+    },
+    {
+      "bytes": 27730,
+      "mime": "image/webp",
+      "key": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5:1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5",
+      "hash": "1c08d9ebaa75191edcda0f37580623b62fb58ec4e30b1882c5105dcebcc7c0f5"
+    },
+    {
+      "bytes": 5048127,
+      "mime": "image/png",
+      "key": "29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61:29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61",
+      "hash": "29ee9be8400fbf104fe8ba0f0856180e38b562e0014030c59eec6afb61161e61"
+    }
+  ]
+}

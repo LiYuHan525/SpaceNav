@@ -1,8 +1,10 @@
 import type { NavData } from './data.js';
 
 export interface WallpaperRef { id: string; version: string; file: string; mime: 'image/webp' | 'image/png' | 'image/jpeg' }
-export interface WallpaperSettings { enabled: boolean; asset?: WallpaperRef; brightness: number; blur: number; overlay: number; updatedAt: number }
-export const WALLPAPER_DEFAULTS: WallpaperSettings = { enabled: false, brightness: .75, blur: 6, overlay: .3, updatedAt: 0 };
+export type WallpaperFit = 'cover' | 'contain';
+export interface WallpaperDisplaySettings { fit: WallpaperFit; positionX: number; positionY: number }
+export interface WallpaperSettings extends WallpaperDisplaySettings { enabled: boolean; asset?: WallpaperRef; brightness: number; blur: number; overlay: number; updatedAt: number }
+export const WALLPAPER_DEFAULTS: WallpaperSettings = { enabled: false, fit: 'cover', positionX: 50, positionY: 50, brightness: .75, blur: 6, overlay: .3, updatedAt: 0 };
 const object = (v: unknown): Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
 const number = (v: unknown, fallback: number, min: number, max: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : fallback;
 export function wallpaperFile(ref: WallpaperRef): string {
@@ -24,7 +26,7 @@ export function sanitizeWallpaper(value: unknown): WallpaperSettings | undefined
     const candidate = { id: v.id, version: v.version, file: v.file, mime: v.mime } as WallpaperRef;
     try { wallpaperFile(candidate); asset = candidate; } catch { /* Invalid remote paths never reach fetch. */ }
   }
-  return { enabled: raw.enabled === true && !!asset, ...(asset ? { asset } : {}), brightness: number(raw.brightness, .75, .3, 1), blur: number(raw.blur, 6, 0, 24), overlay: number(raw.overlay, .3, 0, .8), updatedAt: number(raw.updatedAt, 0, 0, Number.MAX_SAFE_INTEGER) };
+  return { enabled: raw.enabled === true && !!asset, ...(asset ? { asset } : {}), fit: raw.fit === 'contain' ? 'contain' : 'cover', positionX: number(raw.positionX, 50, 0, 100), positionY: number(raw.positionY, 50, 0, 100), brightness: number(raw.brightness, .75, .3, 1), blur: number(raw.blur, 6, 0, 24), overlay: number(raw.overlay, .3, 0, .8), updatedAt: number(raw.updatedAt, 0, 0, Number.MAX_SAFE_INTEGER) };
 }
 type Prefs = NavData['preferences'];
 type WallpaperPrefs = Pick<Prefs, 'wallpaper' | 'wallpaperPublished' | 'wallpaperDestination'>;
@@ -54,7 +56,7 @@ export function retainWallpaper(current: NavData, incoming: NavData): NavData {
   return { ...incoming, preferences: { ...incoming.preferences, ...(keepCurrent ? { wallpaper: own } : {}), ...(keepPublished ? { wallpaperPublished: safe } : {}), updatedAt: Math.max(current.preferences.updatedAt ?? 0, incoming.preferences.updatedAt ?? 0) } };
 }
 export function updateWallpaper(data: NavData, patch: Partial<Omit<WallpaperSettings, 'updatedAt'>>): NavData {
-  const before = data.preferences.wallpaper ?? WALLPAPER_DEFAULTS;
+  const before = sanitizeWallpaper(data.preferences.wallpaper) ?? WALLPAPER_DEFAULTS;
   const next = sanitizeWallpaper({ ...before, ...patch })!;
   if (JSON.stringify(next) === JSON.stringify(before)) return data;
   next.updatedAt = Math.max(Date.now(), (data.preferences.updatedAt ?? 0) + 1, before.updatedAt + 1);

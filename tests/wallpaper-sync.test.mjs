@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createInitialData } from '../.test-build/model.js';
 import { extractSyncPayload, mergeRemoteIntoLocal, pullWebDav, resolveWebDavUrls, retainNewerDisplay, smartMerge, syncWebDav } from '../.test-build/webdav.js';
-import { wallpaperDestinationKey } from '../.test-build/wallpaperModel.js';
+import { wallpaperDestinationKey, WALLPAPER_DEFAULTS } from '../.test-build/wallpaperModel.js';
 import { downloadWallpaper, syncWallpaperAsset, uploadWallpaper } from '../.test-build/wallpaperSync.js';
 
 const config = { serverUrl: 'https://dav.example.test/SpaceNav/', username: 'user', password: 'password', autoSync: true };
@@ -16,7 +16,7 @@ const asset = character => {
 const oldAsset = asset('1');
 const pendingAsset = asset('2');
 const remoteAsset = asset('3');
-const settings = (ref, updatedAt, patch = {}) => ({ enabled: !!ref, ...(ref ? { asset: ref } : {}), brightness: .75, blur: 6, overlay: .3, updatedAt, ...patch });
+const settings = (ref, updatedAt, patch = {}) => ({ ...WALLPAPER_DEFAULTS, enabled: !!ref, ...(ref ? { asset: ref } : {}), brightness: .75, blur: 6, overlay: .3, updatedAt, ...patch });
 const published = settings(oldAsset, 10);
 const pending = settings(pendingAsset, 20);
 const pendingData = () => {
