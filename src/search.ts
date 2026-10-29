@@ -1,4 +1,7 @@
 import type { Bookmark, BookmarkTag, SearchEngine } from './data.js';
+import { bookmarkSearchKey, buildBookmarkPinyinIndex, getPinyinMatchPriority } from './pinyinIndex.js';
+import type { BookmarkSearchIndex } from './pinyinIndex.js';
+export { buildBookmarkPinyinIndex } from './pinyinIndex.js';
 
 export type SearchScope = 'space' | 'folder';
 
@@ -8,6 +11,7 @@ export interface SearchOptions {
   spaceId: string;
   folderId: string | null;
   tags?: BookmarkTag[];
+  index?: BookmarkSearchIndex;
 }
 
 /**
@@ -50,9 +54,17 @@ export function searchBookmarks(bookmarks: Bookmark[], options: SearchOptions): 
   });
 
   // 2. 匹配与稳定排序（相同优先级保持原有书签顺序）
+  const nameIndex = options.index ?? buildBookmarkPinyinIndex(bookmarks);
   const withPriority = inScope
-    .map((b, index) => ({ b, index, priority: getBookmarkMatchPriority(b, q, options.tags) }))
-    .filter(item => item.priority <= 5);
+    .map((b, index) => {
+      const originalPriority = getBookmarkMatchPriority(b, q, options.tags);
+      const name = nameIndex.get(bookmarkSearchKey(b));
+      // Keep the existing raw-name/URL/Tag priority API; insert pinyin between names and URLs.
+      const priority = originalPriority <= 3 ? originalPriority
+        : (name && getPinyinMatchPriority(name, q)) ?? originalPriority + 6;
+      return { b, index, priority };
+    })
+    .filter(item => item.priority <= 11);
 
   withPriority.sort((a, b) => {
     if (a.priority !== b.priority) {

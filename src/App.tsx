@@ -7,7 +7,7 @@ import type { CSSProperties, DragEvent } from 'react';
 import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode, SearchEngine } from './data';
 import { resolveUrl, THEMES, SEARCH_ENGINES } from './data';
 import type { SearchScope } from './search';
-import { searchBookmarks, resolveDirectUrl, resolveEnterAction } from './search';
+import { searchBookmarks, buildBookmarkPinyinIndex, resolveDirectUrl, resolveEnterAction } from './search';
 import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, removeTag, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, saveTag, updateGroup, updateSpace, updateFolder, validUrl } from './model';
 import { Icon } from './Icon';
 import { DisplaySettings } from './DisplaySettings';
@@ -135,9 +135,15 @@ export default function App() {
   const engineList: SearchEngine[] = currentEngine === 'bing' ? ['bing', 'google'] : ['google', 'bing'];
 
   const directUrl = useMemo(() => resolveDirectUrl(query), [query]);
+  const previousSearchIndex = useRef<ReturnType<typeof buildBookmarkPinyinIndex>>(new Map());
+  const searchIndex = useMemo(() => {
+    const next = buildBookmarkPinyinIndex(bookmarks, previousSearchIndex.current);
+    previousSearchIndex.current = next;
+    return next;
+  }, [bookmarks]);
   const searchResults = useMemo(
-    () => searchBookmarks(bookmarks, { query, scope, spaceId, folderId, tags: data.tags }),
-    [bookmarks, query, scope, spaceId, folderId, data.tags],
+    () => searchBookmarks(bookmarks, { query, scope, spaceId, folderId, tags: data.tags, index: searchIndex }),
+    [bookmarks, query, scope, spaceId, folderId, data.tags, searchIndex],
   );
 
   type SearchNavTarget =

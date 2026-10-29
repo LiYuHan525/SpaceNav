@@ -1,0 +1,104 @@
+{
+  "records": [
+    {
+      "query": "楚雄",
+      "names": [
+        "楚雄平台"
+      ]
+    },
+    {
+      "query": "chuxiong",
+      "names": [
+        "楚雄平台"
+      ]
+    },
+    {
+      "query": "cx",
+      "names": [
+        "楚雄平台",
+        "URL 对照"
+      ]
+    },
+    {
+      "query": "边检",
+      "names": [
+        "珠海边检项目"
+      ]
+    },
+    {
+      "query": "bianjian",
+      "names": [
+        "珠海边检项目"
+      ]
+    },
+    {
+      "query": "bj",
+      "names": [
+        "珠海边检项目",
+        "URL 对照"
+      ]
+    },
+    {
+      "query": "阿克苏",
+      "names": [
+        "新疆阿克苏 K8S"
+      ]
+    },
+    {
+      "query": "akesu",
+      "names": [
+        "新疆阿克苏 K8S"
+      ]
+    },
+    {
+      "query": "aks",
+      "names": [
+        "新疆阿克苏 K8S"
+      ]
+    },
+    {
+      "query": "cdemqx",
+      "names": [
+        "成都 EMQX"
+      ]
+    },
+    {
+      "query": "cq",
+      "names": [
+        "重庆平台"
+      ]
+    },
+    {
+      "query": "cs",
+      "names": [
+        "长沙平台"
+      ]
+    },
+    {
+      "query": "xm",
+      "names": [
+        "厦门平台",
+        "珠海边检项目"
+      ]
+    },
+    {
+      "query": "cl",
+      "names": [
+        "长乐平台"
+      ]
+    },
+    {
+      "query": "测试标签",
+      "names": [
+        "楚雄平台"
+      ]
+    }
+  ],
+  "inFolder": [
+    "珠海边检项目"
+  ],
+  "selectedBefore": "珠海边检项目",
+  "selectedAfter": 0,
+  "opened": "http://127.0.0.1:4314/?focus=true#bookmark-2",
+  "tabs": 1
+}

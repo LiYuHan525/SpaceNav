@@ -1,0 +1,93 @@
+{
+  "runtime": "v24.22.1",
+  "measurement": "Node single process, first build per scale; 50 warm query samples; 50 real search sorting calls timed via temporary Array.sort instrumentation in isolated Node process, not browser/UI",
+  "queries": [
+    "c",
+    "ch",
+    "chu",
+    "chux",
+    "chuxi",
+    "chuxiong",
+    "b",
+    "bi",
+    "bian",
+    "bianj",
+    "bianjian",
+    "bj",
+    "aks",
+    "K8S",
+    "项目"
+  ],
+  "rows": [
+    {
+      "count": 100,
+      "buildMs": 9.741,
+      "queryMedianMs": 0.05069999999999908,
+      "queryMaxMs": 0.39920000000000044,
+      "typingQueries": 15,
+      "typingMs": 1.0031000000000034,
+      "updateMs": 0.10580000000000211,
+      "reused": 99,
+      "unchangedUpdateMs": 0.03100000000000591,
+      "unchangedEntries": 100,
+      "sortMedianMs": 0.0007999999999981355,
+      "sortItems": 61
+    },
+    {
+      "count": 500,
+      "buildMs": 8.697500000000005,
+      "queryMedianMs": 0.15860000000000696,
+      "queryMaxMs": 0.3541000000000025,
+      "typingQueries": 15,
+      "typingMs": 2.584699999999998,
+      "updateMs": 0.17249999999999943,
+      "reused": 499,
+      "unchangedUpdateMs": 0.09299999999998931,
+      "unchangedEntries": 500,
+      "sortMedianMs": 0.002600000000001046,
+      "sortItems": 311
+    },
+    {
+      "count": 1000,
+      "buildMs": 11.568600000000004,
+      "queryMedianMs": 0.3182000000000045,
+      "queryMaxMs": 0.7490999999999985,
+      "typingQueries": 15,
+      "typingMs": 4.866700000000009,
+      "updateMs": 0.2021000000000015,
+      "reused": 999,
+      "unchangedUpdateMs": 0.13820000000001187,
+      "unchangedEntries": 1000,
+      "sortMedianMs": 0.004899999999992133,
+      "sortItems": 625
+    },
+    {
+      "count": 3000,
+      "buildMs": 33.82000000000002,
+      "queryMedianMs": 0.9984000000000037,
+      "queryMaxMs": 1.6537999999999897,
+      "typingQueries": 15,
+      "typingMs": 15.31710000000001,
+      "updateMs": 0.5054000000000087,
+      "reused": 2999,
+      "unchangedUpdateMs": 0.4370000000000118,
+      "unchangedEntries": 3000,
+      "sortMedianMs": 0.0141999999999598,
+      "sortItems": 1875
+    }
+  ],
+  "baseline": [
+    {
+      "file": "index-DyeEkicT.js",
+      "bytes": 322847,
+      "gzip": 98769
+    }
+  ],
+  "dist": [
+    {
+      "file": "index-DChoyLXK.js",
+      "bytes": 627233,
+      "gzip": 240029
+    }
+  ]
+}

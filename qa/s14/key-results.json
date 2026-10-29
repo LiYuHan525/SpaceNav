@@ -1,0 +1,16 @@
+{
+  "stats": {
+    "opened": [
+      "https://www.google.com/search?q=chuxiong",
+      "https://www.google.com/search?q=cx"
+    ],
+    "writes": 0,
+    "requests": 0
+  },
+  "ime": {
+    "prevented": false,
+    "href": "http://127.0.0.1:4314/?focus=true#direct-url"
+  },
+  "slash": "搜索书签",
+  "method": "native Enter/Alt+Enter/slash; only window.open boundary intercepted to avoid external network; IME KeyboardEvent synthetic, not OS composition"
+}
