@@ -33,6 +33,13 @@ function withNavigationLock<T>(work: () => Promise<T>): Promise<T> {
   return result;
 }
 
+/** Short read-only Nav snapshot transaction for local derived-cache commits.
+ * Do not call loadNavigation/transactNavigation inside the callback (same lock).
+ */
+export function withNavigationSnapshot<T>(read: (current: NavData) => Promise<T>): Promise<T> {
+  return withNavigationLock(async () => read(await loadUnlocked()));
+}
+
 export function loadNavigation(): Promise<NavData> {
   return withNavigationLock(loadUnlocked);
 }

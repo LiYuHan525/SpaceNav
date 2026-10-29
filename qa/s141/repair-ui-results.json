@@ -1,0 +1,16 @@
+{
+  "navUnchanged": true,
+  "selectionCleared": true,
+  "repairWrites": 1,
+  "beforeScripts": [
+    "http://127.0.0.1:4315/theme-init.js",
+    "http://127.0.0.1:4315/assets/index-BN7HU9BZ.js"
+  ],
+  "afterScripts": [
+    "http://127.0.0.1:4315/theme-init.js",
+    "http://127.0.0.1:4315/assets/index-BN7HU9BZ.js",
+    "http://127.0.0.1:4315/assets/index-DGLEpTeg.js"
+  ],
+  "cacheEqualAfterRepair": true,
+  "phaseBuild": "index-BN7HU9BZ.js (before final field-order equality hardening)"
+}

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { pinyin } from 'pinyin-pro';
+import * as pureIndex from '../.test-build/pinyinIndex.js';
 
-test('actual search chain never reconverts during input and only converts renamed/new names', () => {
+test('actual search chain never reconverts during input and only converts renamed/new names', async () => {
   let conversions = 0;
   const load = (file, dependencies) => {
     const output = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), { compilerOptions:{ module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2022 } }).outputText;
@@ -12,8 +13,9 @@ test('actual search chain never reconverts during input and only converts rename
     new Function('require','module','exports',output)(name => { assert.ok(name in dependencies,name); return dependencies[name]; },module,module.exports);
     return module.exports;
   };
-  const indexModule = load('pinyinIndex.ts',{'pinyin-pro':{pinyin:(...args)=>{ conversions++; return pinyin(...args); }}});
-  const searchModule = load('search.ts',{'./pinyinIndex.js':indexModule});
+  const indexModule = load('pinyinGenerator.ts',{'./pinyinIndex.js':pureIndex,'pinyin-pro':{pinyin:(...args)=>{ conversions++; return pinyin(...args); }}});
+  await indexModule.loadPinyinModule();
+  const searchModule = load('search.ts',{'./pinyinIndex.js':pureIndex});
   const bookmarks = Array.from({length:100},(_,i)=>({id:`b${i}`,spaceId:'s',folderId:null,name:`珠海边检项目 ${i}`}));
   let index = indexModule.buildBookmarkPinyinIndex(bookmarks);
   assert.equal(conversions,100);

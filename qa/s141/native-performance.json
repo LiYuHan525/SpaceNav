@@ -1,0 +1,105 @@
+{
+  "measurement": "real extension API and fresh tab/module context, seeded namespaced cache; DOM-ready observed in page, first query via native input setter + event; not cold OS/browser process, current folder empty to isolate startup from card rendering",
+  "rows": [
+    {
+      "count": 100,
+      "firstSearchMs": 2.600000023841858,
+      "readsBefore": 1,
+      "readsAfter": 1,
+      "indexWrites": 0,
+      "metrics": {
+        "cacheReads": [
+          {
+            "start": 78,
+            "end": 109.5,
+            "ms": 31.5
+          }
+        ],
+        "readyAt": 77.80000001192093
+      },
+      "matched": 13,
+      "paint": [],
+      "dictionaryParsed": false,
+      "scripts": [
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js"
+      ],
+      "cleanupRemaining": []
+    },
+    {
+      "count": 500,
+      "firstSearchMs": 4.5,
+      "readsBefore": 1,
+      "readsAfter": 1,
+      "indexWrites": 0,
+      "metrics": {
+        "cacheReads": [
+          {
+            "start": 83,
+            "end": 116.39999997615814,
+            "ms": 33.39999997615814
+          }
+        ],
+        "readyAt": 82.79999995231628
+      },
+      "matched": 63,
+      "paint": [],
+      "dictionaryParsed": false,
+      "scripts": [
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js"
+      ],
+      "cleanupRemaining": []
+    },
+    {
+      "count": 1000,
+      "firstSearchMs": 6.5,
+      "readsBefore": 1,
+      "readsAfter": 1,
+      "indexWrites": 0,
+      "metrics": {
+        "cacheReads": [
+          {
+            "start": 124.10000002384186,
+            "end": 134.60000002384186,
+            "ms": 10.5
+          }
+        ],
+        "readyAt": 93.60000002384186
+      },
+      "matched": 125,
+      "paint": [],
+      "dictionaryParsed": false,
+      "scripts": [
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js"
+      ],
+      "cleanupRemaining": []
+    },
+    {
+      "count": 3000,
+      "firstSearchMs": 10.5,
+      "readsBefore": 1,
+      "readsAfter": 1,
+      "indexWrites": 0,
+      "metrics": {
+        "cacheReads": [
+          {
+            "start": 172.60000002384186,
+            "end": 191.60000002384186,
+            "ms": 19
+          }
+        ],
+        "readyAt": 142
+      },
+      "matched": 375,
+      "paint": [],
+      "dictionaryParsed": false,
+      "scripts": [
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+        "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js"
+      ],
+      "cleanupRemaining": []
+    }
+  ]
+}

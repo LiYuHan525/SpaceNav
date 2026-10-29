@@ -1,0 +1,9 @@
+{
+  "indexWrites": 0,
+  "navUnchanged": true,
+  "validEntries": 2,
+  "blockedLoads": 4,
+  "retries": "initial load plus two explicit focus wakes; no self-triggered cache write loop",
+  "main": "index-BF3KQd9m.js",
+  "cleanupRemaining": []
+}

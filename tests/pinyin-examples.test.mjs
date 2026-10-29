@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchBookmarks } from '../.test-build/search.js';
-import { buildBookmarkPinyinIndex } from '../.test-build/pinyinIndex.js';
+import { buildBookmarkPinyinIndex, loadPinyinModule } from '../.test-build/pinyinGenerator.js';
+await loadPinyinModule();
 
 const examples = [
   ['楚雄平台', ['楚雄','chuxiong','chu','chux','cx','cxpt','pingtai','pt']],

@@ -1,4 +1,5 @@
 import { useWallpaper } from './useWallpaper';
+import { usePinyinIndex } from './usePinyinIndex';
 import { WallpaperControls } from './WallpaperControls';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkContextMenu } from './BookmarkContextMenu';
@@ -7,7 +8,7 @@ import type { CSSProperties, DragEvent } from 'react';
 import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode, SearchEngine } from './data';
 import { resolveUrl, THEMES, SEARCH_ENGINES } from './data';
 import type { SearchScope } from './search';
-import { searchBookmarks, buildBookmarkPinyinIndex, resolveDirectUrl, resolveEnterAction } from './search';
+import { searchBookmarks, resolveDirectUrl, resolveEnterAction } from './search';
 import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, removeTag, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, saveTag, updateGroup, updateSpace, updateFolder, validUrl } from './model';
 import { Icon } from './Icon';
 import { DisplaySettings } from './DisplaySettings';
@@ -135,16 +136,15 @@ export default function App() {
   const engineList: SearchEngine[] = currentEngine === 'bing' ? ['bing', 'google'] : ['google', 'bing'];
 
   const directUrl = useMemo(() => resolveDirectUrl(query), [query]);
-  const previousSearchIndex = useRef<ReturnType<typeof buildBookmarkPinyinIndex>>(new Map());
-  const searchIndex = useMemo(() => {
-    const next = buildBookmarkPinyinIndex(bookmarks, previousSearchIndex.current);
-    previousSearchIndex.current = next;
-    return next;
-  }, [bookmarks]);
+  const searchIndex = usePinyinIndex(bookmarks, ready);
   const searchResults = useMemo(
     () => searchBookmarks(bookmarks, { query, scope, spaceId, folderId, tags: data.tags, index: searchIndex }),
     [bookmarks, query, scope, spaceId, folderId, data.tags, searchIndex],
   );
+
+  // Async cache restoration/repair can add or reorder results while the query stays the same.
+  const resultIdentity = searchResults.map(bookmark => JSON.stringify([bookmark.spaceId, bookmark.id])).join('|');
+  useEffect(() => { setSelectedIndex(-1); setHasExplicitSelection(false); }, [resultIdentity]);
 
   type SearchNavTarget =
     | { kind: 'url'; url: string }

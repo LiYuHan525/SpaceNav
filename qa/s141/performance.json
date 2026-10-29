@@ -1,0 +1,193 @@
+{
+  "runtime": "v24.22.1",
+  "measurement": "real compiled maintenance/search logic; in-memory chrome API clone boundary and existing storage transaction; fresh generator instance per scenario; module import code counted, library imported outside timed cases; not native IPC or browser cold-process timing",
+  "libraryImportMs": 22.013299999999987,
+  "rows": [
+    {
+      "count": 100,
+      "migrateMs": 13.361500000000007,
+      "migration": {
+        "imports": 1,
+        "conversions": 100,
+        "conversionMs": 9.260500000000008
+      },
+      "startupMs": 0.7290000000000134,
+      "normal": {
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "reads": 1,
+        "writes": 0,
+        "readBoundaryMs": 0.08699999999998909
+      },
+      "queryMedianMs": 0.04240000000001487,
+      "typingMs": 0.6736999999999966,
+      "queryIo": {
+        "reads": 0,
+        "writes": 0
+      },
+      "repairMs": 1.8819000000000017,
+      "repair": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.06629999999998404
+      },
+      "renameMs": 1.1809000000000083,
+      "rename": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.04759999999998854
+      },
+      "addMs": 1.0967999999999734,
+      "add": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.04219999999997981
+      },
+      "cacheBytes": 20131
+    },
+    {
+      "count": 500,
+      "migrateMs": 10.508600000000001,
+      "migration": {
+        "imports": 1,
+        "conversions": 500,
+        "conversionMs": 6.977699999999857
+      },
+      "startupMs": 1.2158000000000015,
+      "normal": {
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "reads": 1,
+        "writes": 0,
+        "readBoundaryMs": 0.4977999999999838
+      },
+      "queryMedianMs": 0.23109999999996944,
+      "typingMs": 2.5202000000000453,
+      "queryIo": {
+        "reads": 0,
+        "writes": 0
+      },
+      "repairMs": 4.5077,
+      "repair": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.043400000000019645
+      },
+      "renameMs": 4.504599999999982,
+      "rename": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.042899999999974625
+      },
+      "addMs": 4.125,
+      "add": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.04820000000000846
+      },
+      "cacheBytes": 102654
+    },
+    {
+      "count": 1000,
+      "migrateMs": 14.147400000000005,
+      "migration": {
+        "imports": 1,
+        "conversions": 1000,
+        "conversionMs": 8.978800000000035
+      },
+      "startupMs": 2.29970000000003,
+      "normal": {
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "reads": 1,
+        "writes": 0,
+        "readBoundaryMs": 1.1538999999999646
+      },
+      "queryMedianMs": 0.3229999999999791,
+      "typingMs": 4.919500000000028,
+      "queryIo": {
+        "reads": 0,
+        "writes": 0
+      },
+      "repairMs": 8.479299999999967,
+      "repair": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.04939999999999145
+      },
+      "renameMs": 7.7117000000000075,
+      "rename": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.04769999999996344
+      },
+      "addMs": 8.133800000000008,
+      "add": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.05330000000003565
+      },
+      "cacheBytes": 205783
+    },
+    {
+      "count": 3000,
+      "migrateMs": 47.51990000000001,
+      "migration": {
+        "imports": 1,
+        "conversions": 3000,
+        "conversionMs": 30.952000000001078
+      },
+      "startupMs": 9.997900000000016,
+      "normal": {
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "reads": 1,
+        "writes": 0,
+        "readBoundaryMs": 3.302500000000009
+      },
+      "queryMedianMs": 0.9914999999999736,
+      "typingMs": 15.385000000000048,
+      "queryIo": {
+        "reads": 0,
+        "writes": 0
+      },
+      "repairMs": 25.475500000000068,
+      "repair": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.05299999999999727
+      },
+      "renameMs": 22.970000000000027,
+      "rename": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.04989999999997963
+      },
+      "addMs": 24.552299999999946,
+      "add": {
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.05930000000000746
+      },
+      "cacheBytes": 628385
+    }
+  ],
+  "bundles": [
+    {
+      "file": "index-BF3KQd9m.js",
+      "main": true,
+      "bytes": 328942,
+      "gzip": 101122
+    },
+    {
+      "file": "index-DGLEpTeg.js",
+      "main": false,
+      "bytes": 313775,
+      "gzip": 143085
+    }
+  ]
+}

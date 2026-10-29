@@ -1,0 +1,13 @@
+export const prefix='__spacenav_s141_20261029_qa17__';
+export function adapter(fixture,cached){return `if(location.protocol==='chrome-extension:'){
+const prefix=${JSON.stringify(prefix)},local=chrome.storage.local,events=chrome.storage.onChanged;
+const get=local.get.bind(local),set=local.set.bind(local),remove=local.remove.bind(local),writes=new Set();
+let closed=false;window.__s141Writes=[];
+const init=get(prefix+'spaceNavData').then(r=>r[prefix+'spaceNavData']?undefined:set({[prefix+'spaceNavData']:${JSON.stringify(fixture)},[prefix+'spacenav:pinyin-index']:${JSON.stringify(cached)}}));
+local.get=async keys=>{await init;if(closed)return{};const list=typeof keys==='string'?[keys]:Array.isArray(keys)?keys:null;if(!list)throw Error('QA requires explicit keys');const values=await get(list.map(k=>prefix+k));return Object.fromEntries(Object.entries(values).map(([k,v])=>[k.slice(prefix.length),v]));};
+local.set=items=>{const work=(async()=>{await init;if(closed)return;window.__s141Writes.push(Object.keys(items));return set(Object.fromEntries(Object.entries(items).map(([k,v])=>[prefix+k,v])));})();writes.add(work);work.finally(()=>writes.delete(work)).catch(()=>{});return work;};
+local.remove=async keys=>{await init;if(!closed)return remove((typeof keys==='string'?[keys]:keys).map(k=>prefix+k));};local.clear=()=>{throw Error('QA clear forbidden');};
+const add=events.addListener.bind(events),drop=events.removeListener.bind(events),listeners=new Map();events.addListener=fn=>{const wrapped=(changes,area)=>{const scoped=Object.fromEntries(Object.entries(changes).filter(([k])=>k.startsWith(prefix)).map(([k,v])=>[k.slice(prefix.length),v]));if(!closed&&Object.keys(scoped).length)fn(scoped,area);};listeners.set(fn,wrapped);add(wrapped);};events.removeListener=fn=>{drop(listeners.get(fn)||fn);listeners.delete(fn);};
+const originalGet=Storage.prototype.getItem,originalSet=Storage.prototype.setItem;Storage.prototype.getItem=function(k){return originalGet.call(this,k==='spacenav_theme'?prefix+k:k);};Storage.prototype.setItem=function(k,v){return originalSet.call(this,k==='spacenav_theme'?prefix+k:k,v);};
+window.__s141Namespace=prefix;window.__s141Stop=async()=>{closed=true;await init;for(const fn of listeners.values())drop(fn);listeners.clear();await Promise.allSettled([...writes]);};window.__s141Cleanup=async()=>{await window.__s141Stop();const keys=['spaceNavData','spacenav:pinyin-index','spaceNavWebDavConfig','spaceNavSyncStatus','spaceNavLastSyncTime'].map(k=>prefix+k);await remove(keys);localStorage.removeItem(prefix+'spacenav_theme');return Object.keys(await get(keys));};
+}`;}

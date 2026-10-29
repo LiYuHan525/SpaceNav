@@ -1,0 +1,38 @@
+[
+  {
+    "complete": true,
+    "scripts": [
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js"
+    ],
+    "requests": [
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?qa=s141-proof-true",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-D0GBUAtk.css"
+    ],
+    "dictionaryParsed": false,
+    "cacheEntries": 3,
+    "namespace": "__spacenav_s141_20261029_qa17__proof_complete__",
+    "cleanupRemaining": []
+  },
+  {
+    "complete": false,
+    "scripts": [
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-DGLEpTeg.js"
+    ],
+    "requests": [
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/index.html?qa=s141-proof-false",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/theme-init.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-BF3KQd9m.js",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-D0GBUAtk.css",
+      "chrome-extension://ahaccjjplmgpedlnbkleicggonifnppc/assets/index-DGLEpTeg.js"
+    ],
+    "dictionaryParsed": true,
+    "cacheEntries": 3,
+    "namespace": "__spacenav_s141_20261029_qa17__proof_missing__",
+    "cleanupRemaining": []
+  }
+]

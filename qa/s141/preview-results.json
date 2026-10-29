@@ -1,0 +1,121 @@
+{
+  "main": "index-BN7HU9BZ.js",
+  "dictionary": "index-DGLEpTeg.js",
+  "initial": {
+    "cache": {
+      "version": 1,
+      "entries": {
+        "[\"qa141\",\"b-0\"]": {
+          "sourceName": "楚雄平台",
+          "normalizedName": "楚雄平台",
+          "fullPinyin": "chuxiongpingtai",
+          "initials": "cxpt",
+          "syllableOffsets": [
+            0,
+            3,
+            8,
+            12
+          ],
+          "integrity": "ac523907"
+        },
+        "[\"qa141\",\"b-1\"]": {
+          "sourceName": "珠海边检项目",
+          "normalizedName": "珠海边检项目",
+          "fullPinyin": "zhuhaibianjianxiangmu",
+          "initials": "zhbjxm",
+          "syllableOffsets": [
+            0,
+            3,
+            6,
+            10,
+            14,
+            19
+          ],
+          "integrity": "318ce6c0"
+        },
+        "[\"qa141\",\"b-2\"]": {
+          "sourceName": "新疆阿克苏 K8S",
+          "normalizedName": "新疆阿克苏 k8s",
+          "fullPinyin": "xinjiangakesuk8s",
+          "initials": "xjaksk8s",
+          "syllableOffsets": [
+            0,
+            3,
+            8,
+            9,
+            11,
+            13
+          ],
+          "integrity": "36f3a34d"
+        }
+      }
+    },
+    "scripts": [
+      "http://127.0.0.1:4315/theme-init.js",
+      "http://127.0.0.1:4315/assets/index-BN7HU9BZ.js",
+      "http://127.0.0.1:4315/assets/index-DGLEpTeg.js"
+    ]
+  },
+  "restored": {
+    "scripts": [
+      "http://127.0.0.1:4315/theme-init.js",
+      "http://127.0.0.1:4315/assets/index-BN7HU9BZ.js"
+    ],
+    "cache": {
+      "version": 1,
+      "entries": {
+        "[\"qa141\",\"b-0\"]": {
+          "sourceName": "楚雄平台",
+          "normalizedName": "楚雄平台",
+          "fullPinyin": "chuxiongpingtai",
+          "initials": "cxpt",
+          "syllableOffsets": [
+            0,
+            3,
+            8,
+            12
+          ],
+          "integrity": "ac523907"
+        },
+        "[\"qa141\",\"b-1\"]": {
+          "sourceName": "珠海边检项目",
+          "normalizedName": "珠海边检项目",
+          "fullPinyin": "zhuhaibianjianxiangmu",
+          "initials": "zhbjxm",
+          "syllableOffsets": [
+            0,
+            3,
+            6,
+            10,
+            14,
+            19
+          ],
+          "integrity": "318ce6c0"
+        },
+        "[\"qa141\",\"b-2\"]": {
+          "sourceName": "新疆阿克苏 K8S",
+          "normalizedName": "新疆阿克苏 k8s",
+          "fullPinyin": "xinjiangakesuk8s",
+          "initials": "xjaksk8s",
+          "syllableOffsets": [
+            0,
+            3,
+            8,
+            9,
+            11,
+            13
+          ],
+          "integrity": "36f3a34d"
+        }
+      }
+    }
+  },
+  "reopenedScripts": [
+    "http://127.0.0.1:4315/theme-init.js",
+    "http://127.0.0.1:4315/assets/index-BN7HU9BZ.js"
+  ],
+  "extensions": [
+    "laameccjpleogmfhilmffpdbiibgbekf"
+  ],
+  "phaseBuild": "index-BN7HU9BZ.js (before final field-order equality hardening)"
+}

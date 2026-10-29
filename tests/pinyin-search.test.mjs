@@ -4,11 +4,11 @@ import { cmiiBookmarks } from '../.test-build/data.js';
 import { searchBookmarks } from '../.test-build/search.js';
 import {
   bookmarkSearchKey,
-  buildBookmarkPinyinIndex,
   compactPinyinText,
   getPinyinMatchPriority,
-  indexBookmarkName,
 } from '../.test-build/pinyinIndex.js';
+import { buildBookmarkPinyinIndex, indexBookmarkName, loadPinyinModule } from '../.test-build/pinyinGenerator.js';
+await loadPinyinModule();
 import { migrateData } from '../.test-build/model.js';
 import { extractSyncPayload, smartMerge } from '../.test-build/webdav.js';
 

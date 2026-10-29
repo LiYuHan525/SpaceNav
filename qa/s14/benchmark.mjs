@@ -5,7 +5,9 @@ const artifactDir=path.dirname(fileURLToPath(import.meta.url)).replaceAll('\\','
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 const project=path.resolve(artifactDir,'../..').replaceAll('\\','/');
-const {buildBookmarkPinyinIndex,searchBookmarks}=await import(`file:///${project}/.test-build/search.js`);
+const {searchBookmarks}=await import(`file:///${project}/.test-build/search.js`);
+const {buildBookmarkPinyinIndex,loadPinyinModule}=await import(`file:///${project}/.test-build/pinyinGenerator.js`);
+await loadPinyinModule();
 const names=['楚雄平台','珠海边检项目','新疆阿克苏 K8S','成都 EMQX','重庆平台','长沙平台','厦门平台','长乐平台'];
 const queries=['c','ch','chu','chux','chuxi','chuxiong','b','bi','bian','bianj','bianjian','bj','aks','K8S','项目'];
 const rows=[];

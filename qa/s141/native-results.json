@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "namespace": "__spacenav_s141_20261029_qa17__",
+  "startup": [],
+  "reopened": [],
+  "concurrentDifferentNames": true,
+  "rapidRename": "重庆丙",
+  "final": {
+    "cache": {
+      "entries": {
+        "[\"qa141\",\"b-0\"]": {
+          "fullPinyin": "chongqingbing",
+          "initials": "cqb",
+          "integrity": "75bd6681",
+          "normalizedName": "重庆丙",
+          "sourceName": "重庆丙",
+          "syllableOffsets": [
+            0,
+            5,
+            9
+          ]
+        },
+        "[\"qa141\",\"b-1\"]": {
+          "fullPinyin": "changshabianjian",
+          "initials": "csbj",
+          "integrity": "73f68abd",
+          "normalizedName": "长沙边检",
+          "sourceName": "长沙边检",
+          "syllableOffsets": [
+            0,
+            5,
+            8,
+            12
+          ]
+        },
+        "[\"qa141\",\"b-2\"]": {
+          "fullPinyin": "xinjiangakesuk8s",
+          "initials": "xjaksk8s",
+          "integrity": "36f3a34d",
+          "normalizedName": "新疆阿克苏 k8s",
+          "sourceName": "新疆阿克苏 K8S",
+          "syllableOffsets": [
+            0,
+            3,
+            8,
+            9,
+            11,
+            13
+          ]
+        }
+      },
+      "version": 1
+    },
+    "namespace": "__spacenav_s141_20261029_qa17__",
+    "writes": [
+      [
+        "spaceNavData"
+      ],
+      [
+        "spaceNavData"
+      ],
+      [
+        "spacenav:pinyin-index"
+      ],
+      [
+        "spacenav:pinyin-index"
+      ],
+      [
+        "spaceNavData"
+      ],
+      [
+        "spaceNavData"
+      ],
+      [
+        "spacenav:pinyin-index"
+      ],
+      [
+        "spaceNavData"
+      ],
+      [
+        "spacenav:pinyin-index"
+      ],
+      [
+        "spacenav:pinyin-index"
+      ],
+      [
+        "spacenav:pinyin-index"
+      ]
+    ]
+  },
+  "phaseBuild": "index-BN7HU9BZ.js (before final field-order equality hardening)"
+}
