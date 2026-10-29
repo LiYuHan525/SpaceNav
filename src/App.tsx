@@ -292,7 +292,7 @@ export default function App() {
       return;
     }
 
-    const triggerSync = () => {
+    function triggerSync() {
       if (syncInProgressRef.current) {
         syncQueuedRef.current = true;
         return;
@@ -325,7 +325,7 @@ export default function App() {
           });
         }
       });
-    };
+    }
 
     if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
     syncTimerRef.current = window.setTimeout(triggerSync, 2500);
