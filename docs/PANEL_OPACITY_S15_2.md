@@ -10,7 +10,7 @@
 
 ## 配置与旧数据
 
-- `preferences.panelOpacity?: number`，有限数字夹至[.2,1]；非法值、字符串、NaN、Infinity不保留。UI步长5%，范围20%～100%。
+- `preferences.panelOpacity?: number`，有限数字夹至[0,1]；非法值、字符串、NaN、Infinity不保留。UI步长5%，范围0%～100%。
 - `preferences.panelOpacityUpdatedAt?: number`，独立单调修订时间。
 - 新建数据默认 .75。旧数据缺少字段时不补值，保留原主题效果：ocean/graphite无壁纸62%、有壁纸72%；deep-indigo82%；warm-gray100%。旧设置界面显示对应原比例和“沿用主题默认材质 · 推荐75%”。
 - “恢复默认”清除显式值、回到主题原材质，保留清除修订时间，避免同步后旧覆盖复活。相同值/重复恢复默认返回原对象，不更新时间。
@@ -101,3 +101,7 @@ Space/Folder切换、空Folder、Group折叠/展开保留全局值；图标/列�
 产品文件：`src/PanelOpacityControls.tsx`、`src/panelOpacityDraft.ts`、`src/panelOpacity.ts`；最小接入 `src/App.tsx`、`src/data.ts`、`src/model.ts`、`src/webdav.ts`、`src/styles.css`。测试：`tests/panel-opacity.test.mjs`、`tests/panel-opacity-draft.test.mjs`、`tsconfig.test.json`。本报告及 `qa/s152/` 新证据不覆盖S13/S14/S15.1。
 
 未修改主面板高度、侧栏宽、布局/自动列数、卡片透明度、顶部透明度、主题色、Tag色、壁纸参数、书签业务或搜索。完成本阶段独立Git Commit后停止，不继续其他外观功能。ego Space2保留独立预览供后续复用，未操作正式数据。
+
+## 2026-10-30 下限调整
+
+按用户最新要求将主面板背景不透明度下限从20%降至0%，5%步长、75%新用户默认值及旧数据兼容策略不变。滑块与数据清洗共用同一下限；覆盖0%清洗、同步序列化/合并及chrome.storage.local事务读回，确保0不被视为字段缺失。0%仅移除主面板底色，现有玻璃模糊、边框、局部对比度保护和书签卡片保留。历史截图仍为原验收范围，未冒充0%截图。

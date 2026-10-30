@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AppTheme } from './data';
+import { MIN_PANEL_OPACITY } from './panelOpacity';
 import { createPanelOpacityDraft } from './panelOpacityDraft';
 import './WallpaperControls.css';
 
@@ -45,7 +46,7 @@ export function PanelOpacityControls({ value, revision, theme, hasWallpaper, rea
   return <fieldset ref={field} className="wallpaper-controls panel-opacity-controls" onBlur={() => buffer.current!.flush()} onPointerUp={() => buffer.current!.flush()} onKeyUp={() => buffer.current!.flush()}>
     <legend>主面板不透明度</legend>
     <label>背景不透明度 <output htmlFor="panel-opacity">{percent}%</output>
-      <input id="panel-opacity" aria-label="主面板不透明度" type="range" min="20" max="100" step="5" value={percent} onChange={event => buffer.current!.change(Number(event.target.value) / 100)} />
+      <input id="panel-opacity" aria-label="主面板不透明度" type="range" min={MIN_PANEL_OPACITY * 100} max="100" step="5" value={percent} onChange={event => buffer.current!.change(Number(event.target.value) / 100)} />
     </label>
     {draft === undefined && <p className="wallpaper-help">沿用主题默认材质 · 推荐 75%</p>}
     <button type="button" className="display-reset" disabled={draft === undefined} onClick={() => { buffer.current!.change(undefined); buffer.current!.flush(); }}>恢复默认</button>

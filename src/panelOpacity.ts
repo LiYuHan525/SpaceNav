@@ -1,6 +1,6 @@
 import type { NavData } from './data.js';
 
-export const MIN_PANEL_OPACITY = 0.2;
+export const MIN_PANEL_OPACITY = 0;
 export const MAX_PANEL_OPACITY = 1;
 export const DEFAULT_PANEL_OPACITY = 0.75;
 

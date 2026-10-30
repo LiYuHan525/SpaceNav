@@ -38,7 +38,9 @@ test('panel opacity sanitizes optional legacy values without supplying one durin
   assert.equal(sanitizePanelOpacity('0.5'), undefined);
   assert.equal(sanitizePanelOpacity(NaN), undefined);
   assert.equal(sanitizePanelOpacity(Infinity), undefined);
-  assert.equal(sanitizePanelOpacity(-2), 0.2);
+  assert.equal(sanitizePanelOpacity(-2), 0);
+  assert.equal(sanitizePanelOpacity(0.05), 0.05);
+  assert.equal(sanitizePanelOpacity(0), 0);
   assert.equal(sanitizePanelOpacity(0.2), 0.2);
   assert.equal(sanitizePanelOpacity(0.7), 0.7);
   assert.equal(sanitizePanelOpacity(2), 1);
@@ -56,7 +58,7 @@ test('panel opacity sanitizes optional legacy values without supplying one durin
     ...legacy,
     preferences: { ...legacy.preferences, panelOpacity: 0.1, panelOpacityUpdatedAt: 12 },
   });
-  assert.equal(restored.preferences.panelOpacity, 0.2);
+  assert.equal(restored.preferences.panelOpacity, 0.1);
   assert.equal(restored.preferences.panelOpacityUpdatedAt, 12);
   const invalid = migrateData({
     ...legacy,
@@ -96,12 +98,12 @@ test('opacity updates clamp, use a monotonic independent revision, and no-op on 
 });
 
 test('opacity serializes and merges by its own revision without changing theme or display merge policy', () => {
-  const sender = updatePanelOpacity(createInitialData(), 0.64);
+  const sender = updatePanelOpacity(createInitialData(), 0);
   sender.preferences.theme = 'warm-gray';
   sender.preferences.themeUpdatedAt = 10;
   sender.preferences.displayUpdatedAt = 20;
   const payload = extractSyncPayload(sender, 100);
-  assert.equal(payload.preferences.panelOpacity, 0.64);
+  assert.equal(payload.preferences.panelOpacity, 0);
   assert.equal(payload.preferences.panelOpacityUpdatedAt, sender.preferences.panelOpacityUpdatedAt);
   assert.equal(payload.preferences.theme, 'warm-gray');
   assert.equal(payload.preferences.themeUpdatedAt, 10);
@@ -109,11 +111,11 @@ test('opacity serializes and merges by its own revision without changing theme o
 
   const receiver = createInitialData();
   const synced = smartMerge(receiver, payload);
-  assert.equal(synced.preferences.panelOpacity, 0.64);
+  assert.equal(synced.preferences.panelOpacity, 0);
   assert.equal(synced.preferences.panelOpacityUpdatedAt, sender.preferences.panelOpacityUpdatedAt);
   assert.equal(synced.preferences.theme, 'warm-gray');
   assert.equal(synced.preferences.displayUpdatedAt, 20);
-  assert.equal(smartMerge(synced, extractSyncPayload(synced, 200)).preferences.panelOpacity, 0.64);
+  assert.equal(smartMerge(synced, extractSyncPayload(synced, 200)).preferences.panelOpacity, 0);
 });
 
 test('reset syncs as an omitted value with a revision and defeats an older remote setting', () => {
@@ -327,7 +329,7 @@ serialTest('chrome.storage.local transactions persist opacity presets, reset rev
   };
 
   await withGlobals({ chrome, navigator: {} }, async () => {
-    for (const value of [0.2, 0.75, 1]) {
+    for (const value of [0, 0.05, 0.2, 0.75, 1]) {
       await transactNavigation(current => updatePanelOpacity(current, value));
       const reread = await loadNavigation();
       assert.equal(reread.preferences.panelOpacity, value);
@@ -360,5 +362,5 @@ serialTest('chrome.storage.local transactions persist opacity presets, reset rev
     assert.equal(memory.get(STORAGE_KEY).preferences.panelOpacityUpdatedAt, resetRevision);
   });
 
-  assert.equal(writes.length, 4, 'three value updates plus one reset are persisted through chrome.storage.local');
+  assert.equal(writes.length, 6, 'five value updates plus one reset are persisted through chrome.storage.local');
 });
