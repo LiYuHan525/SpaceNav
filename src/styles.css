@@ -2,6 +2,7 @@
   --app-bg-image: none;
   --app-bg-overlay: none;
   --app-bg-blur: 0px;
+  --panel-glass-blur: 8px;
   --app-bg: #171F23;
   --app-bg-gradient: linear-gradient(135deg, #253D40 0%, #17252E 50%, #30484A 100%);
   --app-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
@@ -803,8 +804,8 @@ kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--card-border
   flex: 1;
   min-height: 0;
   background: var(--glass-panel-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: blur(var(--panel-glass-blur, 8px));
+  -webkit-backdrop-filter: blur(var(--panel-glass-blur, 8px));
   border: 1px solid var(--glass-panel-border);
   box-shadow: var(--glass-panel-highlight), var(--glass-panel-shadow);
   border-radius: 14px;
@@ -1624,6 +1625,12 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
   [data-panel-opacity="custom"] .workspace {
     background-color: rgb(from var(--glass-panel-bg) r g b / var(--panel-opacity));
   }
+}
+
+/* Zero glass blur completely disables the workspace backdrop filter layer. */
+[data-panel-glass-blur="0"] .workspace {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Local theme material protects labels/controls on low-alpha wallpaper.

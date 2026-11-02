@@ -4,6 +4,7 @@ import { retainNewerSorts } from './dragSort.js';
 import type { WebDavConfig } from './storage.js';
 import { mergeWallpaperPreferences, retainWallpaper, safePublishedWallpaper, wallpaperDestinationKey } from './wallpaperModel.js';
 import { sanitizePanelOpacity } from './panelOpacity.js';
+import { sanitizeGlassBlur } from './glassBlur.js';
 
 export class WebDavPreconditionError extends Error {
   constructor(message = '远程文件已被其他设备修改，需要重新读取合并。') {
@@ -32,6 +33,8 @@ export interface SyncedNavData {
     themeUpdatedAt?: number;
     panelOpacity?: number;
     panelOpacityUpdatedAt?: number;
+    glassBlur?: number;
+    glassBlurUpdatedAt?: number;
     wallpaper?: WallpaperSettings;
     folderViews: Record<string, FolderView>;
     ungroupedCollapsed?: Record<string, boolean>;
@@ -216,6 +219,48 @@ function mergePanelOpacity(
   return panelOpacityPreferences(winner);
 }
 
+type GlassBlurSyncPreferences = Pick<NavData['preferences'], 'glassBlur' | 'glassBlurUpdatedAt'>;
+
+function finiteBlurRevision(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function glassBlurPreferences(preferences?: Partial<GlassBlurSyncPreferences>): GlassBlurSyncPreferences {
+  const glassBlur = sanitizeGlassBlur(preferences?.glassBlur);
+  const glassBlurUpdatedAt = finiteBlurRevision(preferences?.glassBlurUpdatedAt);
+  return {
+    ...(glassBlur !== undefined ? { glassBlur } : {}),
+    ...(glassBlurUpdatedAt !== undefined ? { glassBlurUpdatedAt } : {}),
+  };
+}
+
+function remoteOmitsGlassBlur(remote?: Partial<GlassBlurSyncPreferences>): boolean {
+  return sanitizeGlassBlur(remote?.glassBlur) === undefined
+    && finiteBlurRevision(remote?.glassBlurUpdatedAt) === undefined;
+}
+
+function shouldRetainLocalGlassBlur(
+  local: Partial<GlassBlurSyncPreferences>,
+  remote?: Partial<GlassBlurSyncPreferences>,
+): boolean {
+  const localRevision = finiteBlurRevision(local.glassBlurUpdatedAt) ?? 0;
+  const remoteRevision = finiteBlurRevision(remote?.glassBlurUpdatedAt) ?? 0;
+  const localHasValueOrReset = local.glassBlur !== undefined || local.glassBlurUpdatedAt !== undefined;
+  return (remoteOmitsGlassBlur(remote) && localHasValueOrReset) || localRevision > remoteRevision;
+}
+
+function mergeGlassBlur(
+  local: NavData['preferences'],
+  remote?: SyncedNavData['preferences'],
+): GlassBlurSyncPreferences {
+  if (remoteOmitsGlassBlur(remote)) return glassBlurPreferences(local);
+  const winner = (finiteBlurRevision(local.glassBlurUpdatedAt) ?? 0)
+    > (finiteBlurRevision(remote?.glassBlurUpdatedAt) ?? 0)
+    ? local
+    : remote ?? local;
+  return glassBlurPreferences(winner);
+}
+
 function folderDisplayTimestamp(value?: FolderView): number {
   return typeof value === 'object' ? value.updatedAt ?? 0 : 0;
 }
@@ -258,6 +303,13 @@ export function retainNewerDisplay(current: NavData, incoming: NavData): NavData
     delete preferences.panelOpacity;
     delete preferences.panelOpacityUpdatedAt;
     Object.assign(preferences, mergePanelOpacity(current.preferences, incoming.preferences));
+    retained = true;
+  }
+  if (shouldRetainLocalGlassBlur(current.preferences, incoming.preferences)) {
+    preferences = { ...preferences };
+    delete preferences.glassBlur;
+    delete preferences.glassBlurUpdatedAt;
+    Object.assign(preferences, mergeGlassBlur(current.preferences, incoming.preferences));
     retained = true;
   }
   if ((current.preferences.displayUpdatedAt ?? 0) > (incoming.preferences.displayUpdatedAt ?? 0)) {
@@ -319,6 +371,7 @@ export function extractSyncPayload(data: NavData, timestamp = Date.now()): Synce
       theme: data.preferences.theme ?? 'ocean-glass',
       ...(data.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: data.preferences.themeUpdatedAt } : {}),
       ...panelOpacityPreferences(data.preferences),
+      ...glassBlurPreferences(data.preferences),
       ...(wallpaper ? { wallpaper } : {}),
       folderViews: { ...data.preferences.folderViews },
       ungroupedCollapsed: { ...(data.preferences.ungroupedCollapsed ?? {}) },
@@ -435,6 +488,7 @@ export function smartMerge(local: NavData, remote: SyncedNavData): NavData {
       network: remote.preferences?.network ?? local.preferences.network,
       ...mergeTheme(local.preferences, remote.preferences),
       ...mergePanelOpacity(local.preferences, remote.preferences),
+      ...mergeGlassBlur(local.preferences, remote.preferences),
       ...mergeWallpaperPreferences(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       ...(local.preferences.searchEngine ? { searchEngine: local.preferences.searchEngine } : {}),
@@ -464,6 +518,7 @@ export function mergeRemoteIntoLocal(local: NavData, remote: SyncedNavData): Nav
       network: remote.preferences?.network ?? local.preferences.network,
       ...mergeTheme(local.preferences, remote.preferences),
       ...mergePanelOpacity(local.preferences, remote.preferences),
+      ...mergeGlassBlur(local.preferences, remote.preferences),
       ...mergeWallpaperPreferences(local.preferences, remote.preferences),
       spaceId: targetSpaceId,
       ...(local.preferences.searchEngine ? { searchEngine: local.preferences.searchEngine } : {}),
@@ -485,6 +540,8 @@ export function reconcileSyncResult(current: NavData, incoming: NavData): NavDat
     && !current.tombstones?.length
     && current.preferences.panelOpacity === undefined
     && current.preferences.panelOpacityUpdatedAt === undefined
+    && current.preferences.glassBlur === undefined
+    && current.preferences.glassBlurUpdatedAt === undefined
   ) {
     return incoming;
   }
@@ -573,6 +630,7 @@ export async function pullWebDav(config: WebDavConfig): Promise<{ data: SyncedNa
         theme: migrated.preferences.theme,
         ...(migrated.preferences.themeUpdatedAt !== undefined ? { themeUpdatedAt: migrated.preferences.themeUpdatedAt } : {}),
         ...panelOpacityPreferences(migrated.preferences),
+        ...glassBlurPreferences(migrated.preferences),
         ...(migrated.preferences.wallpaper ? { wallpaper: migrated.preferences.wallpaper } : {}),
         folderViews: migrated.preferences.folderViews,
         ungroupedCollapsed: migrated.preferences.ungroupedCollapsed,

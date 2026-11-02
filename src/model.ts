@@ -1,5 +1,6 @@
 import { sanitizeWallpaper } from './wallpaperModel.js';
 import { DEFAULT_PANEL_OPACITY, sanitizePanelOpacity } from './panelOpacity.js';
+import { DEFAULT_GLASS_BLUR, sanitizeGlassBlur } from './glassBlur.js';
 import { initialBookmarks, initialFolders, initialSpaces } from './data.js';
 import type { AppTheme, Bookmark, BookmarkTag, DisplayOptions, DisplayOverrides, DisplayPatch, DisplayScope, FolderView, Group, ListColumns, ListDensity, NavData, SearchEngine, Space, Tombstone, View, ViewMode } from './data.js';
 
@@ -48,7 +49,7 @@ export function validUrl(value: string): boolean {
 }
 
 export function createInitialData(): NavData {
-  return migrateData({ version: 1, spaces: initialSpaces, folders: initialFolders, bookmarks: initialBookmarks, preferences: { panelOpacity: DEFAULT_PANEL_OPACITY } });
+  return migrateData({ version: 1, spaces: initialSpaces, folders: initialFolders, bookmarks: initialBookmarks, preferences: { panelOpacity: DEFAULT_PANEL_OPACITY, glassBlur: DEFAULT_GLASS_BLUR } });
 }
 
 export function migrateData(input: unknown): NavData {
@@ -143,6 +144,8 @@ export function migrateData(input: unknown): NavData {
   const theme: AppTheme = themeList.includes(prefs.theme as AppTheme) ? (prefs.theme as AppTheme) : 'ocean-glass';
   const panelOpacity = sanitizePanelOpacity(prefs.panelOpacity);
   const panelOpacityUpdatedAt = timestamp(prefs.panelOpacityUpdatedAt);
+  const glassBlur = sanitizeGlassBlur(prefs.glassBlur);
+  const glassBlurUpdatedAt = timestamp(prefs.glassBlurUpdatedAt);
   const searchEngine = ['google', 'bing'].includes(string(prefs.searchEngine)) ? (prefs.searchEngine as SearchEngine) : undefined;
   const updatedAt = typeof prefs.updatedAt === 'number' && Number.isFinite(prefs.updatedAt) ? prefs.updatedAt : undefined;
   const tombstones: Tombstone[] = Array.isArray(raw.tombstones)
@@ -155,7 +158,7 @@ export function migrateData(input: unknown): NavData {
         }))
         .filter(t => !!t.id && t.deletedAt > Date.now() - 90 * 86400 * 1000)
     : [];
-  return { version: 2, spaces, folders, groups, bookmarks, tags, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', ...(globalDisplay.listColumns !== undefined ? { globalListColumns: globalDisplay.listColumns } : {}), ...(globalDisplay.listDensity !== undefined ? { globalListDensity: globalDisplay.listDensity } : {}), ...(globalDisplay.showUrl !== undefined ? { globalShowUrl: globalDisplay.showUrl } : {}), ...(displayUpdatedAt !== undefined ? { displayUpdatedAt } : {}), ...(panelOpacity !== undefined ? { panelOpacity } : {}), ...(panelOpacityUpdatedAt !== undefined ? { panelOpacityUpdatedAt } : {}), network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, theme, ...(wallpaper ? { wallpaper } : {}), ...(wallpaperPublished ? { wallpaperPublished } : {}), ...(wallpaperDestination ? { wallpaperDestination } : {}), ...(themeUpdatedAt !== undefined ? { themeUpdatedAt } : {}), ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
+  return { version: 2, spaces, folders, groups, bookmarks, tags, ...(tombstones.length ? { tombstones } : {}), preferences: { globalView: prefs.globalView === 'list' ? 'list' : 'grid', ...(globalDisplay.listColumns !== undefined ? { globalListColumns: globalDisplay.listColumns } : {}), ...(globalDisplay.listDensity !== undefined ? { globalListDensity: globalDisplay.listDensity } : {}), ...(globalDisplay.showUrl !== undefined ? { globalShowUrl: globalDisplay.showUrl } : {}), ...(displayUpdatedAt !== undefined ? { displayUpdatedAt } : {}), ...(panelOpacity !== undefined ? { panelOpacity } : {}), ...(panelOpacityUpdatedAt !== undefined ? { panelOpacityUpdatedAt } : {}), ...(glassBlur !== undefined ? { glassBlur } : {}), ...(glassBlurUpdatedAt !== undefined ? { glassBlurUpdatedAt } : {}), network: (prefs.network ?? raw.network) === 'external' ? 'external' : 'internal', spaceId: spaces.some(space => space.id === (prefs.spaceId ?? raw.spaceId)) ? string(prefs.spaceId ?? raw.spaceId) : spaces[0].id, selectedFolders, folderViews, ungroupedCollapsed, theme, ...(wallpaper ? { wallpaper } : {}), ...(wallpaperPublished ? { wallpaperPublished } : {}), ...(wallpaperDestination ? { wallpaperDestination } : {}), ...(themeUpdatedAt !== undefined ? { themeUpdatedAt } : {}), ...(searchEngine ? { searchEngine } : {}), ...(updatedAt !== undefined ? { updatedAt } : {}) } };
 }
 
 export function addTombstones(data: NavData, items: { id: string; type: Tombstone['type'] }[]): Tombstone[] {

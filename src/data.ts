@@ -161,6 +161,8 @@ export interface NavData {
     themeUpdatedAt?: number;
     panelOpacity?: number;
     panelOpacityUpdatedAt?: number;
+    glassBlur?: number;
+    glassBlurUpdatedAt?: number;
     wallpaper?: WallpaperSettings;
     wallpaperPublished?: WallpaperSettings;
     wallpaperDestination?: string;

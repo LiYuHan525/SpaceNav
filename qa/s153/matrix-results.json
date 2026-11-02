@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Opacity 0% + Blur 0px"
+  },
+  {
+    "name": "Opacity 0% + Blur 8px"
+  },
+  {
+    "name": "Opacity 0% + Blur 24px"
+  },
+  {
+    "name": "Opacity 50% + Blur 0px"
+  },
+  {
+    "name": "Opacity 50% + Blur 8px"
+  },
+  {
+    "name": "Opacity 100% + Blur 0px"
+  },
+  {
+    "name": "warm-gray 0% + 0px"
+  },
+  {
+    "name": "graphite-glass 0% + 0px"
+  },
+  {
+    "name": "deep-indigo 30% + 8px"
+  },
+  {
+    "name": "No Wallpaper 50% + 8px"
+  },
+  {
+    "name": "Wallpaper Contain 0% + 0px"
+  },
+  {
+    "name": "Wallpaper blur 12px + Panel blur 0px"
+  }
+]

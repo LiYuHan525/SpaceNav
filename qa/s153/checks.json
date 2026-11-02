@@ -1,0 +1,19 @@
+{
+  "scenarioCount": 12,
+  "allScenariosPassed": true,
+  "uiChecks": {
+    "hasBlurInput": true,
+    "blurMin": "0",
+    "blurMax": "24",
+    "blurStep": "1",
+    "blurValue": "8",
+    "blurOutputText": "8px",
+    "hasOpacityInput": true,
+    "hasResetBtn": true,
+    "resetDisabled": true
+  },
+  "reloadedState": {
+    "cssVar": "",
+    "computedBackdropFilter": "blur(8px)"
+  }
+}
