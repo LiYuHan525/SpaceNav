@@ -85,6 +85,7 @@ export interface WebDavConfig {
   username: string;
   password: string;
   autoSync: boolean;
+  historyEnabled?: boolean;
 }
 
 export interface SyncStatusRecord {

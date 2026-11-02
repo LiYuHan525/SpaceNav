@@ -22,7 +22,18 @@ import {
   resolveWebDavUrls,
   syncWebDav,
   testWebDav,
+  extractSyncPayload,
 } from './webdav.js';
+import {
+  listHistorySnapshots,
+  fetchHistorySnapshot,
+  computeSnapshotDiff,
+  executeRestoreSnapshot,
+  uploadSnapshotToWebDav,
+  type HistoryItemSummary,
+  type HistorySnapshotRecord,
+  type SnapshotDiffPreview,
+} from './historySnapshot.js';
 import './SettingsDialog.css';
 
 export type SettingsTab = 'appearance' | 'display' | 'search' | 'sync';
@@ -108,6 +119,19 @@ export function SettingsDialog({
   const [busy, setBusy] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // History Snapshot State
+  const [historySnapshots, setHistorySnapshots] = useState<HistoryItemSummary[] | null>(null);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const [selectedSnapshot, setSelectedSnapshot] = useState<HistoryItemSummary | null>(null);
+  const [previewRecord, setPreviewRecord] = useState<HistorySnapshotRecord | null>(null);
+  const [previewDiff, setPreviewDiff] = useState<SnapshotDiffPreview | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreFeedback, setRestoreFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -255,6 +279,98 @@ export function SettingsDialog({
       setTestResult({ ok: false, message: msg });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleLoadHistory() {
+    setHistoryError(null);
+    setRestoreFeedback(null);
+    const config = getFormConfig();
+    if (!config.serverUrl || !config.username) {
+      setHistoryError('请先填写并保存 WebDAV 地址与账号信息。');
+      return;
+    }
+
+    setLoadingHistory(true);
+    try {
+      resolveWebDavUrls(config);
+      const items = await listHistorySnapshots(config);
+      setHistorySnapshots(items);
+      if (items.length === 0) {
+        setHistoryError('未在 WebDAV 的 history/ 目录下检测到历史快照。');
+      }
+    } catch (err: unknown) {
+      setHistoryError(err instanceof Error ? err.message : '获取历史快照列表失败');
+    } finally {
+      setLoadingHistory(false);
+    }
+  }
+
+  async function handleManualCreateSnapshot() {
+    setHistoryError(null);
+    setRestoreFeedback(null);
+    const config = getFormConfig();
+    if (!config.serverUrl || !config.username) {
+      setHistoryError('请先填写并保存 WebDAV 地址与账号信息。');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const payload = extractSyncPayload(data, Date.now());
+      const res = await uploadSnapshotToWebDav(config, payload, 'manual');
+      onNotify('已成功创建不可变历史快照备份！');
+      setRestoreFeedback({ ok: true, message: `手动快照创建成功：${res.snapshotId}` });
+      await handleLoadHistory();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '创建快照失败';
+      setHistoryError(msg);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSelectSnapshot(item: HistoryItemSummary) {
+    setSelectedSnapshot(item);
+    setLoadingPreview(true);
+    setPreviewError(null);
+    setPreviewRecord(null);
+    setPreviewDiff(null);
+    setRestoreFeedback(null);
+
+    const config = getFormConfig();
+    try {
+      const record = await fetchHistorySnapshot(config, item.filename);
+      const diff = computeSnapshotDiff(data, record.data);
+      setPreviewRecord(record);
+      setPreviewDiff(diff);
+    } catch (err: unknown) {
+      setPreviewError(err instanceof Error ? err.message : '下载并校验快照失败');
+    } finally {
+      setLoadingPreview(false);
+    }
+  }
+
+  async function handleConfirmRestore() {
+    if (!previewRecord) return;
+    const config = getFormConfig();
+    setRestoring(true);
+    setPreviewError(null);
+    try {
+      const result = await executeRestoreSnapshot(config, data, previewRecord, async (nextData) => {
+        onApplyData(nextData);
+      });
+      const successMsg = `快照恢复成功！已重新确立本地与云端基线。${result.backupSnapshotId ? ` (原数据已灾备归档为: ${result.backupSnapshotId})` : ''}`;
+      setRestoreFeedback({ ok: true, message: successMsg });
+      onNotify('历史快照恢复成功！');
+      setSelectedSnapshot(null);
+      setPreviewRecord(null);
+      setPreviewDiff(null);
+      await handleLoadHistory();
+    } catch (err: unknown) {
+      setPreviewError(err instanceof Error ? err.message : '恢复快照失败');
+    } finally {
+      setRestoring(false);
     }
   }
 
@@ -685,6 +801,184 @@ export function SettingsDialog({
                         从云端下载覆盖本地
                       </button>
                     </div>
+                  </div>
+                )}
+              </div>
+
+              {/* S19: 历史快照与安全灾备恢复 */}
+              <div className="history-snapshot-section">
+                <div className="history-section-header">
+                  <div>
+                    <h4 className="history-title">
+                      <Icon name="history" size={16} /> 历史快照与安全恢复 (灾难备份)
+                    </h4>
+                    <p className="history-subtitle">
+                      在可能覆盖远端的同步前，系统会自动创建不可变历史快照。支持在数据丢失时安全完整恢复。
+                    </p>
+                  </div>
+                  <div className="history-header-actions">
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={handleLoadHistory}
+                      disabled={loadingHistory || busy || restoring}
+                      title="从 WebDAV 查询已有快照"
+                    >
+                      {loadingHistory ? '正在查询…' : '查看历史快照'}
+                    </button>
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={handleManualCreateSnapshot}
+                      disabled={busy || restoring}
+                      title="手动为当前书签数据创建备份"
+                    >
+                      立即创建快照
+                    </button>
+                  </div>
+                </div>
+
+                {restoreFeedback && (
+                  <div className={`webdav-status-badge ${restoreFeedback.ok ? 'status-ok' : 'status-err'}`}>
+                    {restoreFeedback.ok ? '✓ ' : '✕ '} {restoreFeedback.message}
+                  </div>
+                )}
+
+                {historyError && (
+                  <div className="history-error-hint">
+                    {historyError}
+                  </div>
+                )}
+
+                {/* 快照列表 */}
+                {historySnapshots && historySnapshots.length > 0 && (
+                  <div className="history-table-container">
+                    <table className="history-table">
+                      <thead>
+                        <tr>
+                          <th>快照时间</th>
+                          <th>标识符</th>
+                          <th>文件大小</th>
+                          <th>操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {historySnapshots.map(item => (
+                          <tr key={item.filename} className={selectedSnapshot?.filename === item.filename ? 'selected-row' : ''}>
+                            <td className="history-cell-time">{item.createdAt || item.snapshotId}</td>
+                            <td className="history-cell-id" title={item.filename}>{item.snapshotId}</td>
+                            <td className="history-cell-size">{(item.byteSize / 1024).toFixed(1)} KB</td>
+                            <td>
+                              <button
+                                type="button"
+                                className="button button-small"
+                                onClick={() => handleSelectSnapshot(item)}
+                                disabled={loadingPreview || restoring}
+                              >
+                                {selectedSnapshot?.filename === item.filename && loadingPreview ? '加载中…' : '查看差异与恢复'}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* 快照详情与差异预览面板 */}
+                {selectedSnapshot && (
+                  <div className="history-preview-panel">
+                    <div className="preview-header">
+                      <h5>快照差异与安全恢复预览</h5>
+                      <button
+                        type="button"
+                        className="button-link-subtle"
+                        onClick={() => {
+                          setSelectedSnapshot(null);
+                          setPreviewRecord(null);
+                          setPreviewDiff(null);
+                        }}
+                      >
+                        ✕ 关闭预览
+                      </button>
+                    </div>
+
+                    {loadingPreview && <div className="preview-loading">正在下载并验证快照完整性 (SHA-256)…</div>}
+
+                    {previewError && <div className="sync-status-error">{previewError}</div>}
+
+                    {previewRecord && previewDiff && (
+                      <div className="preview-content">
+                        <div className="preview-meta-row">
+                          <span className="badge badge-success">✓ SHA-256 完整性校验通过</span>
+                          <span className="preview-meta-item">快照 ID: <code>{previewRecord.metadata.snapshotId}</code></span>
+                          <span className="preview-meta-item">生成时间: {previewRecord.metadata.createdAt}</span>
+                          {previewRecord.metadata.reason && (
+                            <span className="badge badge-info">{previewRecord.metadata.reason}</span>
+                          )}
+                        </div>
+
+                        <div className="diff-stats-grid">
+                          <div className="diff-stat-card">
+                            <div className="diff-stat-val">{previewDiff.snapshotStats.bookmarks}</div>
+                            <div className="diff-stat-label">快照书签总数 (当前: {previewDiff.currentStats.bookmarks})</div>
+                          </div>
+                          <div className="diff-stat-card">
+                            <div className="diff-stat-val text-green">+{previewDiff.diff.addedBookmarks}</div>
+                            <div className="diff-stat-label">恢复后新增书签</div>
+                          </div>
+                          <div className="diff-stat-card">
+                            <div className="diff-stat-val text-red">-{previewDiff.diff.removedBookmarks}</div>
+                            <div className="diff-stat-label">将被覆盖的书签</div>
+                          </div>
+                          <div className="diff-stat-card">
+                            <div className="diff-stat-val text-blue">{previewDiff.diff.modifiedBookmarks}</div>
+                            <div className="diff-stat-label">内容变更书签</div>
+                          </div>
+                          <div className="diff-stat-card">
+                            <div className="diff-stat-val">{previewDiff.diff.unchangedBookmarks}</div>
+                            <div className="diff-stat-label">完全一致书签</div>
+                          </div>
+                        </div>
+
+                        <div className="preview-entity-stats">
+                          <span>Spaces: {previewDiff.snapshotStats.spaces}</span>
+                          <span>Folders: {previewDiff.snapshotStats.folders}</span>
+                          <span>Groups: {previewDiff.snapshotStats.groups}</span>
+                          <span>Tags: {previewDiff.snapshotStats.tags}</span>
+                          <span>壁纸状态: {previewDiff.wallpaper.hasAsset ? '含自定义壁纸引用' : '无自定义壁纸'}</span>
+                        </div>
+
+                        <div className="restore-confirm-box">
+                          <p className="restore-warning-text">
+                            ⚠️ <strong>安全提示</strong>：恢复操作将使用该快照完整替换当前书签及同步配置。
+                            执行恢复前系统会自动为当前本地数据创建灾备快照。如备份失败，将中止恢复。
+                          </p>
+                          <div className="restore-actions">
+                            <button
+                              type="button"
+                              className="button danger-button"
+                              onClick={handleConfirmRestore}
+                              disabled={restoring}
+                            >
+                              {restoring ? '正在执行安全恢复…' : '确认完整恢复此快照'}
+                            </button>
+                            <button
+                              type="button"
+                              className="button"
+                              onClick={() => {
+                                setSelectedSnapshot(null);
+                                setPreviewRecord(null);
+                                setPreviewDiff(null);
+                              }}
+                              disabled={restoring}
+                            >
+                              取消
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

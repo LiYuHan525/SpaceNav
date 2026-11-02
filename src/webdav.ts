@@ -5,6 +5,7 @@ import type { WebDavConfig } from './storage.js';
 import { mergeWallpaperPreferences, retainWallpaper, safePublishedWallpaper, wallpaperDestinationKey } from './wallpaperModel.js';
 import { sanitizePanelOpacity } from './panelOpacity.js';
 import { sanitizeGlassBlur } from './glassBlur.js';
+import { protectRemoteSnapshotBeforeSync } from './historySnapshot.js';
 
 export class WebDavPreconditionError extends Error {
   constructor(message = '远程文件已被其他设备修改，需要重新读取合并。') {
@@ -689,6 +690,7 @@ export async function syncWebDav(
     mode?: 'auto' | 'push' | 'pull' | 'smart';
     lastSyncTime?: number;
     lastEtag?: string | null;
+    protectSnapshot?: boolean;
   },
 ): Promise<SyncResult> {
   const mode = options?.mode ?? 'auto';
@@ -754,6 +756,16 @@ export async function syncWebDav(
     }
     mergedResult = smartMerge(localData, currentRemote.data);
     const payload = extractSyncPayload(mergedResult, now);
+
+    // S19: Pre-sync protection - ensure current remote state is protected before overwriting
+    const shouldProtect = options?.protectSnapshot ?? config.historyEnabled ?? (typeof chrome !== 'undefined' && !!chrome?.storage?.local);
+    if (shouldProtect) {
+      try {
+        await protectRemoteSnapshotBeforeSync(config, currentRemote.data);
+      } catch (err) {
+        throw new Error(`同步前保护远程历史快照失败: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
 
     try {
       finalEtag = await pushWebDav(config, payload, currentRemote.etag);

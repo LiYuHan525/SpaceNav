@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-11-02T08:22:39.232Z",
+  "tests": [
+    {
+      "step": "01_settings_sync_tab",
+      "ok": true,
+      "screenshot": "01-settings-sync-tab.png"
+    },
+    {
+      "step": "02_history_snapshots_list",
+      "ok": true,
+      "screenshot": "02-history-snapshots-list.png"
+    },
+    {
+      "step": "03_snapshot_diff_preview",
+      "ok": true,
+      "screenshot": "03-snapshot-diff-preview.png"
+    },
+    {
+      "step": "04_preview_cancel",
+      "ok": true,
+      "screenshot": "04-after-preview-cancel.png"
+    },
+    {
+      "step": "05_manual_snapshot_created",
+      "ok": true,
+      "screenshot": "05-manual-snapshot-created.png"
+    },
+    {
+      "step": "06_snapshot_restored_success",
+      "ok": true,
+      "screenshot": "06-snapshot-restored-success.png"
+    }
+  ]
+}
