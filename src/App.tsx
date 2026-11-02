@@ -1,22 +1,19 @@
 import { useWallpaper } from './useWallpaper';
 import { usePinyinIndex } from './usePinyinIndex';
-import { WallpaperControls } from './WallpaperControls';
-import { PanelOpacityControls } from './PanelOpacityControls';
 import { updatePanelOpacity } from './panelOpacity';
-import { GlassBlurControls } from './GlassBlurControls';
 import { updateGlassBlur } from './glassBlur';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkContextMenu } from './BookmarkContextMenu';
 import type { BookmarkAction } from './BookmarkContextMenu';
 import type { CSSProperties, DragEvent } from 'react';
 import type { Bookmark, DisplayPatch, DisplayScope, Group, NavData, ViewMode, SearchEngine } from './data';
-import { resolveUrl, THEMES, SEARCH_ENGINES } from './data';
+import { resolveUrl, SEARCH_ENGINES } from './data';
 import type { SearchScope } from './search';
 import { searchBookmarks, resolveDirectUrl, resolveEnterAction } from './search';
-import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, removeTag, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay, updateDisplay, saveBookmark, saveTag, updateGroup, updateSpace, updateFolder, validUrl } from './model';
+import { addGroup, deleteGroup, deleteSpace, deleteFolder, duplicateBookmark, folderKey, moveBookmark, removeBookmark, removeTag, reorderGroup, reorderSpace, reorderFolder, restoreBookmark, getDisplayOverrides, resolveDisplay, updateDisplay, saveBookmark, saveTag, updateGroup, updateSpace, updateFolder, validUrl } from './model';
 import { Icon } from './Icon';
-import { DisplaySettings } from './DisplaySettings';
-import { DisplaySettingsPopover } from './DisplaySettingsPopover';
+import { SettingsDialog } from './SettingsDialog';
+import type { SettingsTab } from './SettingsDialog';
 import { NavigationDialog } from './NavigationDialog';
 import type { Editor } from './NavigationDialog';
 import { WebDavDialog } from './WebDavDialog';
@@ -43,7 +40,6 @@ function startDrag(event: DragEvent, item: DragItem) {
   event.dataTransfer.setData(DRAG_TYPE, JSON.stringify(item));
   event.dataTransfer.effectAllowed = 'move';
 }
-type DisplayMenuScope = Extract<DisplayScope, { kind: 'folder' | 'group' }>;
 const sortOrder = <T extends { order?: number }>(items: T[]) => [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 const SiteIcon = memo(function SiteIcon({ bookmark, url }: { bookmark: Bookmark; url?: string }) {
@@ -110,19 +106,23 @@ export default function App() {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [hasExplicitSelection, setHasExplicitSelection] = useState(false);
   const activeSpaceRef = useRef<HTMLButtonElement>(null);
-  const settingsRef = useRef<HTMLDetailsElement>(null);
-  const [displayMenu, setDisplayMenu] = useState<{ scope: DisplayMenuScope; anchor: HTMLElement } | null>(null);
-  const displayAnchor = useRef<HTMLElement | null>(null);
-  const closeDisplayMenu = useCallback((restoreFocus = true) => {
-    setDisplayMenu(null);
-    if (restoreFocus) displayAnchor.current?.focus({ preventScroll: true });
-  }, []);
+  const [settingsConfig, setSettingsConfig] = useState<{
+    tab: SettingsTab;
+    displayScope?: DisplayScope;
+    groupId?: string | null;
+  } | null>(null);
+
+  const openSettings = useCallback((tab: SettingsTab = 'appearance', displayScope?: DisplayScope, groupId?: string | null) => {
+    closeBookmarkMenu();
+    setManage(null);
+    setSettingsConfig({ tab, displayScope, groupId });
+  }, [closeBookmarkMenu]);
+
   const folderId = selectedFolders[spaceId] ?? null;
   const space = spaces.find(item => item.id === spaceId) ?? spaces[0];
   const currentFolders = folders.filter(item => item.spaceId === spaceId);
   const folderName = currentFolders.find(item => item.id === folderId)?.name ?? '未分类';
   const key = folderKey(spaceId, folderId);
-  const globalDisplay = resolveGlobalDisplay(data);
   const folderDisplay = resolveDisplay(data, spaceId, folderId);
   const view = folderDisplay.view;
   const searching = query.trim().length > 0;
@@ -132,11 +132,6 @@ export default function App() {
   const ungrouped = useMemo(() => currentFolderBookmarks.filter(item => !item.groupId), [currentFolderBookmarks]);
   const menuBookmark = bookmarks.find(item => item.id === bookmarkMenu?.id);
   const menuUrl = menuBookmark ? resolveUrl(menuBookmark, network) : undefined;
-  const displayScope = displayMenu?.scope;
-  const displayGroup = displayScope?.kind === 'group' ? groups.find(group => group.id === displayScope.groupId) : undefined;
-  const displayLabel = displayScope?.kind === 'group' ? `分组 · ${displayGroup?.name ?? ''}` : `文件夹 · ${folders.find(folder => folder.id === displayScope?.folderId)?.name ?? '未分类'}`;
-  useEffect(() => { setDisplayMenu(null); }, [spaceId, folderId, editor, showWebDav]);
-  useEffect(() => { if (displayScope?.kind === 'group' && !displayGroup) setDisplayMenu(null); }, [displayScope, displayGroup]);
 
   const currentEngine: SearchEngine = preferences.searchEngine ?? 'google';
   const engineList: SearchEngine[] = currentEngine === 'bing' ? ['bing', 'google'] : ['google', 'bing'];
@@ -463,7 +458,7 @@ export default function App() {
         target.matches('a, button, summary') &&
         !target.matches('.space-pill, .folder-item')
       );
-      const hasModal = !!(editor || showWebDav || manage || bookmarkMenu);
+      const hasModal = !!(editor || showWebDav || settingsConfig || manage || bookmarkMenu);
       const canFocusSearch = !isInput && !isInteractive && !hasModal;
 
       if (canFocusSearch && !event.isComposing) {
@@ -528,11 +523,6 @@ export default function App() {
   }
   function changeDisplay(scope: DisplayScope, patch: DisplayPatch) { change(value => updateDisplay(value, scope, patch)); }
   function setFolderView(mode: ViewMode) { changeDisplay({ kind: 'folder', spaceId, folderId }, { view: mode }); }
-  function openDisplayMenu(scope: DisplayMenuScope, anchor: HTMLElement) {
-    if (displayMenu?.anchor === anchor) { closeDisplayMenu(); return; }
-    displayAnchor.current = anchor;
-    closeBookmarkMenu(); setManage(null); setDisplayMenu({ scope, anchor });
-  }
   function openManage(event: React.MouseEvent | React.KeyboardEvent, kind: 'space' | 'folder', id: string) {
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
@@ -584,7 +574,7 @@ export default function App() {
   }
 
   function beginSortDrag(event: DragEvent, item: SortDrag) {
-    setDisplayMenu(null);
+    setSettingsConfig(null);
     event.stopPropagation(); event.dataTransfer.clearData(); startDrag(event, item);
     sortDragRef.current = item; setSortDrag(item); setSortTarget(null);
     if (item.type === 'bookmark') suppressedBookmarkClick.current = { id: item.id, until: Infinity };
@@ -742,7 +732,7 @@ export default function App() {
         </button>
         <div className="group-actions">{group && <button className="group-drag" draggable title="拖动分组排序" aria-label={`拖动分组 ${group.name}`} onDragStart={event => beginSortDrag(event, { type: 'group', id: group.id })} onDragEnd={endSortDrag}>⠿</button>}{group && <button className="icon-button" aria-label={`在 ${group?.name ?? '未分组'} 添加书签`} title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: group?.id ?? null })}><Icon name="plus" size={16} /></button>}
           {group && <details onKeyDown={closeOnEscape}><summary className="group-menu-trigger" title="分组操作" aria-label={`${group.name} 分组操作`}>⋯</summary><div className="action-menu group-action-menu">
-            <button onClick={event => { const anchor = event.currentTarget.closest('details')!.querySelector<HTMLElement>('summary')!; closeMenu(event); openDisplayMenu({ kind: 'group', spaceId, folderId, groupId: group.id }, anchor); }}>展示设置…</button>
+            <button onClick={event => { closeMenu(event); openSettings('display', { kind: 'group', spaceId, folderId, groupId: group.id }, group.id); }}>展示设置…</button>
             <button onClick={event => { closeMenu(event); setEditor({ kind: 'group', groupId: group.id }); }}>重命名</button>
             <button disabled={currentGroups[0]?.id === group.id} onClick={event => { closeMenu(event); moveGroupBy(group, -1); }}>上移</button>
             <button disabled={currentGroups[currentGroups.length - 1]?.id === group.id} onClick={event => { closeMenu(event); moveGroupBy(group, 1); }}>下移</button>
@@ -993,51 +983,7 @@ export default function App() {
           </div>
         )}
       </div>
-      <div className="top-tools"><div className="network-control" role="group" aria-label="网络模式"><button aria-label="内网" title="内网" aria-pressed={network === 'internal'} onClick={() => setPreference({ network: 'internal' })}>内</button><button aria-label="外网" title="外网" aria-pressed={network === 'external'} onClick={() => setPreference({ network: 'external' })}>外</button></div><button type="button" className="sync-tool-button" title="WebDAV 云同步" aria-label="WebDAV 云同步" onClick={() => setShowWebDav(true)}><Icon name="cloud" size={16} /></button><details ref={settingsRef} className="settings-info" onKeyDown={closeOnEscape}><summary aria-label="设置" title="设置"><Icon name="settings" /></summary><div className="settings-panel">
-        <strong>外观与主题</strong>
-        <div className="theme-options-grid" role="radiogroup" aria-label="主题选择">
-          {THEMES.map(t => (
-            <button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={theme === t.id}
-              className={`theme-option-card ${theme === t.id ? 'active' : ''}`}
-              onClick={() => { const updatedAt = Math.max(Date.now(), (preferences.updatedAt ?? 0) + 1, (preferences.themeUpdatedAt ?? 0) + 1); setPreference({ theme: t.id, themeUpdatedAt: updatedAt, updatedAt }); }}
-              title={t.name}
-            >
-              <div className="theme-preview-palette" style={{ background: t.previewBg }}>
-                <span className="palette-dot" style={{ background: t.primaryColor }} />
-                <span className="palette-dot" style={{ background: t.accentColor }} />
-              </div>
-              <span className="theme-name">{t.name}</span>
-            </button>
-          ))}
-        </div>
-        <PanelOpacityControls value={preferences.panelOpacity} revision={preferences.panelOpacityUpdatedAt} theme={theme} hasWallpaper={wallpaper.settings.enabled && !!wallpaper.settings.asset} ready={ready} onCommit={commitPanelOpacity} />
-        <GlassBlurControls value={preferences.glassBlur} revision={preferences.glassBlurUpdatedAt} ready={ready} onCommit={commitGlassBlur} />
-        <strong>默认搜索引擎</strong>
-        <div className="search-engine-options-grid" role="radiogroup" aria-label="默认搜索引擎">
-          {(['google', 'bing'] as const).map(engId => (
-            <button
-              key={engId}
-              type="button"
-              role="radio"
-              aria-checked={currentEngine === engId}
-              className={`search-engine-card ${currentEngine === engId ? 'active' : ''}`}
-              onClick={() => setPreference({ searchEngine: engId, updatedAt: Date.now() })}
-              title={`设为默认搜索引擎：${SEARCH_ENGINES[engId].name}`}
-            >
-              <span className="search-engine-badge" data-engine={engId}>{engId === 'google' ? 'G' : 'b'}</span>
-              <span className="search-engine-name">{SEARCH_ENGINES[engId].name}</span>
-            </button>
-          ))}
-        </div>
-        <WallpaperControls settings={wallpaper.settings} status={wallpaper.status} onUpload={wallpaper.upload} onChange={wallpaper.change} onCommit={wallpaper.flushDisplay} />
-        <strong>默认展示设置</strong>
-        <DisplaySettings label="全局默认" overrides={globalDisplay} effective={globalDisplay} onChange={patch => changeDisplay({ kind: 'global' }, patch)} />
-        <DisplaySettings label={`Space · ${space.name}`} overrides={getDisplayOverrides(space)} effective={resolveSpaceDisplay(data, spaceId)} inherited={globalDisplay} inheritLabel="全局" onChange={patch => changeDisplay({ kind: 'space', spaceId }, patch)} />
-        <button type="button" className="webdav-open-button" onClick={event => { closeMenu(event); setShowWebDav(true); }}><Icon name="cloud" size={14} /> WebDAV 云同步设置</button></div></details></div>
+      <div className="top-tools"><div className="network-control" role="group" aria-label="网络模式"><button aria-label="内网" title="内网" aria-pressed={network === 'internal'} onClick={() => setPreference({ network: 'internal' })}>内</button><button aria-label="外网" title="外网" aria-pressed={network === 'external'} onClick={() => setPreference({ network: 'external' })}>外</button></div><button type="button" className="sync-tool-button" title="WebDAV 云同步" aria-label="WebDAV 云同步" onClick={() => openSettings('sync')}><Icon name="cloud" size={16} /></button><button type="button" className="settings-tool-button" title="设置" aria-label="设置" onClick={() => openSettings('appearance')}><Icon name="settings" size={18} /></button></div>
     </div></header>
     {storageError && <div className="storage-error" role="alert">{storageError}<button onClick={retry}>重试保存</button><button onClick={() => { if (window.confirm('放弃本页所有尚未保存的修改并重新读取本地数据？已保存的数据不会删除。')) { discardPending(); setUndo(null); setNotice(''); setEditor(null); } }}>放弃未保存更改</button></div>}
     <main className="workspace">
@@ -1045,18 +991,13 @@ export default function App() {
         const dragged = readDrag(event); if (dragged?.type === 'folder' && folder.id) { event.preventDefault(); change(value => reorderFolder(value, dragged.id, folder.id!)); return; } if (dragged?.type === 'bookmark' || dragged?.type === 'group') { event.preventDefault(); endSortDrag(); }
       }}><Icon name={folder.id === null ? 'bookmark' : 'folder'} /><span>{folder.name}</span><small>{spaceBookmarks.filter(item => item.folderId === folder.id).length}</small></button>)}</nav><button className="new-folder" onClick={() => setEditor({ kind: 'folder' })}><Icon name="plus" size={18} />新建文件夹</button></aside>
       <section className="content" aria-labelledby="content-title"><h1 id="content-title" className="sr-only">{folderName}</h1>
-        <div className="content-heading"><div className="view-control" role="group" aria-label="展示模式"><button aria-label="图标视图" title="文件夹使用图标视图" aria-pressed={view === 'grid'} onClick={() => setFolderView('grid')}><Icon name="grid" size={16} /></button><button aria-label="列表视图" title="文件夹使用列表视图" aria-pressed={view === 'list'} onClick={() => setFolderView('list')}><Icon name="list" size={18} /></button><button aria-label="文件夹展示设置" title="展示设置" aria-haspopup="dialog" aria-expanded={displayMenu?.scope.kind === 'folder'} onClick={event => openDisplayMenu({ kind: 'folder', spaceId, folderId }, event.currentTarget)}><Icon name="sliders" size={17} /></button></div><div className="navigation-actions"><button className="new-group-button" onClick={() => setEditor({ kind: 'group' })}><Icon name="plus" size={14} />新建分组</button><button className="button add-bookmark" aria-label="添加书签" title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}><Icon name="plus" size={18} />添加书签</button></div></div>
+        <div className="content-heading"><div className="view-control" role="group" aria-label="展示模式"><button aria-label="图标视图" title="文件夹使用图标视图" aria-pressed={view === 'grid'} onClick={() => setFolderView('grid')}><Icon name="grid" size={16} /></button><button aria-label="列表视图" title="文件夹使用列表视图" aria-pressed={view === 'list'} onClick={() => setFolderView('list')}><Icon name="list" size={18} /></button><button aria-label="文件夹展示设置" title="展示设置" aria-haspopup="dialog" aria-expanded={settingsConfig?.tab === 'display' && settingsConfig.displayScope?.kind === 'folder'} onClick={() => openSettings('display', { kind: 'folder', spaceId, folderId })}><Icon name="sliders" size={17} /></button></div><div className="navigation-actions"><button className="new-group-button" onClick={() => setEditor({ kind: 'group' })}><Icon name="plus" size={14} />新建分组</button><button className="button add-bookmark" aria-label="添加书签" title="添加书签" onClick={() => setEditor({ kind: 'bookmark', groupId: null })}><Icon name="plus" size={18} />添加书签</button></div></div>
         <div className="bookmark-scroll">
           {renderedBookmarkGroups}
         </div>
       </section>
     </main>
     <div className={`toast ${notice ? 'visible' : ''}`} role="status" aria-live="polite">{notice}{undo && <button ref={undoButton} onClick={() => { if (change(value => { const deletedAt = (value as NavData & { tombstones?: { id: string; deletedAt: number }[] }).tombstones?.find(item => item.id === undo.id)?.deletedAt ?? 0; return restoreBookmark(value, { ...undo, updatedAt: Math.max(Date.now(), deletedAt + 1) }); })) { setUndo(null); setNotice('已撤销删除'); } }}>撤销</button>}</div>
-    {displayMenu && displayScope && <DisplaySettingsPopover anchor={displayMenu.anchor} label={displayLabel}
-      overrides={getDisplayOverrides(displayScope.kind === 'group' ? displayGroup : preferences.folderViews[folderKey(displayScope.spaceId, displayScope.folderId)])}
-      effective={resolveDisplay(data, displayScope.spaceId, displayScope.folderId, displayScope.kind === 'group' ? displayScope.groupId : undefined)}
-      inherited={displayScope.kind === 'group' ? resolveDisplay(data, displayScope.spaceId, displayScope.folderId) : resolveSpaceDisplay(data, displayScope.spaceId)}
-      inheritLabel={displayScope.kind === 'group' ? '文件夹' : 'Space'} onChange={patch => changeDisplay(displayScope, patch)} onClose={closeDisplayMenu} />}
     {bookmarkMenu && menuBookmark && <BookmarkContextMenu key={bookmarkMenu.id} x={bookmarkMenu.x} y={bookmarkMenu.y} name={menuBookmark.name} hasUrl={!!menuUrl && validUrl(menuUrl)} onAction={action => { void bookmarkAction(action, bookmarkMenu.id); }} onClose={closeBookmarkMenu} />}
     {manage && <div className="management-backdrop" onClick={() => setManage(null)} onKeyDown={event => { if (event.key === 'Escape') setManage(null); }}><div className="action-menu management-menu" style={{ left: manage.x, top: manage.y }} role="menu" aria-label={manage.kind === 'space' ? 'Space 操作' : '文件夹操作'}>
       <button autoFocus onClick={() => { setEditor(manage.kind === 'space' ? { kind: 'space', spaceId: manage.id } : { kind: 'folder', folderId: manage.id }); }}>编辑</button>
@@ -1070,6 +1011,35 @@ export default function App() {
       <button className="danger-text" onClick={() => setEditor(manage.kind === 'space' ? { kind: 'deleteSpace', spaceId: manage.id } : { kind: 'deleteFolder', folderId: manage.id })}>删除</button>
     </div></div>}
     {editor && <NavigationDialog editor={editor} data={data} spaceId={spaceId} folderId={folderId} onClose={() => setEditor(null)} onSave={saveDialog} onSaveTag={tag => setData(prev => saveTag(prev, tag))} onDeleteTag={tagId => { setData(prev => removeTag(prev, tagId)); setNotice('标签已删除'); }} />}
+    {settingsConfig && (
+      <SettingsDialog
+        initialTab={settingsConfig.tab}
+        initialDisplayScope={settingsConfig.displayScope}
+        groupId={settingsConfig.groupId}
+        data={data}
+        spaceId={spaceId}
+        folderId={folderId}
+        theme={theme}
+        wallpaper={wallpaper}
+        panelOpacity={preferences.panelOpacity}
+        panelOpacityRevision={preferences.panelOpacityUpdatedAt}
+        glassBlur={preferences.glassBlur}
+        glassBlurRevision={preferences.glassBlurUpdatedAt}
+        ready={ready}
+        onThemeChange={nextTheme => {
+          const updatedAt = Math.max(Date.now(), (preferences.updatedAt ?? 0) + 1, (preferences.themeUpdatedAt ?? 0) + 1);
+          setPreference({ theme: nextTheme, themeUpdatedAt: updatedAt, updatedAt });
+        }}
+        onCommitPanelOpacity={commitPanelOpacity}
+        onCommitGlassBlur={commitGlassBlur}
+        onSearchEngineChange={engId => setPreference({ searchEngine: engId, updatedAt: Date.now() })}
+        onDisplayChange={changeDisplay}
+        onApplyData={updated => setData(current => reconcileSyncResult(current, updated))}
+        onWallpaperSync={(config, snapshot, forcePublish = true) => wallpaper.requestSync(config, forcePublish, snapshot)}
+        onNotify={msg => setNotice(msg)}
+        onClose={() => setSettingsConfig(null)}
+      />
+    )}
     {showWebDav && <WebDavDialog onWallpaperSync={(config, snapshot, forcePublish = true) => wallpaper.requestSync(config, forcePublish, snapshot)} data={data} onClose={() => setShowWebDav(false)} onApplyData={updated => setData(current => reconcileSyncResult(current, updated))} onNotify={msg => setNotice(msg)} />}
   </div>;
 }

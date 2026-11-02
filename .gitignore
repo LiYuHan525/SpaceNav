@@ -3,3 +3,5 @@ dist/
 *.local
 .npm-cache/
 .test-build/
+.chrome-user-data/
+qa/**/.chrome-user-data/

@@ -1350,8 +1350,9 @@ dialog input:focus { outline: 2px solid var(--accent-color); outline-offset: 1px
 .webdav-status-badge.status-ok { background: var(--status-success-bg); color: var(--status-success); border: 1px solid var(--status-success-border); }
 .webdav-status-badge.status-err { background: var(--status-error-bg); color: var(--status-error); border: 1px solid var(--status-error-border); }
 .webdav-actions-bar .button { font-size: 12px; padding: 7px 12px; }
-.top-tools .sync-tool-button { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--top-area-border); color: var(--top-area-text); display: grid; place-items: center; background: var(--space-pill-bg); cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
-.top-tools .sync-tool-button:hover { background: var(--space-pill-hover); color: var(--accent-color); }
+.top-tools .sync-tool-button, .top-tools .settings-tool-button { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--top-area-border); color: var(--top-area-text); display: grid; place-items: center; background: var(--space-pill-bg); cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+.top-tools .sync-tool-button:hover, .top-tools .settings-tool-button:hover { background: var(--space-pill-hover); color: var(--accent-color); }
+.top-tools .settings-tool-button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 .settings-panel .webdav-open-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 14px; padding: 8px; font-size: 12px; background: var(--button-default-bg); color: var(--accent-color); border: 1px solid var(--button-default-border); border-radius: 6px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
 .settings-panel .webdav-open-button:hover { background: var(--item-hover-bg); border-color: var(--accent-color); }
 .sync-status-panel { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 12px; color: var(--text-secondary); }

@@ -1,0 +1,426 @@
+/* SpaceNav S16 - Settings Center Styles */
+
+.settings-dialog {
+  border: 1px solid var(--dialog-border);
+  border-radius: 16px;
+  padding: 0;
+  width: min(860px, calc(100vw - 32px));
+  height: min(680px, calc(100dvh - 48px));
+  max-width: 100vw;
+  max-height: calc(100dvh - 32px);
+  background: var(--dialog-surface, var(--dialog-bg));
+  backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  -webkit-backdrop-filter: var(--dropdown-blur, blur(28px) saturate(140%));
+  color: var(--text-primary);
+  box-shadow: var(--dialog-highlight, none), var(--dialog-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.settings-dialog::backdrop {
+  background: var(--dialog-backdrop);
+}
+
+/* Header */
+.settings-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--card-border);
+  flex-shrink: 0;
+}
+
+.settings-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.settings-dialog-title .settings-title-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-color);
+  background: var(--space-pill-bg);
+  border: 1px solid var(--card-border);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.settings-dialog-close {
+  background: none;
+  border: 0;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.settings-dialog-close:hover {
+  background: var(--item-hover-bg);
+  color: var(--text-primary);
+}
+
+.settings-dialog-close:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+/* Body: Sidebar + Main Content */
+.settings-dialog-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Sidebar Navigation */
+.settings-sidebar-nav {
+  width: 190px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--card-border);
+  background: var(--sidebar-bg, transparent);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.settings-nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.settings-nav-tab:hover {
+  background: var(--item-hover-bg);
+  color: var(--text-primary);
+}
+
+.settings-nav-tab.active {
+  background: var(--item-active-bg, var(--space-pill-bg));
+  border-color: var(--card-border);
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.settings-nav-tab:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -1px;
+}
+
+.settings-nav-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.settings-nav-tab.active .settings-nav-icon {
+  opacity: 1;
+}
+
+/* Content Area */
+.settings-content-area {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 28px 32px;
+}
+
+/* Sections */
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-section-header {
+  margin-bottom: 12px;
+}
+
+.settings-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-section-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Appearance Tab Specifics */
+.settings-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.settings-material-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Display Tab Scope Switcher */
+.display-scope-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 9px;
+  margin-bottom: 16px;
+}
+
+.display-scope-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.display-scope-btn:hover {
+  color: var(--text-primary);
+  background: var(--item-hover-bg);
+}
+
+.display-scope-btn.active {
+  background: var(--button-default-bg);
+  color: var(--accent-color);
+  border-color: var(--button-default-border);
+  font-weight: 600;
+}
+
+.display-scope-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+}
+
+.display-scope-info-banner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+
+.display-scope-info-text {
+  color: var(--text-secondary);
+}
+
+.display-scope-info-text strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.display-scope-inherit-hint {
+  font-size: 11px;
+  color: var(--accent-color);
+  white-space: nowrap;
+}
+
+/* Display Fields inside Settings Dialog */
+.settings-content-area .display-fields {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.settings-content-area .display-fields legend {
+  display: none;
+}
+
+.settings-display-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.settings-display-grid .display-field {
+  margin-top: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-display-grid select {
+  width: 100%;
+}
+
+.settings-display-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+
+.settings-display-footer .display-effective {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Search Tab */
+.search-engine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.search-info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.search-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.search-info-item kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--button-default-bg);
+  border: 1px solid var(--button-default-border);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* WebDAV Tab (Embedded) */
+.settings-content-area .webdav-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-content-area .webdav-form label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+}
+
+.settings-content-area .webdav-form input[type="text"],
+.settings-content-area .webdav-form input[type="password"] {
+  border: 1px solid var(--dialog-input-border);
+  border-radius: 6px;
+  padding: 9px 12px;
+  width: 100%;
+  color: var(--text-primary);
+  background: var(--dialog-input-bg);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* Responsive adjustments for 800px and narrow screens */
+@media (max-width: 760px) {
+  .settings-dialog {
+    width: calc(100vw - 20px);
+    height: calc(100dvh - 30px);
+  }
+
+  .settings-dialog-body {
+    flex-direction: column;
+  }
+
+  .settings-sidebar-nav {
+    width: 100%;
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--card-border);
+    padding: 8px 12px;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .settings-nav-tab {
+    width: auto;
+    padding: 7px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .settings-content-area {
+    padding: 16px 18px 24px;
+  }
+
+  .settings-display-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-display-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-engine-grid {
+    grid-template-columns: 1fr;
+  }
+}
