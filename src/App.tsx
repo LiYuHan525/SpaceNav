@@ -44,12 +44,16 @@ const sortOrder = <T extends { order?: number }>(items: T[]) => [...items].sort(
 
 const SiteIcon = memo(function SiteIcon({ bookmark, url }: { bookmark: Bookmark; url?: string }) {
   const [failed, setFailed] = useState(false);
+  const [prevSource, setPrevSource] = useState<string | undefined>(undefined);
   let source: string | undefined;
   if (bookmark.icon === 'auto' && url && isExtension()) {
     const favicon = new URL(chrome.runtime.getURL('/_favicon/'));
     favicon.searchParams.set('pageUrl', url); favicon.searchParams.set('size', '32'); source = favicon.href;
   }
-  useEffect(() => { setFailed(false); }, [source]);
+  if (prevSource !== source) {
+    setPrevSource(source);
+    setFailed(false);
+  }
   return <span className={`site-icon ${bookmark.color}`} aria-hidden="true">{source && !failed ? <img src={source} alt="" onError={() => setFailed(true)} /> : bookmark.icon === 'auto' ? bookmark.name.slice(0, 2).toUpperCase() : bookmark.icon}</span>;
 });
 function renderHighlight(text: string, q: string) {
@@ -241,23 +245,51 @@ export default function App() {
   const syncInProgressRef = useRef(false);
   const syncQueuedRef = useRef(false);
 
+  const syncPreferencesKey = useMemo(() => [
+    preferences.network,
+    preferences.theme ?? 'ocean-glass',
+    preferences.panelOpacity,
+    preferences.panelOpacityUpdatedAt,
+    preferences.glassBlur,
+    preferences.glassBlurUpdatedAt,
+    JSON.stringify(preferences.wallpaper),
+    preferences.wallpaperPublished,
+    preferences.wallpaperDestination,
+    preferences.globalView,
+    preferences.globalListColumns,
+    preferences.globalListDensity,
+    preferences.globalShowUrl,
+    preferences.displayUpdatedAt,
+    JSON.stringify(preferences.folderViews),
+    JSON.stringify(preferences.ungroupedCollapsed),
+  ].join(':'), [
+    preferences.network,
+    preferences.theme,
+    preferences.panelOpacity,
+    preferences.panelOpacityUpdatedAt,
+    preferences.glassBlur,
+    preferences.glassBlurUpdatedAt,
+    preferences.wallpaper,
+    preferences.wallpaperPublished,
+    preferences.wallpaperDestination,
+    preferences.globalView,
+    preferences.globalListColumns,
+    preferences.globalListDensity,
+    preferences.globalShowUrl,
+    preferences.displayUpdatedAt,
+    preferences.folderViews,
+    preferences.ungroupedCollapsed,
+  ]);
+
   const contentSignature = useMemo(() => [
     spaces.map(s => `${s.id}:${s.name}:${s.icon}:${JSON.stringify(getDisplayOverrides(s))}:${s.displayUpdatedAt ?? 0}`).join(','),
     folders.map(f => `${f.id}:${f.spaceId}:${f.name}`).join(','),
     groups.map(g => `${g.id}:${g.name}:${g.order}:${g.collapsed}:${JSON.stringify(getDisplayOverrides(g))}:${g.updatedAt}`).join(','),
     bookmarks.map(b => `${b.id}:${b.name}:${b.folderId}:${b.groupId}:${b.tagId}:${b.order}:${b.internalUrl}:${b.externalUrl}:${b.updatedAt}`).join(','),
     (data.tags ?? []).map(t => `${t.id}:${t.spaceId}:${t.name}:${t.color}:${t.updatedAt}`).join(','),
-    preferences.network,
-    preferences.theme ?? 'ocean-glass',
-    JSON.stringify([preferences.panelOpacity, preferences.panelOpacityUpdatedAt]),
-    JSON.stringify([preferences.glassBlur, preferences.glassBlurUpdatedAt]),
-    JSON.stringify([preferences.wallpaper, preferences.wallpaperPublished, preferences.wallpaperDestination]),
-    preferences.globalView,
-    JSON.stringify([preferences.globalListColumns, preferences.globalListDensity, preferences.globalShowUrl, preferences.displayUpdatedAt]),
-    JSON.stringify(preferences.folderViews),
-    JSON.stringify(preferences.ungroupedCollapsed),
+    syncPreferencesKey,
     (data.tombstones ?? []).length,
-  ].join('|'), [spaces, folders, groups, bookmarks, data.tags, preferences, data.tombstones]);
+  ].join('|'), [spaces, folders, groups, bookmarks, data.tags, syncPreferencesKey, data.tombstones]);
 
   useEffect(() => {
     if (!ready) return;
@@ -744,6 +776,16 @@ export default function App() {
     </section>;
   }
 
+  const displayConfigSignature = useMemo(() => JSON.stringify([
+    getDisplayOverrides(space),
+    space?.view,
+    preferences.globalView,
+    preferences.globalListColumns,
+    preferences.globalListDensity,
+    preferences.globalShowUrl,
+    preferences.folderViews,
+  ]), [space, preferences.globalView, preferences.globalListColumns, preferences.globalListDensity, preferences.globalShowUrl, preferences.folderViews]);
+
   const renderedBookmarkGroups = useMemo(() => {
     return (
       <>
@@ -768,7 +810,8 @@ export default function App() {
     sortDrag,
     sortTarget,
     network,
-    data,
+    data.tags,
+    displayConfigSignature,
     spaceId,
     folderId,
     view,

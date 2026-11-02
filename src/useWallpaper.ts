@@ -68,17 +68,34 @@ export function useWallpaper(data: NavData, setData: Dispatch<SetStateAction<Nav
   }, [ready, assetKey, cacheRevision]);
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.wallpaperFit = settings.fit;
-    root.dataset.wallpaper = settings.enabled && background ? 'true' : 'false';
-    if (background) root.style.setProperty('--wallpaper-image', `url("${background.url}")`);
-    root.style.setProperty('--wallpaper-brightness', String(settings.brightness));
-    root.style.setProperty('--app-bg-blur', `${settings.blur}px`);
-    root.style.setProperty('--wallpaper-overlay', String(settings.overlay));
-    root.style.setProperty('--wallpaper-fit', settings.fit);
-    root.style.setProperty('--wallpaper-position-x', `${settings.positionX}%`);
-    root.style.setProperty('--wallpaper-position-y', `${settings.positionY}%`);
-    return () => { delete root.dataset.wallpaper; delete root.dataset.wallpaperFit; for (const key of ['--wallpaper-image', '--wallpaper-brightness', '--app-bg-blur', '--wallpaper-overlay', '--wallpaper-fit', '--wallpaper-position-x', '--wallpaper-position-y']) root.style.removeProperty(key); };
+    if (settings.enabled && background) {
+      root.dataset.wallpaperFit = settings.fit;
+      root.dataset.wallpaper = 'true';
+      root.style.setProperty('--wallpaper-image', `url("${background.url}")`);
+      root.style.setProperty('--wallpaper-brightness', String(settings.brightness));
+      root.style.setProperty('--app-bg-blur', `${settings.blur}px`);
+      root.style.setProperty('--wallpaper-overlay', String(settings.overlay));
+      root.style.setProperty('--wallpaper-fit', settings.fit);
+      root.style.setProperty('--wallpaper-position-x', `${settings.positionX}%`);
+      root.style.setProperty('--wallpaper-position-y', `${settings.positionY}%`);
+    } else {
+      root.dataset.wallpaper = 'false';
+      delete root.dataset.wallpaperFit;
+      for (const key of ['--wallpaper-image', '--wallpaper-brightness', '--app-bg-blur', '--wallpaper-overlay', '--wallpaper-fit', '--wallpaper-position-x', '--wallpaper-position-y']) {
+        root.style.removeProperty(key);
+      }
+    }
   }, [background, settings.enabled, settings.brightness, settings.blur, settings.overlay, settings.fit, settings.positionX, settings.positionY]);
+  useEffect(() => {
+    return () => {
+      const root = document.documentElement;
+      delete root.dataset.wallpaper;
+      delete root.dataset.wallpaperFit;
+      for (const key of ['--wallpaper-image', '--wallpaper-brightness', '--app-bg-blur', '--wallpaper-overlay', '--wallpaper-fit', '--wallpaper-position-x', '--wallpaper-position-y']) {
+        root.style.removeProperty(key);
+      }
+    };
+  }, []);
   useEffect(() => {
     const wake = () => setRetry(v => v + 1);
     const storage = (event: StorageEvent) => { if (event.key === WEBDAV_CONFIG_KEY) wake(); };

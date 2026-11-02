@@ -1,0 +1,398 @@
+{
+  "timestamp": "2026-11-02T07:07:15.595Z",
+  "libraryImportMs": 34.429299999999984,
+  "results": [
+    {
+      "count": 100,
+      "cacheSizeBytes": 27310,
+      "cold": {
+        "buildMs": 17.696799999999996,
+        "imports": 1,
+        "conversions": 83,
+        "conversionMs": 13.385899999999822
+      },
+      "hit": {
+        "startupMs": 0.7966000000000122,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "gets": 1,
+        "sets": 0
+      },
+      "search": {
+        "avgMs": 0.0555444444444346,
+        "queries": [
+          {
+            "query": "bj",
+            "timeMs": 0.22570000000001755,
+            "count": 3
+          },
+          {
+            "query": "cmii",
+            "timeMs": 0.037599999999997635,
+            "count": 31
+          },
+          {
+            "query": "k8s",
+            "timeMs": 0.03979999999995698,
+            "count": 0
+          },
+          {
+            "query": "emqx",
+            "timeMs": 0.03930000000002565,
+            "count": 0
+          },
+          {
+            "query": "jiankong",
+            "timeMs": 0.043200000000013006,
+            "count": 0
+          },
+          {
+            "query": "zhongguo",
+            "timeMs": 0.028300000000001546,
+            "count": 0
+          },
+          {
+            "query": "pt",
+            "timeMs": 0.02909999999997126,
+            "count": 1
+          },
+          {
+            "query": "grafana",
+            "timeMs": 0.028499999999951342,
+            "count": 0
+          },
+          {
+            "query": "gaojing",
+            "timeMs": 0.028399999999976444,
+            "count": 3
+          }
+        ]
+      },
+      "urlEdit": {
+        "timeMs": 0.435100000000034,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      },
+      "rename": {
+        "timeMs": 2.1328999999999496,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.052300000000002456
+      },
+      "add": {
+        "timeMs": 1.6866999999999734,
+        "imports": 1,
+        "conversions": 2,
+        "conversionMs": 0.07159999999998945
+      },
+      "delete": {
+        "timeMs": 1.9528999999999996,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.06870000000003529
+      },
+      "repair": {
+        "timeMs": 2.106800000000021,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      }
+    },
+    {
+      "count": 500,
+      "cacheSizeBytes": 136056,
+      "cold": {
+        "buildMs": 14.798900000000003,
+        "imports": 1,
+        "conversions": 416,
+        "conversionMs": 9.416999999999973
+      },
+      "hit": {
+        "startupMs": 1.5480000000000018,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "gets": 1,
+        "sets": 0
+      },
+      "search": {
+        "avgMs": 0.14453333333333124,
+        "queries": [
+          {
+            "query": "bj",
+            "timeMs": 0.19069999999999254,
+            "count": 16
+          },
+          {
+            "query": "cmii",
+            "timeMs": 0.18180000000000973,
+            "count": 177
+          },
+          {
+            "query": "k8s",
+            "timeMs": 0.1541000000000281,
+            "count": 0
+          },
+          {
+            "query": "emqx",
+            "timeMs": 0.188699999999983,
+            "count": 0
+          },
+          {
+            "query": "jiankong",
+            "timeMs": 0.11930000000000973,
+            "count": 0
+          },
+          {
+            "query": "zhongguo",
+            "timeMs": 0.11739999999997508,
+            "count": 6
+          },
+          {
+            "query": "pt",
+            "timeMs": 0.11320000000000618,
+            "count": 14
+          },
+          {
+            "query": "grafana",
+            "timeMs": 0.11489999999997735,
+            "count": 0
+          },
+          {
+            "query": "gaojing",
+            "timeMs": 0.12069999999999936,
+            "count": 12
+          }
+        ]
+      },
+      "urlEdit": {
+        "timeMs": 1.640199999999993,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      },
+      "rename": {
+        "timeMs": 6.299400000000048,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.069500000000005
+      },
+      "add": {
+        "timeMs": 5.107300000000009,
+        "imports": 1,
+        "conversions": 2,
+        "conversionMs": 0.09489999999999554
+      },
+      "delete": {
+        "timeMs": 4.897199999999998,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.06390000000004648
+      },
+      "repair": {
+        "timeMs": 5.448100000000011,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      }
+    },
+    {
+      "count": 1000,
+      "cacheSizeBytes": 272468,
+      "cold": {
+        "buildMs": 21.500699999999995,
+        "imports": 1,
+        "conversions": 833,
+        "conversionMs": 13.166399999999442
+      },
+      "hit": {
+        "startupMs": 2.5960999999999785,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "gets": 1,
+        "sets": 0
+      },
+      "search": {
+        "avgMs": 0.2118000000000077,
+        "queries": [
+          {
+            "query": "bj",
+            "timeMs": 0.21620000000001482,
+            "count": 34
+          },
+          {
+            "query": "cmii",
+            "timeMs": 0.22430000000002792,
+            "count": 354
+          },
+          {
+            "query": "k8s",
+            "timeMs": 0.20730000000003201,
+            "count": 0
+          },
+          {
+            "query": "emqx",
+            "timeMs": 0.20019999999999527,
+            "count": 0
+          },
+          {
+            "query": "jiankong",
+            "timeMs": 0.22270000000003165,
+            "count": 0
+          },
+          {
+            "query": "zhongguo",
+            "timeMs": 0.23129999999997608,
+            "count": 12
+          },
+          {
+            "query": "pt",
+            "timeMs": 0.220799999999997,
+            "count": 29
+          },
+          {
+            "query": "grafana",
+            "timeMs": 0.19220000000001392,
+            "count": 0
+          },
+          {
+            "query": "gaojing",
+            "timeMs": 0.19119999999998072,
+            "count": 24
+          }
+        ]
+      },
+      "urlEdit": {
+        "timeMs": 2.598099999999988,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      },
+      "rename": {
+        "timeMs": 10.990799999999979,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.07080000000001974
+      },
+      "add": {
+        "timeMs": 9.913000000000011,
+        "imports": 1,
+        "conversions": 2,
+        "conversionMs": 0.09300000000001774
+      },
+      "delete": {
+        "timeMs": 9.939999999999998,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.06619999999998072
+      },
+      "repair": {
+        "timeMs": 10.896800000000042,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      }
+    },
+    {
+      "count": 3000,
+      "cacheSizeBytes": 818969,
+      "cold": {
+        "buildMs": 63.175400000000025,
+        "imports": 1,
+        "conversions": 2500,
+        "conversionMs": 39.435800000000086
+      },
+      "hit": {
+        "startupMs": 10.809599999999989,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0,
+        "gets": 1,
+        "sets": 0
+      },
+      "search": {
+        "avgMs": 0.6046333333333236,
+        "queries": [
+          {
+            "query": "bj",
+            "timeMs": 0.6249000000000251,
+            "count": 105
+          },
+          {
+            "query": "cmii",
+            "timeMs": 0.6470999999999663,
+            "count": 1062
+          },
+          {
+            "query": "k8s",
+            "timeMs": 0.5855999999999995,
+            "count": 0
+          },
+          {
+            "query": "emqx",
+            "timeMs": 0.6052999999999997,
+            "count": 0
+          },
+          {
+            "query": "jiankong",
+            "timeMs": 0.5747000000000071,
+            "count": 0
+          },
+          {
+            "query": "zhongguo",
+            "timeMs": 0.6064999999999259,
+            "count": 36
+          },
+          {
+            "query": "pt",
+            "timeMs": 0.6111999999999398,
+            "count": 89
+          },
+          {
+            "query": "grafana",
+            "timeMs": 0.5977000000000317,
+            "count": 0
+          },
+          {
+            "query": "gaojing",
+            "timeMs": 0.5887000000000171,
+            "count": 71
+          }
+        ]
+      },
+      "urlEdit": {
+        "timeMs": 8.573300000000017,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      },
+      "rename": {
+        "timeMs": 28.231199999999944,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.06759999999997035
+      },
+      "add": {
+        "timeMs": 29.97860000000003,
+        "imports": 1,
+        "conversions": 2,
+        "conversionMs": 0.09149999999999636
+      },
+      "delete": {
+        "timeMs": 27.582400000000007,
+        "imports": 1,
+        "conversions": 1,
+        "conversionMs": 0.0667999999999438
+      },
+      "repair": {
+        "timeMs": 30.31989999999996,
+        "imports": 0,
+        "conversions": 0,
+        "conversionMs": 0
+      }
+    }
+  ]
+}

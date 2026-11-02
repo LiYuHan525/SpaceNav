@@ -1,0 +1,353 @@
+{
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "timestamp": "2026-11-02T07:21:30.272Z"
+  },
+  "startup": {
+    "dataset_100": {
+      "count": 100,
+      "domCount": 561,
+      "renderedBookmarks": 32,
+      "cold": {
+        "domContentLoaded": [
+          31.799999952316284,
+          23.300000071525574,
+          87.89999997615814
+        ],
+        "loadComplete": [
+          31.799999952316284,
+          23.399999976158142,
+          87.89999997615814
+        ],
+        "fcp": [
+          40,
+          52,
+          116
+        ]
+      },
+      "warm": {
+        "domContentLoaded": [
+          16.5,
+          21.100000023841858,
+          28.199999928474426,
+          14.300000071525574,
+          16.300000071525574
+        ],
+        "loadComplete": [
+          16.600000023841858,
+          21.600000023841858,
+          28.299999952316284,
+          14.300000071525574,
+          16.300000071525574
+        ],
+        "fcp": [
+          40,
+          52,
+          56,
+          36,
+          40
+        ]
+      },
+      "cacheMiss": {
+        "domContentLoaded": 17.299999952316284,
+        "loadComplete": 17.299999952316284,
+        "fcp": 48
+      },
+      "cacheHit": {
+        "domContentLoaded": 15.100000023841858,
+        "loadComplete": 15.200000047683716,
+        "fcp": 44
+      }
+    },
+    "dataset_500": {
+      "count": 500,
+      "domCount": 561,
+      "renderedBookmarks": 32,
+      "cold": {
+        "domContentLoaded": [
+          22.100000023841858,
+          20.899999976158142,
+          21
+        ],
+        "loadComplete": [
+          22.200000047683716,
+          21,
+          21.100000023841858
+        ],
+        "fcp": [
+          32,
+          40,
+          28
+        ]
+      },
+      "warm": {
+        "domContentLoaded": [
+          21.800000071525574,
+          15.399999976158142,
+          29.399999976158142,
+          16.5,
+          15
+        ],
+        "loadComplete": [
+          21.899999976158142,
+          15.5,
+          29.5,
+          16.5,
+          15.100000023841858
+        ],
+        "fcp": [
+          28,
+          40,
+          52,
+          40,
+          40
+        ]
+      },
+      "cacheMiss": {
+        "domContentLoaded": 16.399999976158142,
+        "loadComplete": 16.399999976158142,
+        "fcp": 52
+      },
+      "cacheHit": {
+        "domContentLoaded": 20.700000047683716,
+        "loadComplete": 20.799999952316284,
+        "fcp": 52
+      }
+    },
+    "dataset_1000": {
+      "count": 1000,
+      "domCount": 561,
+      "renderedBookmarks": 32,
+      "cold": {
+        "domContentLoaded": [
+          22.699999928474426,
+          21.799999952316284,
+          22.5
+        ],
+        "loadComplete": [
+          22.699999928474426,
+          21.899999976158142,
+          22.699999928474426
+        ],
+        "fcp": [
+          32,
+          68,
+          32
+        ]
+      },
+      "warm": {
+        "domContentLoaded": [
+          16.100000023841858,
+          32.60000002384186,
+          19.300000071525574,
+          16.5,
+          25.700000047683716
+        ],
+        "loadComplete": [
+          16.199999928474426,
+          32.700000047683716,
+          19.5,
+          16.799999952316284,
+          25.800000071525574
+        ],
+        "fcp": [
+          40,
+          56,
+          56,
+          28,
+          60
+        ]
+      },
+      "cacheMiss": {
+        "domContentLoaded": 18.5,
+        "loadComplete": 19.100000023841858,
+        "fcp": 28
+      },
+      "cacheHit": {
+        "domContentLoaded": 18,
+        "loadComplete": 18.600000023841858,
+        "fcp": 24
+      }
+    },
+    "dataset_3000": {
+      "count": 3000,
+      "domCount": 561,
+      "renderedBookmarks": 32,
+      "cold": {
+        "domContentLoaded": [
+          17.800000071525574,
+          19.100000023841858,
+          28.300000071525574
+        ],
+        "loadComplete": [
+          17.800000071525574,
+          19.300000071525574,
+          28.40000009536743
+        ],
+        "fcp": [
+          36,
+          44,
+          48
+        ]
+      },
+      "warm": {
+        "domContentLoaded": [
+          29.299999952316284,
+          15.100000023841858,
+          18.600000023841858,
+          15.900000095367432,
+          15.300000071525574
+        ],
+        "loadComplete": [
+          29.299999952316284,
+          15.100000023841858,
+          19.100000023841858,
+          16,
+          15.400000095367432
+        ],
+        "fcp": [
+          36,
+          32,
+          40,
+          52,
+          32
+        ]
+      },
+      "cacheMiss": {
+        "domContentLoaded": 16.799999952316284,
+        "loadComplete": 16.799999952316284,
+        "fcp": 52
+      },
+      "cacheHit": {
+        "domContentLoaded": 14.899999976158142,
+        "loadComplete": 14.899999976158142,
+        "fcp": 32
+      }
+    }
+  },
+  "rendering": {
+    "grid_compact": {
+      "durationMs": 4,
+      "domNodes": 561
+    },
+    "grid_standard": {
+      "durationMs": 2.5999999046325684,
+      "domNodes": 561
+    },
+    "list_auto": {
+      "durationMs": 2.600000023841858,
+      "domNodes": 561
+    },
+    "list_1col": {
+      "durationMs": 2.799999952316284,
+      "domNodes": 593
+    },
+    "list_2col": {
+      "durationMs": 2.700000047683716,
+      "domNodes": 593
+    },
+    "list_3col": {
+      "durationMs": 2.5,
+      "domNodes": 593
+    },
+    "list_4col": {
+      "durationMs": 3.4000000953674316,
+      "domNodes": 593
+    },
+    "switching": {
+      "folderSwitchMs": 0,
+      "spaceSwitchMs": 0.5
+    }
+  },
+  "glassMaterials": {
+    "vp_800": {
+      "transparent": {
+        "timeMs": 0
+      },
+      "light_glass": {
+        "timeMs": 0
+      },
+      "medium_glass": {
+        "timeMs": 0
+      },
+      "heavy_frosted": {
+        "timeMs": 0.10000002384185791
+      }
+    },
+    "vp_1440": {
+      "transparent": {
+        "timeMs": 0
+      },
+      "light_glass": {
+        "timeMs": 0
+      },
+      "medium_glass": {
+        "timeMs": 0
+      },
+      "heavy_frosted": {
+        "timeMs": 0
+      }
+    },
+    "vp_1920": {
+      "transparent": {
+        "timeMs": 0
+      },
+      "light_glass": {
+        "timeMs": 0.10000002384185791
+      },
+      "medium_glass": {
+        "timeMs": 0
+      },
+      "heavy_frosted": {
+        "timeMs": 0
+      }
+    },
+    "vp_2560": {
+      "transparent": {
+        "timeMs": 0
+      },
+      "light_glass": {
+        "timeMs": 0
+      },
+      "medium_glass": {
+        "timeMs": 0.10000002384185791
+      },
+      "heavy_frosted": {
+        "timeMs": 0.10000002384185791
+      }
+    }
+  },
+  "storageIO": {
+    "search": {
+      "gets": 0,
+      "sets": 0,
+      "keys": []
+    },
+    "openSettings": {
+      "gets": 3,
+      "sets": 0,
+      "keys": []
+    }
+  },
+  "concurrency": {
+    "concurrencyTest": "Tab1 updated",
+    "tab2Result": {
+      "storageName": "双标签页并发一致性测试书签",
+      "domName": "中移金科 2026-Q4-Preview"
+    }
+  },
+  "wallpaper": {
+    "mem": {
+      "totalJSHeapSize": 26352171,
+      "usedJSHeapSize": 16070831
+    },
+    "initialStyle": {
+      "wallpaper": "false",
+      "image": "",
+      "blur": "",
+      "brightness": ""
+    }
+  }
+}
