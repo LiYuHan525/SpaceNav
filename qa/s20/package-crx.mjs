@@ -55,10 +55,10 @@ export function buildCrx3(zipBuffer, privateKeyPem) {
   signer.update(signedHeaderData);
   signer.update(zipBuffer);
 
+  // NOTE: Chromium's crx_creator.cc and crx_verifier.cc use RSA_PKCS1_SHA256 (PKCS#1 v1.5), NOT PSS!
   const signature = signer.sign({
     key: privateKey,
-    padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
-    saltLength: 32, // Digest length for SHA-256
+    padding: crypto.constants.RSA_PKCS1_PADDING,
   });
 
   // 4. Build AsymmetricKeyProof:
