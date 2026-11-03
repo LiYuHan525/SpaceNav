@@ -18,8 +18,8 @@
 | **包管理工具** | `npm 10.8.2` (锁文件 `package-lock.json` 一致) |
 | **构建框架** | `Vite 5.4.19`, `React 18.3.1`, `TypeScript 5.6.2` |
 | **实测 Chrome 版本** | `Google Chrome 156.0.0.0` (HeadlessChrome MV3 运行时) |
-| **发布产物** | `releases/spacenav-v1.0.0.zip` (265,676 字节) |
-| **产物 SHA-256** | `9f4242eb4639b2521fb21491d4f76c9a0341e8bad8d1fb8a5a8368712913424c` |
+| **发布产物** | `releases/spacenav-v1.0.0.zip` (263,738 字节) |
+| **产物 SHA-256** | `178c2af3b93131300b1c624e139e5cf76c53dad48b06cee50c6115c27ad9741f` |
 
 ---
 
@@ -181,7 +181,7 @@
 
 | 测试场景 | 测试方式 | 状态 | 证明材料 |
 |---|---|---|---|
-| **单元逻辑回归** | `node --test` (408 项测试) | **PASS** | 自动化测试全部通过 |
+| **单元逻辑回归** | `node --test` (417 项测试) | **PASS** | 自动化测试全部通过 |
 | **S19.2 并发与容灾** | 真实双客户端调度 + Mock WebDAV | **PASS** | 16/16 项并发测试通过 |
 | **生产解压加载** | 真实 Chrome MV3 (HeadlessChrome 156) | **PASS** | `qa/s20/s20-acceptance-results.json` |
 | **首屏挂载渲染** | 真实 Chrome MV3 CDP 挂载 `.app-shell` | **PASS** | `qa/s20/evidence/final-chrome-mv3-overview.png` |
@@ -218,7 +218,7 @@
 > [!NOTE]
 > SpaceNav v1.0.0 满足全部 P0/P1 发布要求：
 > 1. 所有核心功能已在真实 Chrome MV3 环境下完整验证通过。
-> 2. 全套 408 项自动化测试全部通过，TypeScript 0 错误。
-> 3. 无未解决的 P0 风险，数据无破坏性升级验证通过。
+> 2. 全套 417 项自动化测试全部通过，TypeScript 0 错误。
+> 3. 无未解决的 P0 风险，数据无破坏性升级验证通过；已彻底剔除早期调试残留的个人数据种子。
 > 4. 发布产物 ZIP 及 SHA-256 校验和完备可用。
 > 5. 准予正式打上 Git 稳定发布标签 `v1.0.0`。

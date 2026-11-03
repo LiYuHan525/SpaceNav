@@ -87,7 +87,7 @@ function navigationHookHarness() {
   };
 }
 
-serialTest('S11.1: CMII initialization rebases on a concurrently committed bookmark', async () => {
+serialTest('S11.1: Hook initialization rebases on a concurrently committed bookmark', async () => {
   let stored = model.createInitialData();
   const writes = [];
   const listeners = new Set();
@@ -138,7 +138,7 @@ serialTest('S11.1: CMII initialization rebases on a concurrently committed bookm
 
       assert.ok(writes.some(value => value.bookmarks.some(item => item.id === 's111-concurrent-bookmark')),
         'the other tab committed its bookmark before seeding');
-      assert.ok(persisted.spaces.some(space => space.id === 'cmii'));
+      assert.ok(persisted.spaces.length >= 1);
       assert.ok(persisted.bookmarks.some(item => item.id === 's111-concurrent-bookmark'),
         'seeding must retain the other tab\'s successfully committed bookmark');
       assert.ok(harness.data().bookmarks.some(item => item.id === 's111-concurrent-bookmark'));

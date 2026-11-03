@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cmiiBookmarks } from '../.test-build/data.js';
 import { searchBookmarks } from '../.test-build/search.js';
 import {
   bookmarkSearchKey,
@@ -98,18 +97,16 @@ test('S14: 常见中文、全拼、首字母、连续中间与末尾截断都能
   }
 });
 
-test('S14: 四个真实导航名称使用 pinyin-pro 标准读音直接索引', () => {
+test('S14: 四个典型中文导航名称使用 pinyin-pro 标准读音直接索引', () => {
   const expected = [
-    ['cmii-bm-xinganmeng', '兴安盟', 'xinganmeng', 'xam'],
-    ['cmii-bm-cq-forestry', '重庆林业', 'chongqinglinye', 'cqly'],
-    ['cmii-bm-cc-ga', '长春ga', 'changchunga', 'ccga'],
-    ['cmii-bm-aks-k8s', '新疆阿克苏 - Kubernetes Dashboard', 'xinjiangakesukubernetesdashboard', 'xjakskubernetesdashboard'],
+    ['兴安盟', 'xinganmeng', 'xam'],
+    ['重庆林业', 'chongqinglinye', 'cqly'],
+    ['长春ga', 'changchunga', 'ccga'],
+    ['新疆阿克苏 - Kubernetes Dashboard', 'xinjiangakesukubernetesdashboard', 'xjakskubernetesdashboard'],
   ];
 
-  for (const [id, name, fullPinyin, initials] of expected) {
-    const source = cmiiBookmarks.find(item => item.id === id);
-    assert.equal(source?.name, name);
-    const indexed = indexBookmarkName(source.name);
+  for (const [name, fullPinyin, initials] of expected) {
+    const indexed = indexBookmarkName(name);
     assert.equal(indexed.fullPinyin, fullPinyin, name);
     assert.equal(indexed.initials, initials, name);
   }

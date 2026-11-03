@@ -186,54 +186,7 @@ export const initialFolders: Folder[] = [
   { id: 'courses', spaceId: 'study', name: '在线课程' },
 ];
 
-export const initialGroups: Group[] = [
-  {
-    id: 'cmii-group-secondary-platform',
-    spaceId: 'cmii',
-    folderId: 'cmii-secondary-platform',
-    name: '二级平台',
-    order: 0,
-    collapsed: false,
-    view: 'inherit',
-    createdAt: 1730000000000,
-    updatedAt: 1730000000000,
-  },
-];
-
-export const cmiiBookmarks: Bookmark[] = [
-  { id: 'cmii-bm-xinganmeng', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '兴安盟', icon: 'auto', color: 'blue', externalUrl: 'https://36.138.53.84:39999/#/login', order: 0, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-ynydsjy', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '云南设计院k8', icon: 'auto', color: 'cyan', externalUrl: 'https://8.137.15.63:39999/#/workloads?namespace=ynydsjy', order: 1, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-yn-nujiang', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '云南怒江', icon: 'auto', color: 'green', externalUrl: 'https://36.212.62.124:39999/#/workloads?namespace=yn-nj-fly-260828', order: 2, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-sichuan-2', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '四川二级', icon: 'auto', color: 'orange', externalUrl: 'https://10.120.101.2:39999/#/workloads?namespace=default', order: 3, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-ordos-vpn', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '鄂尔多斯 vpn', icon: 'auto', color: 'purple', externalUrl: 'https://100.122.5.152:39999/#/error?namespace=default', order: 4, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-aks-emqx', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '新建阿克苏emqx', icon: 'auto', color: 'ink', externalUrl: 'http://120.205.80.23:38085/#/authentication', order: 5, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-guangxi-2', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '广西二级', icon: 'auto', color: 'blue', externalUrl: 'https://36.140.221.71:39999/#/workloads?namespace=default', order: 6, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-aks-k8s', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '新疆阿克苏 - Kubernetes Dashboard', icon: 'auto', color: 'cyan', externalUrl: 'https://120.205.80.23:39999/#/search?namespace=xj-aks-uav-260304&q=emqx', order: 7, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-zj-keqiao', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '浙江柯桥', icon: 'auto', color: 'green', externalUrl: 'https://36.140.31.178:39999/#/workloads?namespace=default', order: 8, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-gxyd-zt', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '广西移动展厅', icon: 'auto', color: 'orange', externalUrl: 'https://36.140.190.129:39999/#/workloads?namespace=gxyd', order: 9, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-hainan-qlh', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '海南轻量化', icon: 'auto', color: 'purple', externalUrl: 'https://36.139.47.84:39999/#/overview?namespace=default', order: 10, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-cq-forestry', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '重庆林业', icon: 'auto', color: 'green', externalUrl: 'https://36.139.99.190:39999/#/overview?namespace=default', order: 11, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-shaanxi-qlh', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '陕西轻量化', icon: 'auto', color: 'blue', externalUrl: 'https://36.133.232.218:39999/#/overview?namespace=default', order: 12, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-zhejiang', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '浙江', icon: 'auto', color: 'cyan', externalUrl: 'https://1.116.220.157:39999/#/shell/zjydxfk/cmii-fly-center-b48c9f9f8-wpc72/cmii-fly-center?namespace=zjydxfk', order: 13, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-cc-ga-nacos', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '长春ga nacos', icon: 'auto', color: 'ink', externalUrl: 'http://175.19.138.234:38848/nacos/#/login', order: 14, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-cc-ga', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '长春ga', icon: 'auto', color: 'red', externalUrl: 'https://175.19.138.234:39999/#/overview?namespace=default', order: 15, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-anhui-2', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '安徽2级', icon: 'auto', color: 'orange', externalUrl: 'https://36.212.208.203:39999/#/overview?namespace=default', order: 16, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-ts-police', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '唐山交警', icon: 'auto', color: 'blue', externalUrl: 'https://36.134.58.165:39999/#/overview?namespace=default', order: 17, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-yn-2', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '云南二级平台 - Kubernetes Dashboard', icon: 'auto', color: 'cyan', externalUrl: 'https://39.129.174.66:39999/#/login', order: 18, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-hebei-qlh', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '河北轻量化', icon: 'auto', color: 'purple', externalUrl: 'https://36.139.42.252:39999/#/overview?namespace=default', order: 19, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-hebei-2', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '河北二级平台 - Kubernetes Dashboard', icon: 'auto', color: 'blue', externalUrl: 'https://36.134.83.34:39999/#/overview?namespace=default', order: 20, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-zhuhai-nacos', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '珠海nacos', icon: 'auto', color: 'ink', externalUrl: 'http://36.141.69.163:33500/nacos/#/configeditor?serverId=center&dataId=cmii-uav-integration.yml&group=6.2.0&namespace=&edasAppName=&edasAppId=&searchDataId=inte&searchGroup=&pageSize=10&pageNo=2', order: 21, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-zhuhai-bj', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '珠海边检项目 - Kubernetes Dashboard', icon: 'auto', color: 'cyan', externalUrl: 'https://36.141.69.163:30001/#/overview?namespace=default', order: 22, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-jx-old', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '江西老平台 - Kubernetes Dashboard', icon: 'auto', color: 'orange', externalUrl: 'https://36.138.132.240:30554/#/overview?namespace=jxyd', order: 23, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-jx-rabbit', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '江西rabbit', icon: 'auto', color: 'red', externalUrl: 'http://36.138.132.240:38989/#/', order: 24, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-henan-yd', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '河南移动', icon: 'auto', color: 'blue', externalUrl: 'https://36.133.43.22:39999/#/overview?namespace=default', order: 25, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-zhuhai-pangu', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '珠海pangu', icon: 'auto', color: 'purple', externalUrl: 'http://36.141.69.163:8888/pangu/#/flightMonitor', order: 26, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-shandong', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '山东', icon: 'auto', color: 'cyan', externalUrl: 'https://183.220.196.116:31554/#/overview?namespace=default', order: 27, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-xiongan-pangu', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '雄安 pangu emqx', icon: 'auto', color: 'ink', externalUrl: 'http://144.7.97.70:38085/#/login?to=/dashboard/overview', order: 28, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-mianyang', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '绵阳', icon: 'auto', color: 'green', externalUrl: 'https://36.133.66.183:39999/#/login', order: 29, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-chuxiong', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '楚雄', icon: 'auto', color: 'orange', externalUrl: 'https://36.147.93.146:39999/#/workloads?namespace=yn-cx-03', order: 30, createdAt: 1730000000000, updatedAt: 1730000000000 },
-  { id: 'cmii-bm-gd-zs', spaceId: 'cmii', folderId: 'cmii-secondary-platform', groupId: 'cmii-group-secondary-platform', name: '广东中山', icon: 'auto', color: 'blue', externalUrl: 'https://36.137.165.242:39999/#/search?namespace=gd-zs-fly-260630&q=sky-c', order: 31, createdAt: 1730000000000, updatedAt: 1730000000000 },
-];
+export const initialGroups: Group[] = [];
 
 export const initialBookmarks: Bookmark[] = [
   { id: 'github', spaceId: 'work', folderId: null, name: 'GitHub', icon: 'GH', color: 'ink', externalUrl: 'https://github.com' },
