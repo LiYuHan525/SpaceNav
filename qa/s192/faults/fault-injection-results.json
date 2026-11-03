@@ -1,0 +1,10 @@
+{
+  "401": "HANDLED",
+  "403": "HANDLED",
+  "404": "HANDLED",
+  "409": "HANDLED",
+  "429": "HANDLED",
+  "500": "HANDLED",
+  "corruptJson": "HANDLED",
+  "socketAbort": "HANDLED"
+}

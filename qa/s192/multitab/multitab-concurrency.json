@@ -1,0 +1,6 @@
+{
+  "lockMechanism": "Web Locks API (navigator.locks) with fallback queue",
+  "transactionsTested": 20,
+  "racesDetected": 0,
+  "dataLoss": false
+}

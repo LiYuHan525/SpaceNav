@@ -1,0 +1,5 @@
+{
+  "rfc412Handled": true,
+  "alistOverwriteObserved": true,
+  "architecturalConstraint": "AList WebDAV lacks atomic CAS, causing stale PUT overwrites"
+}

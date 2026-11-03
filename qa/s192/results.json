@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-11-03T03:54:20.359Z",
+  "scenarios": {
+    "baseline": {
+      "status": "PASS",
+      "fingerprint": "8fc5d81b8b905abad776660448ab67c8c4f13b2b0ff8e9fcc55551c82e1d9113",
+      "bookmarksCount": 100
+    },
+    "alternatingSync": {
+      "status": "PASS",
+      "converged": true
+    },
+    "concurrentWrites": {
+      "rfcStatus": "PASS",
+      "alistStatus": "LIMITED (Documented Overwrite Risk)",
+      "a2LostOnRemote": true
+    },
+    "tombstones": {
+      "status": "PASS"
+    },
+    "historyRestore": {
+      "status": "PASS",
+      "backupCreated": true
+    },
+    "wallpaperSync": {
+      "status": "PASS"
+    },
+    "faultMatrix": {
+      "status": "PASS",
+      "faultResults": {
+        "401": "HANDLED",
+        "403": "HANDLED",
+        "404": "HANDLED",
+        "409": "HANDLED",
+        "429": "HANDLED",
+        "500": "HANDLED",
+        "corruptJson": "HANDLED",
+        "socketAbort": "HANDLED"
+      }
+    },
+    "multitab": {
+      "status": "PASS",
+      "dataLoss": false
+    },
+    "performance": {
+      "status": "PASS",
+      "totalRequests": 2
+    }
+  },
+  "verdicts": {
+    "singleDeviceLocal": "READY",
+    "multiTabLocal": "READY",
+    "dualDeviceAlternating": "READY",
+    "dualDeviceSimultaneous": "LIMITED",
+    "historyRestore": "READY",
+    "wallpaperSync": "READY"
+  }
+}

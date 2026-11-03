@@ -1,0 +1,294 @@
+{
+  "converged": true,
+  "fingerprint": "b2b1daac522963a0f69fdbaa5d32becfc251c8c0bc822facb29cf8b8124fd2e6",
+  "metrics": {
+    "totalRequests": 14,
+    "getCount": 5,
+    "mainPutCount": 5,
+    "historyPutCount": 4,
+    "propfindCount": 0,
+    "mkcolCount": 0,
+    "wallpaperPutCount": 0,
+    "wallpaperGetCount": 0,
+    "retriesObserved": 0,
+    "preconditionsFailedCount": 0,
+    "errorResponsesCount": 0,
+    "bytesReceived": 451430,
+    "bytesSent": 242064,
+    "requestLog": [
+      {
+        "timestamp": 1793678060397,
+        "method": "PUT",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "48201"
+        },
+        "bodyLength": 48201,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060404,
+        "method": "GET",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "cache-control": "max-age=0",
+          "accept-encoding": "gzip, deflate"
+        },
+        "bodyLength": 0,
+        "responseStatus": 200
+      },
+      {
+        "timestamp": 1793678060409,
+        "method": "GET",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "cache-control": "max-age=0",
+          "accept-encoding": "gzip, deflate"
+        },
+        "bodyLength": 0,
+        "responseStatus": 200
+      },
+      {
+        "timestamp": 1793678060416,
+        "method": "PUT",
+        "pathname": "/SpaceNav/history/20261103T035420Z-06caf6c80cec.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "51967"
+        },
+        "bodyLength": 51967,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060418,
+        "method": "PUT",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "if-match": "\"etag-2-1793678060397\"",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "pragma": "no-cache",
+          "cache-control": "no-cache",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "48550"
+        },
+        "bodyLength": 48550,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060419,
+        "method": "GET",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "cache-control": "max-age=0",
+          "accept-encoding": "gzip, deflate"
+        },
+        "bodyLength": 0,
+        "responseStatus": 200
+      },
+      {
+        "timestamp": 1793678060424,
+        "method": "PUT",
+        "pathname": "/SpaceNav/history/20261103T035420Z-44c76db7886d.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "52342"
+        },
+        "bodyLength": 52342,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060426,
+        "method": "PUT",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "if-match": "\"etag-3-1793678060418\"",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "pragma": "no-cache",
+          "cache-control": "no-cache",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "48550"
+        },
+        "bodyLength": 48550,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060428,
+        "method": "GET",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "cache-control": "max-age=0",
+          "accept-encoding": "gzip, deflate"
+        },
+        "bodyLength": 0,
+        "responseStatus": 200
+      },
+      {
+        "timestamp": 1793678060432,
+        "method": "PUT",
+        "pathname": "/SpaceNav/history/20261103T035420Z-f131441de072.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "52342"
+        },
+        "bodyLength": 52342,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060434,
+        "method": "PUT",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "if-match": "\"etag-4-1793678060426\"",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "pragma": "no-cache",
+          "cache-control": "no-cache",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "48562"
+        },
+        "bodyLength": 48562,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060435,
+        "method": "GET",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "cache-control": "max-age=0",
+          "accept-encoding": "gzip, deflate"
+        },
+        "bodyLength": 0,
+        "responseStatus": 200
+      },
+      {
+        "timestamp": 1793678060440,
+        "method": "PUT",
+        "pathname": "/SpaceNav/history/20261103T035420Z-955958ff3222.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "52354"
+        },
+        "bodyLength": 52354,
+        "responseStatus": 201
+      },
+      {
+        "timestamp": 1793678060441,
+        "method": "PUT",
+        "pathname": "/SpaceNav/spacenav-data.json",
+        "headers": {
+          "host": "127.0.0.1:7246",
+          "connection": "keep-alive",
+          "authorization": "Basic dGVzdC11c2VyOnNlY3VyZS1wYXNz",
+          "content-type": "application/json; charset=utf-8",
+          "if-match": "\"etag-5-1793678060434\"",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "pragma": "no-cache",
+          "cache-control": "no-cache",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "48562"
+        },
+        "bodyLength": 48562,
+        "responseStatus": 201
+      }
+    ]
+  }
+}
