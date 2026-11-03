@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-11-03T04:05:29.538Z",
+  "version": "1.0.0",
+  "chromeVersion": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "browserTests": {
+    "appMounted": "PASS",
+    "spacesRendered": "PASS",
+    "searchInput": "PASS",
+    "searchInteraction": "PASS",
+    "settingsCenter": "PASS",
+    "settingsTabsCount": "PASS"
+  },
+  "consoleErrors": [],
+  "viewportsTested": [
+    {
+      "name": "800x600",
+      "width": 800,
+      "height": 600,
+      "status": "PASS",
+      "screenshot": "evidence/viewport-800x600.png"
+    },
+    {
+      "name": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "status": "PASS",
+      "screenshot": "evidence/viewport-1024x768.png"
+    },
+    {
+      "name": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "screenshot": "evidence/viewport-1440x900.png"
+    },
+    {
+      "name": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "status": "PASS",
+      "screenshot": "evidence/viewport-1920x1080.png"
+    },
+    {
+      "name": "2560x1440",
+      "width": 2560,
+      "height": 1440,
+      "status": "PASS",
+      "screenshot": "evidence/viewport-2560x1440.png"
+    },
+    {
+      "name": "3840x2160 (4K)",
+      "status": "NOT TESTED",
+      "reason": "无物理 4K 显示器硬件，按规范不使用 CSS 虚拟模拟冒充真机验收"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "artifact": "spacenav-v1.0.0.zip",
+  "sha256": "9f4242eb4639b2521fb21491d4f76c9a0341e8bad8d1fb8a5a8368712913424c",
+  "byteSize": 265676,
+  "createdAt": "2026-11-03T04:11:58.318Z",
+  "distFiles": [
+    {
+      "path": "assets/index-C1vv9-kH.css",
+      "sizeBytes": 68664
+    },
+    {
+      "path": "assets/index-DGLEpTeg.js",
+      "sizeBytes": 313775
+    },
+    {
+      "path": "assets/index-DHIOvqYA.js",
+      "sizeBytes": 364004
+    },
+    {
+      "path": "index.html",
+      "sizeBytes": 551
+    },
+    {
+      "path": "manifest.json",
+      "sizeBytes": 420
+    },
+    {
+      "path": "theme-init.js",
+      "sizeBytes": 426
+    }
+  ],
+  "zipEntries": [
+    {
+      "FullName": "assets/index-C1vv9-kH.css",
+      "Length": 68664
+    },
+    {
+      "FullName": "assets/index-DGLEpTeg.js",
+      "Length": 313775
+    },
+    {
+      "FullName": "assets/index-DHIOvqYA.js",
+      "Length": 364004
+    },
+    {
+      "FullName": "index.html",
+      "Length": 551
+    },
+    {
+      "FullName": "manifest.json",
+      "Length": 420
+    },
+    {
+      "FullName": "theme-init.js",
+      "Length": 426
+    }
+  ]
+}
