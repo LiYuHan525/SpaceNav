@@ -65,3 +65,21 @@
    Chrome 的本地存储（`chrome.storage.local`、`IndexedDB`、`localStorage`）严格与该扩展 ID 绑定。
 3. **后续升级须知**：
    当后续版本发布需要更新时，请务必参阅 [版本原位升级指南](file:///docs/UPGRADE.md)，采用**原地覆盖文件**的方式更新，**千万不要卸载扩展或更改解压目录**，否则将生成不同的扩展 ID，导致 Chrome 本地数据无法自动继承。
+
+---
+
+## 五、CRX 离线安装包（直接拖拽安装）
+
+项目现已提供正式签名打包好的 `.crx` 发布文件：
+`releases/spacenav-v1.0.0.crx`
+
+### 5.1 直接安装步骤：
+1. 打开 Chrome 访问 `chrome://extensions/`（或 Edge 访问 `edge://extensions/`）。
+2. 开启右上角 **「开发者模式」** 开关。
+3. 将 `releases/spacenav-v1.0.0.crx` 文件直接**拖入浏览器窗口**。
+4. 在弹出的提示中点击「添加扩展程序」即可完成安装。
+
+### 5.2 自定义构建与私钥：
+- 运行命令：`npm run pack:crx`
+- 脚本会自动读取本地 `spacenav.pem` 私钥进行 RSA-PSS (CRX3) 签名，并自动将产物输出至 `releases/` 目录。
+- 私钥文件 `spacenav.pem` 已被 `.gitignore` 保护，请勿泄漏。只要保留该私钥文件，每次构建生成的扩展 ID 将永久保持一致。
