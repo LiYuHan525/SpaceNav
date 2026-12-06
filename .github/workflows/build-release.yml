@@ -1,0 +1,114 @@
+name: Build & Release Extension
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: '同时发布/更新 GitHub Release（按 package.json 版本号打 vX.Y.Z）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension and server
+        run: npm run build:server
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Verify MV3 build artifacts
+        run: npm run verify:build
+
+      - name: Package extension ZIP
+        run: npm run package
+
+      - name: Read package version
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          ZIP_FILE="releases/spacenav-v${VERSION}.zip"
+          SHA_FILE="releases/spacenav-v${VERSION}.sha256"
+          MANIFEST_FILE="releases/spacenav-v${VERSION}-manifest.json"
+          SHA256=$(awk '{print $1}' "$SHA_FILE")
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "zip_file=${ZIP_FILE}" >> "$GITHUB_OUTPUT"
+          echo "sha_file=${SHA_FILE}" >> "$GITHUB_OUTPUT"
+          echo "manifest_file=${MANIFEST_FILE}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacenav-extension-v${{ steps.meta.outputs.version }}
+          path: |
+            ${{ steps.meta.outputs.zip_file }}
+            ${{ steps.meta.outputs.sha_file }}
+            ${{ steps.meta.outputs.manifest_file }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          ZIP_FILE: ${{ steps.meta.outputs.zip_file }}
+          SHA_FILE: ${{ steps.meta.outputs.sha_file }}
+          SHA256: ${{ steps.meta.outputs.sha256 }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${VERSION}"
+          fi
+
+          NOTES_FILE=$(mktemp)
+          cat <<EOF > "$NOTES_FILE"
+          ## SpaceNav ${TAG} 浏览器扩展安装包
+
+          ### 安装 / 升级步骤（Chrome / Edge / Chromium）
+          1. 在下方 **Assets** 中下载 \`spacenav-v${VERSION}.zip\` 并解压到本地目录（建议固定路径，后续原位覆盖即可保留配置）。
+          2. 在浏览器地址栏打开 \`chrome://extensions/\`（Edge 为 \`edge://extensions/\`）。
+          3. 打开右上角 **开发者模式**。
+          4. 点击 **加载已解压的扩展程序**，选择解压后的目录（目录内应直接包含 \`manifest.json\`）。
+
+          ### 校验信息
+          - **文件名**：\`spacenav-v${VERSION}.zip\`
+          - **SHA-256**：\`${SHA256}\`
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_FILE" "$SHA_FILE" --clobber
+            gh release edit "$TAG" --title "SpaceNav ${TAG}" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" "$ZIP_FILE" "$SHA_FILE" \
+              --title "SpaceNav ${TAG}" \
+              --notes-file "$NOTES_FILE" \
+              --target "$GITHUB_SHA"
+          fi

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import { execSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,9 +28,14 @@ if (!fs.existsSync(path.join(distDir, 'manifest.json'))) {
 // Remove old zip if present
 if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
 
-// Use .NET ZipFile (avoids PowerShell Compress-Archive Write-Progress console buffer errors in non-interactive shells)
-const pwshCmd = `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${distDir}', '${zipPath}', [System.IO.Compression.CompressionLevel]::Optimal, $false)"`;
-execSync(pwshCmd, { stdio: 'inherit' });
+// Create ZIP archive cross-platform (Windows .NET ZipFile / Linux & macOS zip CLI)
+if (process.platform === 'win32') {
+  // Use .NET ZipFile (avoids PowerShell Compress-Archive Write-Progress console buffer errors in non-interactive shells)
+  const pwshCmd = `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${distDir}', '${zipPath}', [System.IO.Compression.CompressionLevel]::Optimal, $false)"`;
+  execSync(pwshCmd, { stdio: 'inherit' });
+} else {
+  execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: distDir, stdio: 'inherit' });
+}
 
 if (!fs.existsSync(zipPath)) {
   throw new Error(`Failed to create release zip at ${zipPath}`);
@@ -63,14 +68,27 @@ function walkDir(dir, base = '') {
 
 const fileList = walkDir(distDir);
 
-// Verify ZIP entry structure using PowerShell
-const testZipCmd = `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::OpenRead('${zipPath}').Entries | Select-Object -Property FullName, Length | ConvertTo-Json"`;
-const zipEntriesJson = execSync(testZipCmd, { encoding: 'utf8' });
-const zipEntries = JSON.parse(zipEntriesJson);
+// Verify ZIP entry structure cross-platform
+let zipEntries = [];
+if (process.platform === 'win32') {
+  const testZipCmd = `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::OpenRead('${zipPath}').Entries | Select-Object -Property FullName, Length | ConvertTo-Json"`;
+  const zipEntriesJson = execSync(testZipCmd, { encoding: 'utf8' });
+  const parsed = JSON.parse(zipEntriesJson);
+  zipEntries = Array.isArray(parsed) ? parsed : [parsed];
+} else {
+  const namesOutput = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' });
+  const sizeByPath = new Map(fileList.map((f) => [f.path, f.sizeBytes]));
+  zipEntries = namesOutput
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^\.\//, ''))
+    .filter((line) => line && !line.endsWith('/'))
+    .map((name) => ({ FullName: name, Length: sizeByPath.get(name) ?? 0 }));
+}
 
-const rootManifestFound = zipEntries.some(e => e.FullName === 'manifest.json' || e.FullName === 'index.html');
-if (!rootManifestFound) {
-  throw new Error('ZIP validation failed: manifest.json is not directly at archive root!');
+const rootManifestFound = zipEntries.some((e) => e.FullName === 'manifest.json');
+const rootIndexFound = zipEntries.some((e) => e.FullName === 'index.html');
+if (!rootManifestFound || !rootIndexFound) {
+  throw new Error('ZIP validation failed: manifest.json and index.html must be directly at archive root!');
 }
 
 const releaseMetadata = {

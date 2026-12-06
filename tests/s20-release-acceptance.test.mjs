@@ -16,12 +16,12 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../'
 // Phase 1: S20.0 — Pre-Release Configuration & MV3 Audit
 // ============================================================================
 
-test('S20.0: Version alignment between package.json, manifest.json and target v1.0.0', () => {
+test('S20.0: Version alignment between package.json and manifest.json', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'public/manifest.json'), 'utf8'));
 
-  assert.equal(pkg.version, '1.0.0', 'package.json version must be 1.0.0');
-  assert.equal(manifest.version, '1.0.0', 'manifest.json version must be 1.0.0');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/, 'package.json version must be valid semver');
+  assert.equal(manifest.version, pkg.version, 'manifest.json version must match package.json version');
   assert.equal(manifest.manifest_version, 3, 'Must be Chrome Manifest V3');
   assert.equal(manifest.chrome_url_overrides?.newtab, 'index.html');
 });
@@ -29,8 +29,8 @@ test('S20.0: Version alignment between package.json, manifest.json and target v1
 test('S20.0: Chrome MV3 Permissions & CSP Audit', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'public/manifest.json'), 'utf8'));
 
-  // Ensure no over-privileged permissions
-  assert.deepEqual(manifest.permissions, ['storage', 'favicon']);
+  // Ensure no over-privileged permissions (activeTab & tabs required for popup vault & quick bookmarking)
+  assert.deepEqual(manifest.permissions, ['storage', 'favicon', 'activeTab', 'tabs']);
   assert.deepEqual(manifest.optional_host_permissions, ['https://*/*', 'http://*/*']);
   assert.equal(manifest.host_permissions, undefined, 'Must not claim permanent all-host permissions');
 

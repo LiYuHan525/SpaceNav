@@ -9,9 +9,14 @@ const manifest = JSON.parse(await readFile(path.join(dist, 'manifest.json'), 'ut
 assert.equal(manifest.manifest_version, 3);
 assert.equal(manifest.chrome_url_overrides.newtab, 'index.html');
 assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
-assert.deepEqual(manifest.permissions, ['storage', 'favicon']);
+assert.deepEqual(manifest.permissions, ['storage', 'favicon', 'activeTab', 'tabs']);
 assert.deepEqual(manifest.optional_host_permissions, ['https://*/*', 'http://*/*']);
 assert.equal(manifest.host_permissions, undefined);
+assert.equal(manifest.action?.default_popup, 'popup.html');
+assert.equal(manifest.background?.service_worker, 'background.js');
+await access(path.join(dist, 'popup.html'));
+await access(path.join(dist, 'background.js'));
+await access(path.join(dist, 'content.js'));
 const html = await readFile(path.join(dist, manifest.chrome_url_overrides.newtab), 'utf8');
 const files = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^\"]+)"/g)].map((match) => match[1]);
 assert.ok(files.some((file) => file.endsWith('.js')));
