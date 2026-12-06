@@ -19,8 +19,9 @@ test('display preview updates CSS immediately, coalesces persistence, and does n
     react: {useCallback:fn=>fn, useRef:value=>({current:value}), useState:value=>[value,()=>stateUpdates++], useEffect:()=>{}},
     './wallpaperModel':model,
     './wallpaperCache':{getWallpaperBlob:forbidden,putWallpaperBlob:forbidden,pruneWallpaperCache:forbidden},
-    './wallpaperImage':{prepareWallpaper:forbidden}, './wallpaperSync':{syncWallpaperAsset:forbidden},
-    './storage':{}, './webdav':{},
+    './wallpaperImage':{prepareWallpaper:forbidden},
+    './apiClient':{uploadWallpaperToServer:forbidden,downloadWallpaperFromServer:forbidden,isServerMode:()=>false,normalizeServerUrl:u=>u},
+    './storage':{transactNavigation:forbidden,loadServerConnection:forbidden,SERVER_CONNECTION_KEY:'spaceNavServerConnection'},
   };
   const output=ts.transpileModule(readFileSync(new URL('../src/useWallpaper.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   const module={exports:{}};

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createInitialData, migrateData } from '../.test-build/model.js';
 import { DEFAULT_PANEL_OPACITY, sanitizePanelOpacity, updatePanelOpacity } from '../.test-build/panelOpacity.js';
 import { STORAGE_KEY, loadNavigation, transactNavigation } from '../.test-build/storage.js';
-import { extractSyncPayload, mergeRemoteIntoLocal, reconcileSyncResult, smartMerge, syncWebDav } from '../.test-build/webdav.js';
+import { extractSyncPayload, mergeRemoteIntoLocal, reconcileSyncResult, smartMerge } from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 
 const serialTest = (name, run) => test(name, { concurrency: false }, run);
 
@@ -24,10 +25,10 @@ async function withGlobals(values, run) {
   }
 }
 
-const webDavConfig = {
-  serverUrl: 'https://dav.example.test/SpaceNav/',
+const serverConn = {
+  serverUrl: 'https://nav.example.test',
   username: 'opacity-test-user',
-  password: 'opacity-test-password',
+  token: 'opacity-test-token',
   autoSync: false,
 };
 
@@ -198,8 +199,8 @@ serialTest('transactNavigation serializes quick opacity changes, reloads them, a
   });
 });
 
-serialTest('WebDAV JSON upload and two-device pull/push preserve opacity without wallpaper uploads', async () => {
-  let remoteText = null;
+serialTest('Server JSON upload and two-device pull/push preserve opacity without wallpaper uploads', async () => {
+  let remoteData = null;
   let putCount = 0;
   const requests = [];
   const originalFetch = globalThis.fetch;
@@ -208,39 +209,41 @@ serialTest('WebDAV JSON upload and two-device pull/push preserve opacity without
     const method = init.method ?? 'GET';
     requests.push({ url, method, body: init.body });
     if (method === 'GET') {
-      if (!remoteText) return new Response(null, { status: 404 });
-      return new Response(remoteText, {
+      if (!remoteData) return new Response(null, { status: 404 });
+      return new Response(JSON.stringify(remoteData), {
         status: 200,
         headers: { 'Content-Type': 'application/json', ETag: '"opacity-v' + putCount + '"' },
       });
     }
     if (method === 'PUT') {
       putCount += 1;
-      remoteText = String(init.body);
-      return new Response(null, { status: 201, headers: { ETag: '"opacity-v' + putCount + '"' } });
+      const body = JSON.parse(String(init.body));
+      remoteData = body.data;
+      return new Response(JSON.stringify({ ok: true, data: remoteData, etag: '"opacity-v' + putCount + '"', merged: false }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', ETag: '"opacity-v' + putCount + '"' },
+      });
     }
-    throw new Error('Unexpected WebDAV request: ' + method);
+    throw new Error('Unexpected HTTP request: ' + method);
   };
 
   try {
     const firstDevice = updatePanelOpacity(createInitialData(), 0.63);
-    const firstPush = await syncWebDav(webDavConfig, firstDevice, { mode: 'push' });
+    const firstPush = await syncWithRemoteServer(serverConn, firstDevice, { mode: 'push' });
     assert.equal(firstPush.action, 'pushed');
-    const firstRemote = JSON.parse(remoteText);
-    assert.equal(firstRemote.preferences.panelOpacity, 0.63);
-    assert.equal(firstRemote.preferences.panelOpacityUpdatedAt, firstDevice.preferences.panelOpacityUpdatedAt);
-    assert.equal('wallpaper' in firstRemote.preferences, false);
+    assert.equal(remoteData.preferences.panelOpacity, 0.63);
+    assert.equal(remoteData.preferences.panelOpacityUpdatedAt, firstDevice.preferences.panelOpacityUpdatedAt);
 
-    const secondDevice = await syncWebDav(webDavConfig, createInitialData(), { mode: 'pull' });
+    const secondDevice = await syncWithRemoteServer(serverConn, createInitialData(), { mode: 'pull' });
     assert.equal(secondDevice.action, 'pulled');
     assert.equal(secondDevice.mergedData.preferences.panelOpacity, 0.63);
     assert.equal(secondDevice.mergedData.preferences.panelOpacityUpdatedAt, firstDevice.preferences.panelOpacityUpdatedAt);
 
     const changedSecondDevice = updatePanelOpacity(secondDevice.mergedData, 0.82);
-    await syncWebDav(webDavConfig, changedSecondDevice, { mode: 'push' });
-    assert.equal(JSON.parse(remoteText).preferences.panelOpacity, 0.82);
+    await syncWithRemoteServer(serverConn, changedSecondDevice, { mode: 'push' });
+    assert.equal(remoteData.preferences.panelOpacity, 0.82);
 
-    const firstDevicePulled = await syncWebDav(webDavConfig, firstDevice, { mode: 'pull' });
+    const firstDevicePulled = await syncWithRemoteServer(serverConn, firstDevice, { mode: 'pull' });
     assert.equal(firstDevicePulled.mergedData.preferences.panelOpacity, 0.82);
     assert.equal(
       firstDevicePulled.mergedData.preferences.panelOpacityUpdatedAt,
@@ -249,7 +252,7 @@ serialTest('WebDAV JSON upload and two-device pull/push preserve opacity without
 
     const puts = requests.filter(request => request.method === 'PUT');
     assert.equal(puts.length, 2);
-    assert.ok(puts.every(request => new URL(request.url).pathname.endsWith('/spacenav-data.json')));
+    assert.ok(puts.every(request => new URL(request.url).pathname.endsWith('/api/nav')));
     assert.ok(puts.every(request => typeof request.body === 'string'));
   } finally {
     globalThis.fetch = originalFetch;

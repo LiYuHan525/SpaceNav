@@ -77,11 +77,37 @@ npm run typecheck
 # 自动化测试套件（运行所有单元测试与集成测试）
 npm test
 
-# 生产环境打包构建
+# production build (extension)
 npm run build
+
+# build frontend + backend server
+npm run build:server
+
+# start self-hosted web navigation server (default port 3002)
+npm start
 
 # 构建产物完整性校验
 npm run verify:build
+```
+
+---
+
+## 三（附）、服务端自托管部署（类 Sun-Panel Web 模式）
+
+SpaceNav 支持以 **后端服务 + 网页导航面板** 模式直接部署在服务器或 NAS 上，浏览器无需安装插件即可直接使用，所有书签、空间、分组、壁纸与历史快照均**直接实时保存到服务器 `/data` 目录**。
+
+### 方式 1：Docker Compose 一键部署（推荐）
+```sh
+docker compose up -d --build
+```
+- 默认访问地址：`http://localhost:3002`
+- 数据持久化目录：`./data`（包含 `spacenav-data.json`、`config.json`、`wallpapers/`、`history/`、`favicons/`）
+- 访问密码保护：可通过环境变量 `SPACENAV_PASSWORD` 初始化，也可在网页端「设置 → 同步 → 服务端直存与访问密码保护」中随时设置、修改或关闭密码。
+
+### 方式 2：Node.js 直接启动
+```sh
+npm run build:server
+PORT=3002 DATA_DIR=./data npm start
 ```
 
 ---

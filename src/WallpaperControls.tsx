@@ -17,7 +17,7 @@ export function WallpaperControls({ settings, status, onUpload, onChange, onComm
       const input = event.currentTarget, file = input.files?.[0]; if (!file) return;
       setBusy(true); setError(''); try { await onUpload(file); } catch (reason) { setError(reason instanceof Error ? reason.message : '图片处理失败'); } finally { setBusy(false); input.value = ''; }
     }} /></label>
-    <p className="wallpaper-help">JPEG、PNG、WebP，最大 15 MB；图片缓存在本机，使用 WebDAV 二进制同步。</p>
+    <p className="wallpaper-help">JPEG、PNG、WebP，最大 15 MB；支持直传 SpaceNav 服务端并在多端自动同步。</p>
     <div className="wallpaper-fit" role="group" aria-label="填充方式">
       <button type="button" aria-pressed={display.fit === 'cover'} onClick={() => changeDisplay({ fit: 'cover' })}>覆盖填充</button>
       <button type="button" aria-pressed={display.fit === 'contain'} onClick={() => changeDisplay({ fit: 'contain' })}>完整显示</button>

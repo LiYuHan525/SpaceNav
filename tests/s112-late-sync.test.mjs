@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as model from '../.test-build/model.js';
 import * as storage from '../.test-build/storage.js';
-import * as webdav from '../.test-build/webdav.js';
+import * as syncMerge from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 import * as dragSort from '../.test-build/dragSort.js';
 
 function deferred() {
@@ -92,11 +93,19 @@ function createBaseData(count = 20) {
 }
 
 const testConfig = {
-  serverUrl: 'https://dav.test.invalid/SpaceNav/',
+  serverUrl: 'https://nav.test.invalid',
   username: 'test-user',
-  password: 'test-password',
+  token: 'test-token',
   autoSync: true,
 };
+
+function okPutResponse(options, etag = '"etag-2"') {
+  const body = JSON.parse(String(options.body));
+  return new Response(JSON.stringify({ ok: true, data: body.data, etag, merged: false }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json', ETag: etag },
+  });
+}
 
 test('Case 1: GET 等待期间新增书签 - 原有 20 个书签保留，新增 X 保留，本地 21 个书签且持久化一致', async () => {
   const initial = createBaseData(20);
@@ -104,7 +113,7 @@ test('Case 1: GET 等待期间新增书签 - 原有 20 个书签保留，新增 
   const getStarted = deferred();
   const releaseGet = deferred();
 
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
+  const remotePayload = syncMerge.extractSyncPayload(initial, 100);
   remotePayload.preferences.network = 'external'; // causes mergedData
 
   const customFetch = async (url, options = {}) => {
@@ -118,13 +127,13 @@ test('Case 1: GET 等待期间新增书签 - 原有 20 个书签保留，新增 
       });
     }
     if (method === 'PUT') {
-      return new Response(null, { status: 201, headers: { ETag: '"etag-2"' } });
+      return okPutResponse(options, '"etag-2"');
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
-    const syncPromise = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncPromise = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
     await getStarted.promise;
 
     // Locally add bookmark X while GET is in flight
@@ -150,7 +159,7 @@ test('Case 1: GET 等待期间新增书签 - 原有 20 个书签保留，新增 
 
     // Apply sync result using reconcileSyncResult
     const finalData = await storage.transactNavigation(current =>
-      webdav.reconcileSyncResult(current, res.mergedData),
+      syncMerge.reconcileSyncResult(current, res.mergedData),
     );
 
     assert.equal(finalData.bookmarks.length, 21, 'Must contain all 20 base bookmarks + new bookmark X');
@@ -174,7 +183,7 @@ test('Case 2: GET 等待期间编辑书签 - 本地修改 A -> B 不被旧快照
   const getStarted = deferred();
   const releaseGet = deferred();
 
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
+  const remotePayload = syncMerge.extractSyncPayload(initial, 100);
   remotePayload.preferences.network = 'external';
 
   const customFetch = async (url, options = {}) => {
@@ -188,13 +197,13 @@ test('Case 2: GET 等待期间编辑书签 - 本地修改 A -> B 不被旧快照
       });
     }
     if (method === 'PUT') {
-      return new Response(null, { status: 201, headers: { ETag: '"etag-2"' } });
+      return okPutResponse(options, '"etag-2"');
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
-    const syncPromise = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncPromise = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
     await getStarted.promise;
 
     // Locally edit bm-01 name to 'Locally Renamed B' with fresh timestamp
@@ -208,7 +217,7 @@ test('Case 2: GET 等待期间编辑书签 - 本地修改 A -> B 不被旧快照
     assert.ok(res.mergedData);
 
     const finalData = await storage.transactNavigation(current =>
-      webdav.reconcileSyncResult(current, res.mergedData),
+      syncMerge.reconcileSyncResult(current, res.mergedData),
     );
 
     const bm1 = finalData.bookmarks.find(b => b.id === 'bm-01');
@@ -223,7 +232,7 @@ test('Case 3: GET 等待期间删除书签 - X 不得错误复活，删除墓碑
   const releaseGet = deferred();
 
   // Remote snapshot still contains bm-01
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
+  const remotePayload = syncMerge.extractSyncPayload(initial, 100);
   remotePayload.preferences.network = 'external';
 
   const customFetch = async (url, options = {}) => {
@@ -237,13 +246,13 @@ test('Case 3: GET 等待期间删除书签 - X 不得错误复活，删除墓碑
       });
     }
     if (method === 'PUT') {
-      return new Response(null, { status: 201, headers: { ETag: '"etag-2"' } });
+      return okPutResponse(options, '"etag-2"');
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
-    const syncPromise = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncPromise = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
     await getStarted.promise;
 
     // Locally delete bm-01 while GET is pending
@@ -254,7 +263,7 @@ test('Case 3: GET 等待期间删除书签 - X 不得错误复活，删除墓碑
     assert.ok(res.mergedData);
 
     const finalData = await storage.transactNavigation(current =>
-      webdav.reconcileSyncResult(current, res.mergedData),
+      syncMerge.reconcileSyncResult(current, res.mergedData),
     );
 
     assert.equal(finalData.bookmarks.some(b => b.id === 'bm-01'), false, 'Deleted bookmark must NOT resurrect');
@@ -271,7 +280,7 @@ test('Case 4: GET 等待期间新增 Tag - 标签保留，书签 tagId 仍然有
   const getStarted = deferred();
   const releaseGet = deferred();
 
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
+  const remotePayload = syncMerge.extractSyncPayload(initial, 100);
   remotePayload.preferences.network = 'external';
 
   const customFetch = async (url, options = {}) => {
@@ -285,13 +294,13 @@ test('Case 4: GET 等待期间新增 Tag - 标签保留，书签 tagId 仍然有
       });
     }
     if (method === 'PUT') {
-      return new Response(null, { status: 201, headers: { ETag: '"etag-2"' } });
+      return okPutResponse(options, '"etag-2"');
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
-    const syncPromise = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncPromise = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
     await getStarted.promise;
 
     // Locally add K8S tag and bind it to bm-01
@@ -306,7 +315,7 @@ test('Case 4: GET 等待期间新增 Tag - 标签保留，书签 tagId 仍然有
     assert.ok(res.mergedData);
 
     const finalData = await storage.transactNavigation(current =>
-      webdav.reconcileSyncResult(current, res.mergedData),
+      syncMerge.reconcileSyncResult(current, res.mergedData),
     );
 
     const tag = finalData.tags?.find(t => t.id === 'tag-k8s');
@@ -320,13 +329,16 @@ test('Case 4: GET 等待期间新增 Tag - 标签保留，书签 tagId 仍然有
 
 test('Case 5: PUT 等待期间本地新增 - X 保留，X 不被错误覆盖，后续同步能够上传 X', async () => {
   const initial = createBaseData(5);
+  initial.preferences.theme = 'warm-gray';
+  initial.preferences.themeUpdatedAt = 200;
   const { chrome } = createMockChromeStorage(initial);
   const putStarted = deferred();
   const releasePut = deferred();
   const uploadedBodies = [];
 
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
-  remotePayload.preferences.network = 'external';
+  const remotePayload = syncMerge.extractSyncPayload(createBaseData(5), 100);
+  remotePayload.preferences.theme = 'ocean-glass';
+  remotePayload.preferences.themeUpdatedAt = 100;
 
   const customFetch = async (url, options = {}) => {
     const method = options.method ?? 'GET';
@@ -337,16 +349,17 @@ test('Case 5: PUT 等待期间本地新增 - X 保留，X 不被错误覆盖，�
       });
     }
     if (method === 'PUT') {
-      uploadedBodies.push(JSON.parse(options.body));
+      const parsed = JSON.parse(options.body);
+      uploadedBodies.push(parsed.data);
       putStarted.resolve();
       await releasePut.promise;
-      return new Response(null, { status: 201, headers: { ETag: `"etag-${uploadedBodies.length + 1}"` } });
+      return okPutResponse(options, `"etag-${uploadedBodies.length + 1}"`);
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
-    const syncPromise = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncPromise = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
     await putStarted.promise;
 
     // While PUT of version A is waiting, user adds bookmark X
@@ -372,14 +385,14 @@ test('Case 5: PUT 等待期间本地新增 - X 保留，X 不被错误覆盖，�
 
     // Apply sync result
     const localAfterSync1 = await storage.transactNavigation(current =>
-      webdav.reconcileSyncResult(current, res.mergedData),
+      syncMerge.reconcileSyncResult(current, res.mergedData),
     );
 
     // X is preserved locally
     assert.ok(localAfterSync1.bookmarks.some(b => b.id === 'bm-put-new'));
 
     // Now trigger the subsequent sync cycle
-    const subsequentSync = await webdav.syncWebDav(testConfig, localAfterSync1, { mode: 'auto' });
+    const subsequentSync = await syncWithRemoteServer(testConfig, localAfterSync1, { mode: 'auto' });
     assert.equal(subsequentSync.status, 'success');
 
     // The second PUT uploaded the payload containing bm-put-new
@@ -398,7 +411,7 @@ test('Case 6: 多标签页竞争 - 两个页面并发操作，无旧状态回写
   const getStarted = deferred();
   const releaseGet = deferred();
 
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
+  const remotePayload = syncMerge.extractSyncPayload(initial, 100);
   remotePayload.preferences.network = 'external';
 
   const customFetch = async (url, options = {}) => {
@@ -412,14 +425,14 @@ test('Case 6: 多标签页竞争 - 两个页面并发操作，无旧状态回写
       });
     }
     if (method === 'PUT') {
-      return new Response(null, { status: 201, headers: { ETag: '"etag-2"' } });
+      return okPutResponse(options, '"etag-2"');
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
     // Tab A starts sync with initial snapshot
-    const tabASync = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const tabASync = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
     await getStarted.promise;
 
     // Tab B adds a bookmark in the shared storage
@@ -444,7 +457,7 @@ test('Case 6: 多标签页竞争 - 两个页面并发操作，无旧状态回写
 
     // Tab A applies sync result
     const tabAFinal = await storage.transactNavigation(current =>
-      webdav.reconcileSyncResult(current, resA.mergedData),
+      syncMerge.reconcileSyncResult(current, resA.mergedData),
     );
 
     // Check shared storage
@@ -490,7 +503,7 @@ test('Case 7: 同步失败 (401, 409, 412, 500, 网络超时) - 已提交的本�
 
       // Sync fails
       await assert.rejects(async () => {
-        await webdav.syncWebDav(testConfig, currentBeforeSync, { mode: 'auto' });
+        await syncWithRemoteServer(testConfig, currentBeforeSync, { mode: 'auto' });
       });
 
       // App error handler records status but never overwrites local storage
@@ -511,7 +524,7 @@ test('Case 8: 重叠同步 - 自动同步与手动同步并发，不出现迟到
   const getARelease = deferred();
   const getBRelease = deferred();
 
-  const remotePayload = webdav.extractSyncPayload(initial, 100);
+  const remotePayload = syncMerge.extractSyncPayload(initial, 100);
   remotePayload.preferences.network = 'external';
 
   let callCount = 0;
@@ -533,17 +546,17 @@ test('Case 8: 重叠同步 - 自动同步与手动同步并发，不出现迟到
       });
     }
     if (method === 'PUT') {
-      return new Response(null, { status: 201, headers: { ETag: '"etag-2"' } });
+      return okPutResponse(options, '"etag-2"');
     }
     return new Response(null, { status: 405 });
   };
 
   await withGlobals({ chrome, navigator: {}, fetch: customFetch }, async () => {
     // 1. Auto-sync A starts
-    const syncA = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncA = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
 
     // 2. Manual sync B starts
-    const syncB = webdav.syncWebDav(testConfig, initial, { mode: 'auto' });
+    const syncB = syncWithRemoteServer(testConfig, initial, { mode: 'auto' });
 
     // 3. User adds bookmark C
     await storage.transactNavigation(current => model.saveBookmark(current, {
@@ -563,12 +576,12 @@ test('Case 8: 重叠同步 - 自动同步与手动同步并发，不出现迟到
     // Network finishes out of order: B finishes before A
     getBRelease.resolve();
     const resB = await syncB;
-    await storage.transactNavigation(current => webdav.reconcileSyncResult(current, resB.mergedData));
+    await storage.transactNavigation(current => syncMerge.reconcileSyncResult(current, resB.mergedData));
 
     // Later, A finishes
     getARelease.resolve();
     const resA = await syncA;
-    await storage.transactNavigation(current => webdav.reconcileSyncResult(current, resA.mergedData));
+    await storage.transactNavigation(current => syncMerge.reconcileSyncResult(current, resA.mergedData));
 
     const finalStored = memory.get(storage.STORAGE_KEY);
     assert.ok(

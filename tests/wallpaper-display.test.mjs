@@ -1,21 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialData, migrateData } from '../.test-build/model.js';
-import { extractSyncPayload, reconcileSyncResult, smartMerge } from '../.test-build/webdav.js';
+import { extractSyncPayload, reconcileSyncResult, smartMerge } from '../.test-build/syncMerge.js';
 import {
   acknowledgeWallpaper,
   sanitizeWallpaper,
   updateWallpaper,
   WALLPAPER_DEFAULTS,
 } from '../.test-build/wallpaperModel.js';
-import { syncWallpaperAsset } from '../.test-build/wallpaperSync.js';
-
-const config = {
-  serverUrl: 'https://dav.example.test/SpaceNav/',
-  username: 'wallpaper-display-test',
-  password: 'test-password',
-  autoSync: true,
-};
 
 function asset(character) {
   const id = character.repeat(64);
@@ -208,33 +200,14 @@ test('acknowledging an upload of the same asset publishes the latest placement',
   assert.deepEqual(acknowledged.preferences.wallpaper, current);
 });
 
-test('changing only display settings does not repeat the binary upload', async () => {
-  const uploadedDestinations = new Set();
-  const calls = { uploads: 0, downloads: 0, marks: 0 };
-  const blob = new Blob(['image bytes']);
-  const deps = {
-    getWallpaperBlob: async () => blob,
-    putWallpaperBlob: async () => {},
-    isWallpaperUploaded: async (_ref, destination) => uploadedDestinations.has(destination),
-    markWallpaperUploaded: async (_ref, destination) => {
-      calls.marks++;
-      uploadedDestinations.add(destination);
-    },
-    uploadWallpaper: async () => { calls.uploads++; },
-    downloadWallpaper: async () => {
-      calls.downloads++;
-      return blob;
-    },
-  };
-
+test('changing only display settings keeps the same wallpaper asset ID without requiring re-upload', () => {
   const initial = settings(imageA, 10, { fit: 'cover', positionX: 50, positionY: 50 });
+  const dest = 'https://nav.example.test|wallpaper-display-test';
+  const acked = acknowledgeWallpaper(dataWithWallpaper(initial, undefined), initial, dest);
   const changed = settings(imageA, 11, { fit: 'contain', positionX: 0, positionY: 100 });
-  const first = await syncWallpaperAsset(config, initial, deps);
-  const second = await syncWallpaperAsset(config, changed, deps);
+  const updated = updateWallpaper(acked, changed);
 
-  assert.deepEqual(first.uploaded, initial);
-  assert.deepEqual(second.uploaded, changed);
-  assert.equal(calls.uploads, 1);
-  assert.equal(calls.downloads, 0);
-  assert.equal(calls.marks, 1);
+  assert.equal(updated.preferences.wallpaperPublished?.asset?.id, imageA.id);
+  assert.equal(updated.preferences.wallpaper?.asset?.id, imageA.id);
+  assert.equal(updated.preferences.wallpaper?.fit, 'contain');
 });

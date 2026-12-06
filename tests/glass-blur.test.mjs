@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createInitialData, migrateData } from '../.test-build/model.js';
 import { DEFAULT_GLASS_BLUR, previewGlassBlur, sanitizeGlassBlur, updateGlassBlur } from '../.test-build/glassBlur.js';
 import { STORAGE_KEY, loadNavigation, transactNavigation } from '../.test-build/storage.js';
-import { extractSyncPayload, mergeRemoteIntoLocal, reconcileSyncResult, smartMerge, syncWebDav } from '../.test-build/webdav.js';
+import { extractSyncPayload, smartMerge } from '../.test-build/syncMerge.js';
 
 const serialTest = (name, run) => test(name, { concurrency: false }, run);
 

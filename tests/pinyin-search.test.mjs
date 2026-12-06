@@ -9,7 +9,7 @@ import {
 import { buildBookmarkPinyinIndex, indexBookmarkName, loadPinyinModule } from '../.test-build/pinyinGenerator.js';
 await loadPinyinModule();
 import { migrateData } from '../.test-build/model.js';
-import { extractSyncPayload, smartMerge } from '../.test-build/webdav.js';
+import { extractSyncPayload, smartMerge } from '../.test-build/syncMerge.js';
 
 function bookmark(id, name, options = {}) {
   return {

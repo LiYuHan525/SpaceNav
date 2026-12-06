@@ -1,10 +1,25 @@
 {
   "manifest_version": 3,
   "name": "SpaceNav",
-  "version": "1.0.0",
-  "description": "按 Space、文件夹及分组组织固定网站的本地新标签页导航。",
-  "permissions": ["storage", "favicon"],
+  "version": "1.0.6",
+  "description": "按 Space、文件夹组织常用网站并集成服务端加密密码库的浏览器扩展。",
+  "permissions": ["storage", "favicon", "activeTab", "tabs"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "action": {
+    "default_title": "SpaceNav 密码库",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "chrome_url_overrides": { "newtab": "index.html" },
   "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
 }

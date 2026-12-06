@@ -1,0 +1,14 @@
+services:
+  spacenav:
+    build: .
+    image: spacenav:latest
+    container_name: spacenav
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3002
+      # 可选：首次启动时初始化访问密码（也可在网页端「设置 -> 同步 -> 服务端直存与访问密码保护」中设置或修改）
+      # - SPACENAV_PASSWORD=your_password_here

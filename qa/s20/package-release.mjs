@@ -28,8 +28,8 @@ if (!fs.existsSync(path.join(distDir, 'manifest.json'))) {
 // Remove old zip if present
 if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
 
-// Use PowerShell Compress-Archive
-const pwshCmd = `powershell -NoProfile -Command "Compress-Archive -Path '${distDir}/*' -DestinationPath '${zipPath}' -Force"`;
+// Use .NET ZipFile (avoids PowerShell Compress-Archive Write-Progress console buffer errors in non-interactive shells)
+const pwshCmd = `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${distDir}', '${zipPath}', [System.IO.Compression.CompressionLevel]::Optimal, $false)"`;
 execSync(pwshCmd, { stdio: 'inherit' });
 
 if (!fs.existsSync(zipPath)) {

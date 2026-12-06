@@ -3,6 +3,9 @@ dist/
 *.local
 .npm-cache/
 .test-build/
+.server-build/
+data/
 .chrome-user-data/
 qa/**/.chrome-user-data/
 *.pem
+.vault-master.key

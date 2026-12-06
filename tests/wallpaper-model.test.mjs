@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialData, migrateData } from '../.test-build/model.js';
-import { extractSyncPayload, resolveWebDavUrls } from '../.test-build/webdav.js';
+import { extractSyncPayload } from '../.test-build/syncMerge.js';
+import { normalizeServerUrl } from '../.test-build/apiClient.js';
 import { WALLPAPER_DEFAULTS, wallpaperFile, wallpaperAssetKey, wallpaperDestinationKey, sameWallpaperAsset, sanitizeWallpaper, safePublishedWallpaper, mergeWallpaperPreferences, updateWallpaper, acknowledgeWallpaper, retainWallpaper } from '../.test-build/wallpaperModel.js';
 
 function asset(character, mime = 'image/png') {
@@ -216,16 +217,16 @@ test('extracted JSON includes safe wallpaper settings while omitting binary and 
 });
 
 test('destination identity includes the resolved endpoint and account while excluding credentials', () => {
-  const config = { serverUrl: 'https://dav.example.test/SpaceNav', username: 'alice+team@example.test', password: 'do-not-cache-this-password', autoSync: true };
-  const key = value => wallpaperDestinationKey(resolveWebDavUrls(value).targetDirUrl, value.username);
-  assert.equal(key(config), key({ ...config, serverUrl: config.serverUrl + '/' }));
-  assert.equal(key(config), key({ ...config, password: 'changed-password' }));
+  const config = { serverUrl: 'http://127.0.0.1:3002/', username: 'alice+team@example.test', token: 'do-not-cache-this-token', autoSync: true };
+  const key = value => wallpaperDestinationKey(normalizeServerUrl(value.serverUrl), value.username);
+  assert.equal(key(config), key({ ...config, serverUrl: config.serverUrl.replace(/\/$/, '') }));
+  assert.equal(key(config), key({ ...config, token: 'changed-token' }));
   assert.notEqual(key(config), key({ ...config, username: 'bob' }));
-  assert.notEqual(key(config), key({ ...config, serverUrl: 'https://dav.example.test/Other/' }));
-  assert.notEqual(key(config), key({ ...config, serverUrl: 'https://other.example.test/SpaceNav/' }));
-  assert.equal(key(config).includes(config.password), false);
+  assert.notEqual(key(config), key({ ...config, serverUrl: 'http://127.0.0.1:3002/other' }));
+  assert.notEqual(key(config), key({ ...config, serverUrl: 'https://other.example.test' }));
+  assert.equal(key(config).includes(config.token), false);
   assert.equal(key(config).endsWith('|' + encodeURIComponent(config.username)), true);
-  assert.notEqual(wallpaperDestinationKey('https://dav.example.test/a|b/', 'c'), wallpaperDestinationKey('https://dav.example.test/a/', 'b|c'));
+  assert.notEqual(wallpaperDestinationKey('https://dav.example.test/a|b', 'c'), wallpaperDestinationKey('https://dav.example.test/a', 'b|c'));
 });
 test('equal desired revisions retain a newer upload acknowledgement after the asset stops pending', () => {
   const pending = dataWith(setting(b, 20), setting(a, 10));

@@ -3,13 +3,8 @@ import test from 'node:test';
 import { createInitialData, migrateData, reorderBookmark, reorderGroup } from '../.test-build/model.js';
 import { initializeNavigation, STORAGE_KEY, transactNavigation } from '../.test-build/storage.js';
 
-let webdav;
-try {
-  webdav = await import('../.test-build/webdav.js');
-} catch (error) {
-  if (error?.code === 'ERR_MODULE_NOT_FOUND' && /webdav\.js/.test(error.message)) webdav = null;
-  else throw error;
-}
+import * as syncMerge from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 
 const serialTest = (name, run) => test(name, { concurrency: false }, run);
 
@@ -66,17 +61,19 @@ async function withRemote(initialPayload, run) {
   let remotePayload = structuredClone(initialPayload);
   let putCount = 0;
   globalThis.fetch = async (_input, init = {}) => {
-    if (init.method === 'GET') {
+    const method = (init.method || 'GET').toUpperCase();
+    if (method === 'GET') {
       return remotePayload
         ? response(200, remotePayload, `"remote-${putCount}"`)
-        : response(404, undefined);
+        : response(404, { error: 'not found' });
     }
-    if (init.method === 'PUT') {
-      remotePayload = JSON.parse(init.body);
+    if (method === 'PUT') {
+      const body = JSON.parse(init.body);
+      remotePayload = body.data;
       putCount += 1;
-      return response(201, undefined, `"remote-${putCount}"`);
+      return response(200, { ok: true, data: remotePayload, etag: `"remote-${putCount}"`, merged: false }, `"remote-${putCount}"`);
     }
-    throw new Error(`Unexpected WebDAV method: ${init.method}`);
+    throw new Error(`Unexpected HTTP method: ${method}`);
   };
 
   try {
@@ -89,15 +86,15 @@ async function withRemote(initialPayload, run) {
   }
 }
 
-const webdavTest = (name, run) => test(name, { concurrency: false, skip: !webdav }, run);
+const syncTest = (name, run) => test(name, { concurrency: false }, run);
 const config = {
-  serverUrl: 'https://dav.example.test/SpaceNav',
+  serverUrl: 'https://nav.example.test',
   username: 'test-user',
-  password: 'test-password',
+  token: 'test-token',
   autoSync: false,
 };
 
-webdavTest('auto sync merges a sort from a pristine local seed over stale remote order', async () => {
+syncTest('auto sync merges a sort from a pristine local seed over stale remote order', async () => {
   const remoteBase = sortData();
   const localBase = structuredClone(remoteBase);
   assert.equal(localBase.preferences.updatedAt, undefined);
@@ -111,9 +108,9 @@ webdavTest('auto sync merges a sort from a pristine local seed over stale remote
   assert.deepEqual(idsInOrder(localSorted.groups), ['g-b', 'g-a', 'g-c']);
   assert.deepEqual(idsInOrder(localSorted.bookmarks), ['b', 'a', 'c']);
 
-  const staleRemote = webdav.extractSyncPayload(remoteBase, 200);
+  const staleRemote = syncMerge.extractSyncPayload(remoteBase, 200);
   await withRemote(staleRemote, async server => {
-    const result = await webdav.syncWebDav(config, localSorted, { mode: 'auto' });
+    const result = await syncWithRemoteServer(config, localSorted, { mode: 'auto' });
 
     assert.equal(result.action, 'merged', 'the first-sync pristine-local path must not pull over a local sort');
     assert.ok(result.mergedData);
@@ -125,17 +122,17 @@ webdavTest('auto sync merges a sort from a pristine local seed over stale remote
   });
 });
 
-webdavTest('a second pristine device pulls the synced group and bookmark order', async () => {
+syncTest('a second pristine device pulls the synced group and bookmark order', async () => {
   const secondDevice = sortData();
   const firstDevice = reorderBookmark(
     reorderGroup(structuredClone(secondDevice), 'g-a', 'g-c'),
     'a',
     'c',
   );
-  const uploaded = webdav.extractSyncPayload(firstDevice, 500);
+  const uploaded = syncMerge.extractSyncPayload(firstDevice, 500);
 
   await withRemote(uploaded, async () => {
-    const result = await webdav.syncWebDav(config, secondDevice, { mode: 'auto' });
+    const result = await syncWithRemoteServer(config, secondDevice, { mode: 'auto' });
 
     assert.equal(result.action, 'pulled');
     assert.ok(result.mergedData);
@@ -144,7 +141,7 @@ webdavTest('a second pristine device pulls the synced group and bookmark order',
   });
 });
 
-webdavTest('same-clock successive reorders remain newer as one container when smart-merging', () => {
+syncTest('same-clock successive reorders remain newer as one container when smart-merging', () => {
   const originalNow = Date.now;
   Date.now = () => 1234;
   try {
@@ -161,9 +158,9 @@ webdavTest('same-clock successive reorders remain newer as one container when sm
     assert.ok(secondGroups.groups[0].updatedAt > firstGroups.groups[0].updatedAt);
     assert.ok(secondBookmarks.bookmarks[0].updatedAt > firstBookmarks.bookmarks[0].updatedAt);
 
-    const staleRemote = webdav.extractSyncPayload(base, 100);
-    const mergedGroups = webdav.smartMerge(secondGroups, staleRemote);
-    const mergedBookmarks = webdav.smartMerge(secondBookmarks, staleRemote);
+    const staleRemote = syncMerge.extractSyncPayload(base, 100);
+    const mergedGroups = syncMerge.smartMerge(secondGroups, staleRemote);
+    const mergedBookmarks = syncMerge.smartMerge(secondBookmarks, staleRemote);
     assert.deepEqual(idsInOrder(mergedGroups.groups), ['g-c', 'g-b', 'g-a']);
     assert.deepEqual(idsInOrder(mergedBookmarks.bookmarks), ['c', 'b', 'a']);
   } finally {

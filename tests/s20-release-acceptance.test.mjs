@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as model from '../.test-build/model.js';
 import * as storage from '../.test-build/storage.js';
-import * as webdav from '../.test-build/webdav.js';
+import * as webdav from '../.test-build/syncMerge.js';
 import * as historySnapshot from '../.test-build/historySnapshot.js';
 import { DEFAULT_PANEL_OPACITY } from '../.test-build/panelOpacity.js';
 import { DEFAULT_GLASS_BLUR } from '../.test-build/glassBlur.js';

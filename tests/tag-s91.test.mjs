@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialData, migrateData, saveTag, removeTag, saveBookmark, moveBookmark, deleteSpace } from '../.test-build/model.js';
 import { searchBookmarks, getBookmarkMatchPriority } from '../.test-build/search.js';
-import { extractSyncPayload, smartMerge } from '../.test-build/webdav.js';
+import { extractSyncPayload, smartMerge } from '../.test-build/syncMerge.js';
 
 test('S9.1-1: 新建标签 - saveTag 创建新标签，具有稳定 ID、所属 Space、名称和颜色', () => {
   const data = createInitialData();

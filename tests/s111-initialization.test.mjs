@@ -5,7 +5,8 @@ import ts from 'typescript';
 import * as model from '../.test-build/model.js';
 import * as dataModule from '../.test-build/data.js';
 import * as storage from '../.test-build/storage.js';
-import { extractSyncPayload, mergeRemoteIntoLocal, smartMerge, syncWebDav } from '../.test-build/webdav.js';
+import { extractSyncPayload, mergeRemoteIntoLocal, smartMerge } from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 
 const serialTest = (name, run) => test(name, { concurrency: false }, run);
 const clone = value => structuredClone(value);
@@ -220,7 +221,7 @@ function runNewContainerDialog(initialData, kind, id) {
       deleteGroup, moveBookmark, saveBookmark } = model;
     const editor = { kind };
     const spaceId = 'work', folderId = null;
-    const crypto = { randomUUID: () => id };
+    const generateUuid = () => id;
     let data = initialData;
     const setData = update => { data = update(data); };
     const setEditor = () => {}, setQuery = () => {}, setNotice = () => {};
@@ -241,16 +242,21 @@ for (const kind of ['space', 'folder']) {
     await withGlobals({
       chrome: undefined,
       fetch: async (_url, options) => {
-        if (options.method === 'GET') {
+        const method = (options?.method || 'GET').toUpperCase();
+        if (method === 'GET') {
           return new Response(JSON.stringify(remote), { status: 200, headers: { ETag: '"s111-before"' } });
         }
-        assert.equal(options.method, 'PUT');
-        uploaded = JSON.parse(options.body);
-        return new Response(null, { status: 201, headers: { ETag: '"s111-after"' } });
+        assert.equal(method, 'PUT');
+        const body = JSON.parse(options.body);
+        uploaded = body.data;
+        return new Response(JSON.stringify({ ok: true, data: uploaded, etag: '"s111-after"', merged: false }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', ETag: '"s111-after"' },
+        });
       },
     }, async () => {
-      const result = await syncWebDav({
-        serverUrl: 'https://webdav.example.invalid/SpaceNav/', username: 'unit-test', password: 'unit-test', autoSync: true,
+      const result = await syncWithRemoteServer({
+        serverUrl: 'https://nav.example.invalid', username: 'unit-test', token: 'unit-token', autoSync: true,
       }, local, { mode: 'auto' });
       const collection = kind === 'space' ? 'spaces' : 'folders';
       assert.equal(result.action, 'merged', 'real local additions must not trigger pristine one-way pull');

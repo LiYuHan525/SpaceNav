@@ -1,21 +1,21 @@
 {
   "version": "1.0.0",
   "artifact": "spacenav-v1.0.0.zip",
-  "sha256": "178c2af3b93131300b1c624e139e5cf76c53dad48b06cee50c6115c27ad9741f",
-  "byteSize": 263738,
-  "createdAt": "2026-11-03T09:29:39.969Z",
+  "sha256": "17424af573a7169e185cde66b3c458038593d8fa3b608af2e9e216c644e5c1df",
+  "byteSize": 263236,
+  "createdAt": "2026-11-17T12:34:33.259Z",
   "distFiles": [
     {
-      "path": "assets/index-BF_BfAqz.js",
-      "sizeBytes": 354315
-    },
-    {
-      "path": "assets/index-C1vv9-kH.css",
-      "sizeBytes": 68664
+      "path": "assets/index-Bxdbj1NQ.css",
+      "sizeBytes": 44986
     },
     {
       "path": "assets/index-DGLEpTeg.js",
       "sizeBytes": 313775
+    },
+    {
+      "path": "assets/index-DrSshGKi.js",
+      "sizeBytes": 360605
     },
     {
       "path": "index.html",
@@ -32,18 +32,6 @@
   ],
   "zipEntries": [
     {
-      "FullName": "assets/index-BF_BfAqz.js",
-      "Length": 354315
-    },
-    {
-      "FullName": "assets/index-C1vv9-kH.css",
-      "Length": 68664
-    },
-    {
-      "FullName": "assets/index-DGLEpTeg.js",
-      "Length": 313775
-    },
-    {
       "FullName": "index.html",
       "Length": 551
     },
@@ -54,6 +42,18 @@
     {
       "FullName": "theme-init.js",
       "Length": 426
+    },
+    {
+      "FullName": "assets\\index-Bxdbj1NQ.css",
+      "Length": 44986
+    },
+    {
+      "FullName": "assets\\index-DGLEpTeg.js",
+      "Length": 313775
+    },
+    {
+      "FullName": "assets\\index-DrSshGKi.js",
+      "Length": 360605
     }
   ]
 }

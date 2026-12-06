@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialData } from '../.test-build/model.js';
-import { smartMerge, extractSyncPayload } from '../.test-build/webdav.js';
+import { smartMerge, extractSyncPayload } from '../.test-build/syncMerge.js';
 import { refreshPinyinIndex, PINYIN_INDEX_KEY } from '../.test-build/pinyinIndexStorage.js';
 import { searchBookmarks } from '../.test-build/search.js';
 import { transactNavigation, STORAGE_KEY } from '../.test-build/storage.js';

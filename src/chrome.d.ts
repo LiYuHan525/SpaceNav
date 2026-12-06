@@ -1,5 +1,25 @@
 declare const chrome: {
-  runtime: { id?: string; getURL(path: string): string };
+  runtime: {
+    id?: string;
+    lastError?: { message?: string };
+    getURL(path: string): string;
+    sendMessage<T = unknown>(message: unknown): Promise<T>;
+    onMessage: {
+      addListener(
+        listener: (
+          message: unknown,
+          sender: { tab?: { id?: number; url?: string; title?: string } },
+          sendResponse: (response?: unknown) => void,
+        ) => boolean | void,
+      ): void;
+      removeListener(listener: (...args: unknown[]) => void): void;
+    };
+  };
+  tabs?: {
+    query(queryInfo: { active?: boolean; currentWindow?: boolean }): Promise<Array<{ id?: number; url?: string; title?: string }>>;
+    sendMessage<T = unknown>(tabId: number, message: unknown): Promise<T>;
+    create(createProperties: { url: string }): Promise<{ id?: number }>;
+  };
   permissions?: {
     request(permissions: { origins?: string[]; permissions?: string[] }): Promise<boolean>;
     contains(permissions: { origins?: string[]; permissions?: string[] }): Promise<boolean>;

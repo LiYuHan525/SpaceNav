@@ -1,3 +1,4 @@
+import { sha256Hex } from './sha256.js';
 import { wallpaperFile } from './wallpaperModel.js';
 import type { WallpaperRef } from './wallpaperModel.js';
 
@@ -29,9 +30,7 @@ async function assertSignature(blob: Blob, mime: WallpaperMime): Promise<void> {
 }
 
 async function sha256(blob: Blob): Promise<string> {
-  if (!globalThis.crypto?.subtle) throw new Error('当前环境无法校验背景图片。');
-  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
-  return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+  return sha256Hex(new Uint8Array(await blob.arrayBuffer()));
 }
 
 interface DecodedImage {

@@ -4,17 +4,15 @@ import { migrateData, resolveDisplay, resolveGlobalDisplay, updateDisplay } from
 import {
   extractSyncPayload,
   mergeRemoteIntoLocal,
-  pullWebDav,
-  pushWebDav,
   retainNewerDisplay,
   smartMerge,
-  syncWebDav,
-} from '../.test-build/webdav.js';
+} from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 
 const config = {
-  serverUrl: 'https://dav.example.test/SpaceNav',
+  serverUrl: 'https://nav.example.test',
   username: 'display-test-user',
-  password: 'display-test-password',
+  token: 'display-test-token',
   autoSync: false,
 };
 const defaults = { view: 'grid', listColumns: 'auto', listDensity: 'compact', showUrl: false };
@@ -93,16 +91,19 @@ async function withRemote(initialPayload, run) {
   const originalFetch = globalThis.fetch;
   let payload = structuredClone(initialPayload);
   let putCount = 0;
-  globalThis.fetch = async (_input, init = {}) => {
-    if (init.method === 'GET') return payload
+  globalThis.fetch = async (input, init = {}) => {
+    const method = (init.method || 'GET').toUpperCase();
+    if (method === 'GET') return payload
       ? response(200, payload, `"display-${putCount}"`)
-      : response(404, undefined, null);
-    if (init.method === 'PUT') {
-      payload = JSON.parse(init.body);
+      : response(404, { error: 'not found' }, null);
+    if (method === 'PUT') {
+      const parsed = JSON.parse(init.body);
+      payload = parsed.data;
       putCount += 1;
-      return response(201, undefined, `"display-${putCount}"`);
+      const etag = `"display-${putCount}"`;
+      return response(200, { ok: true, data: payload, etag, merged: false }, etag);
     }
-    throw new Error(`Unexpected WebDAV method: ${init.method}`);
+    throw new Error(`Unexpected HTTP method: ${method}`);
   };
   try {
     await run({
@@ -114,34 +115,35 @@ async function withRemote(initialPayload, run) {
   }
 }
 
-test('WebDAV push and pull retain per-field display inheritance and whitelist shared preferences', { concurrency: false }, async () => {
+test('Server sync retains per-field display inheritance and strips machine-local secrets in extractSyncPayload', { concurrency: false }, async () => {
   let data = updateDisplay(fixture(), scopes[0], { view: 'list', listColumns: 4, listDensity: 'compact', showUrl: true });
   data = updateDisplay(data, scopes[1], { listColumns: 3 });
   data = updateDisplay(data, scopes[2], { listDensity: 'standard' });
   data = updateDisplay(data, scopes[3], { showUrl: false });
   Object.assign(data.preferences, {
-    searchEngine: 'bing', browserToken: 'machine-secret', webdav: config,
+    searchEngine: 'bing', browserToken: 'machine-secret',
   });
 
-  await withRemote(undefined, async server => {
-    const etag = await pushWebDav(config, extractSyncPayload(data, 100));
-    const pulled = await pullWebDav(config);
-    assert.equal(etag, '"display-1"');
-    assert.ok(pulled);
-    assert.equal(pulled.etag, etag);
-    assert.equal(pulled.data.version, 2);
-    assert.equal(pulled.data.updatedAt, 100);
-    assert.deepEqual(Object.keys(server.payload.preferences).sort(), [
-      'displayUpdatedAt', 'folderViews', 'globalListColumns', 'globalListDensity', 'globalShowUrl', 'globalView', 'network', 'theme', 'ungroupedCollapsed',
-    ].sort());
-    const uploadedText = JSON.stringify(server.payload);
-    for (const secret of [config.username, config.password, 'machine-secret', 'searchEngine', 'selectedFolders', 'browserToken']) {
-      assert.equal(uploadedText.includes(secret), false, `${secret} stays local`);
-    }
-    assert.equal(pulled.data.preferences.folderViews['work:docs'], 'list', 'legacy folder strings remain strings');
+  const payload = extractSyncPayload(data, 100);
+  assert.equal(payload.version, 2);
+  assert.equal(payload.updatedAt, 100);
+  assert.deepEqual(Object.keys(payload.preferences).sort(), [
+    'displayUpdatedAt', 'folderViews', 'globalListColumns', 'globalListDensity', 'globalShowUrl', 'globalView', 'network', 'theme', 'ungroupedCollapsed',
+  ].sort());
+  const payloadText = JSON.stringify(payload);
+  for (const secret of [config.username, config.token, 'machine-secret', 'searchEngine', 'selectedFolders', 'browserToken']) {
+    assert.equal(payloadText.includes(secret), false, `${secret} stays local`);
+  }
+
+  await withRemote(undefined, async () => {
+    const pushed = await syncWithRemoteServer(config, data, { mode: 'push' });
+    const pulled = await syncWithRemoteServer(config, fixture(), { mode: 'pull' });
+    assert.equal(pushed.etag, '"display-1"');
+    assert.equal(pulled.etag, '"display-1"');
+    assert.equal(pulled.mergedData.preferences.folderViews['work:docs'], 'list', 'legacy folder strings remain strings');
     const secondDevice = fixture();
     secondDevice.preferences.spaceId = 'life';
-    const merged = mergeRemoteIntoLocal(secondDevice, pulled.data);
+    const merged = mergeRemoteIntoLocal(secondDevice, extractSyncPayload(pulled.mergedData, 100));
     assert.equal(merged.preferences.spaceId, 'life');
     assert.equal(merged.preferences.selectedFolders.work, 'dev');
     assert.deepEqual(displayAtScopes(merged), [
@@ -179,7 +181,7 @@ test('display clears at every scope survive stale remote data and sync to a seco
   assert.deepEqual(displayAtScopes(pulledOverClears).slice(0, 3), scopes.slice(0, 3).map(() => defaults));
 
   await withRemote(stalePayload, async server => {
-    const result = await syncWebDav(config, cleared, { mode: 'smart' });
+    const result = await syncWithRemoteServer(config, cleared, { mode: 'auto' });
     assert.equal(result.action, 'merged');
     assert.equal(server.putCount, 1);
     assert.deepEqual(displayAtScopes(result.mergedData), scopes.map(() => defaults));
@@ -193,7 +195,7 @@ test('display clears at every scope survive stale remote data and sync to a seco
     assert.deepEqual(Object.keys(server.payload.preferences.folderViews['work:dev']), ['updatedAt']);
     assert.ok(server.payload.preferences.folderViews['work:dev'].updatedAt > 10);
     assert.equal(group.view, 'inherit');
-    const secondDevice = await syncWebDav(config, fixture(), { mode: 'auto' });
+    const secondDevice = await syncWithRemoteServer(config, fixture(), { mode: 'auto' });
     assert.equal(secondDevice.action, 'pulled');
     assert.deepEqual(displayAtScopes(secondDevice.mergedData), scopes.map(() => defaults));
     assertContentUnchanged(secondDevice.mergedData, stale);
@@ -217,7 +219,7 @@ test('newer remote configs clear absent optional fields instead of reusing older
   }
 });
 
-test('individual override fields can be cleared without discarding sibling fields across WebDAV sync', { concurrency: false }, async () => {
+test('individual override fields can be cleared without discarding sibling fields across server sync', { concurrency: false }, async () => {
   const parent = { view: 'grid', listColumns: 4, listDensity: 'compact', showUrl: false };
   const own = { view: 'list', listColumns: 2, listDensity: 'standard', showUrl: true };
   for (const scope of scopes.slice(1)) {
@@ -227,8 +229,8 @@ test('individual override fields can be cleared without discarding sibling field
       const previous = data;
       data = updateDisplay(data, scope, { [field]: null });
       await withRemote(extractSyncPayload(previous, 100), async () => {
-        const result = await syncWebDav(config, data, { mode: 'smart' });
-        const secondDevice = await syncWebDav(config, fixture(), { mode: 'auto' });
+        const result = await syncWithRemoteServer(config, data, { mode: 'auto' });
+        const secondDevice = await syncWithRemoteServer(config, fixture(), { mode: 'auto' });
         const expected = { ...own };
         for (const clearedField of Object.keys(own).slice(0, Object.keys(own).indexOf(field) + 1)) expected[clearedField] = parent[clearedField];
         assert.deepEqual(resolveDisplay(result.mergedData, 'work', 'dev', scope.kind === 'group' ? 'g-dev' : undefined), expected, `${scope.kind}: clear ${field}`);
@@ -249,11 +251,12 @@ test('legacy payloads and equal display timestamps retain the existing remote wi
   legacy.spaces[0].view = 'list';
   legacy.preferences.folderViews['work:dev'] = 'list';
   await withRemote(legacy, async () => {
-    const pulled = await pullWebDav(config);
-    assert.ok(pulled);
-    assert.equal(pulled.data.preferences.folderViews['work:dev'], 'list');
+    const pulled = await syncWithRemoteServer(config, fixture(), { mode: 'pull' });
+    assert.ok(pulled.mergedData);
+    assert.equal(pulled.mergedData.preferences.folderViews['work:dev'], 'list');
+    const remotePayload = extractSyncPayload(pulled.mergedData, 100);
     for (const merge of [smartMerge, mergeRemoteIntoLocal]) {
-      const merged = merge(local, pulled.data);
+      const merged = merge(local, remotePayload);
       assert.deepEqual(resolveDisplay(merged, 'work', 'dev'), { ...defaults, view: 'list' });
       assert.equal(merged.preferences.globalView, 'list');
       assert.equal(merged.spaces[0].view, 'list');

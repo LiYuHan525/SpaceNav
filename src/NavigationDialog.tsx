@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { NavData, TagColor } from './data';
 import { TAG_COLORS } from './data';
 import { folderKey } from './model';
+import { FEATURES } from './features';
 import { Icon } from './Icon';
+import { generateUuid } from './id';
 
 export type Editor =
   | { kind: 'space'; spaceId?: string }
   | { kind: 'folder'; folderId?: string }
   | { kind: 'group'; groupId?: string }
-  | { kind: 'bookmark'; bookmarkId?: string; groupId: string | null }
+  | { kind: 'bookmark'; bookmarkId?: string; folderId?: string | null; groupId: string | null; initialName?: string; initialUrl?: string }
   | { kind: 'move'; bookmarkId: string }
   | { kind: 'deleteGroup'; groupId: string }
   | { kind: 'deleteSpace'; spaceId: string }
@@ -34,7 +36,7 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
   const space = editor.kind === 'space' && editor.spaceId ? data.spaces.find(item => item.id === editor.spaceId) : undefined;
   const folder = editor.kind === 'folder' && editor.folderId ? data.folders.find(item => item.id === editor.folderId) : undefined;
   const itemSpace = bookmark?.spaceId ?? spaceId;
-  const itemFolder = bookmark ? bookmark.folderId : folderId;
+  const itemFolder = bookmark ? bookmark.folderId : (editor.kind === 'bookmark' && editor.folderId !== undefined ? editor.folderId : folderId);
 
   const currentSpaceTags = (data.tags ?? []).filter(item => item.spaceId === itemSpace);
   const [selectedTagId, setSelectedTagId] = useState<string>(() => bookmark?.tagId ?? '');
@@ -82,7 +84,7 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
       setTagActionError('当前 Space 中已存在同名标签');
       return;
     }
-    const newId = crypto.randomUUID();
+    const newId = generateUuid();
     onSaveTag?.({ id: newId, spaceId: itemSpace, name: trimmed, color: newTagColor });
     setSelectedTagId(newId);
     setNewTagName('');
@@ -101,7 +103,7 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
         if (existing) {
           finalTagId = existing.id;
         } else {
-          const newId = crypto.randomUUID();
+          const newId = generateUuid();
           onSaveTag?.({ id: newId, spaceId: itemSpace, name: trimmed, color: newTagColor });
           finalTagId = newId;
         }
@@ -115,23 +117,27 @@ export function NavigationDialog({ editor, data, spaceId, folderId, onClose, onS
   }}>
     <div className="dialog-heading"><h2 id="dialog-title">{titles[editor.kind]}</h2><button type="button" className="icon-button" aria-label="关闭弹窗" onClick={onClose}><Icon name="close" /></button></div>
     {editor.kind === 'deleteGroup' ? <p className="muted">删除「{group?.name ?? '分组'}」分组？其中的 <strong>{data.bookmarks.filter(item => item.groupId === group?.id).length}</strong> 个书签将全部移入当前文件夹的「未分组」，不会删除任何书签。</p>
-      : editor.kind === 'deleteSpace' ? <p className="muted">删除「{spaceToDelete?.name ?? 'Space'}」？其中的 <strong>{data.folders.filter(item => item.spaceId === editor.spaceId).length}</strong> 个文件夹、<strong>{data.groups.filter(item => item.spaceId === editor.spaceId).length}</strong> 个分组和 <strong>{data.bookmarks.filter(item => item.spaceId === editor.spaceId).length}</strong> 个书签都会被删除。此操作无法撤销；至少需要保留一个 Space。</p>
+      : editor.kind === 'deleteSpace' ? <p className="muted">删除「{spaceToDelete?.name ?? 'Space'}」？其中的 <strong>{data.folders.filter(item => item.spaceId === editor.spaceId).length}</strong> 个文件夹{FEATURES.groups ? <>、<strong>{data.groups.filter(item => item.spaceId === editor.spaceId).length}</strong> 个分组</> : null}和 <strong>{data.bookmarks.filter(item => item.spaceId === editor.spaceId).length}</strong> 个书签都会被删除。此操作无法撤销；至少需要保留一个 Space。</p>
         : editor.kind === 'deleteFolder' ? <>
-          <p className="muted">删除「{folderToDelete?.name ?? '文件夹'}」文件夹？其中的 <strong>{folderGroupCount}</strong> 个分组也会被删除。</p>
-          <label>处理此文件夹中的 {folderBookCount} 个书签<select name="deleteBookmarks" defaultValue="move"><option value="move">移至 Space 根目录并设为未分组</option><option value="delete">删除这些书签</option></select></label>
+          <p className="muted">删除「{folderToDelete?.name ?? '文件夹'}」文件夹？{FEATURES.groups && folderGroupCount > 0 ? <>其中的 <strong>{folderGroupCount}</strong> 个分组也会被删除。</> : null}</p>
+          <label>处理此文件夹中的 {folderBookCount} 个书签<select name="deleteBookmarks" defaultValue="move"><option value="move">移至「未分类」</option><option value="delete">删除这些书签</option></select></label>
         </>
           : editor.kind === 'move' ? <>
             <p className="muted">移动「{bookmark?.name ?? '书签'}」</p>
             <label>目标文件夹<select aria-label="目标文件夹" value={destination?.key ?? ''} onChange={event => setDestinationKey(event.target.value)}>{destinations.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
-            {!movedFolder ? <label>目标分组<select name="groupId" defaultValue={bookmark?.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label> : <p className="field-hint">跨文件夹移动后自动进入「未分组」，清除原分组归属。</p>}
+            {FEATURES.groups ? (!movedFolder ? <label>目标分组<select name="groupId" defaultValue={bookmark?.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label> : <p className="field-hint">跨文件夹移动后自动进入「未分组」，清除原分组归属。</p>) : <input type="hidden" name="groupId" value={!movedFolder ? (bookmark?.groupId ?? '') : ''} />}
           </> : <>
-            <label>名称<input name="name" autoFocus required maxLength={60} defaultValue={space?.name ?? folder?.name ?? bookmark?.name ?? group?.name ?? ''} placeholder="输入名称" /></label>
+            <label>名称<input name="name" autoFocus required maxLength={60} defaultValue={space?.name ?? folder?.name ?? bookmark?.name ?? group?.name ?? (editor.kind === 'bookmark' ? editor.initialName : undefined) ?? ''} placeholder="输入名称" /></label>
             {editor.kind === 'space' && <label>图标<select name="icon" defaultValue={space?.icon ?? 'work'}>{spaceIconOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
             {editor.kind === 'bookmark' && <>
-              <p className="field-hint">位置：{data.spaces.find(item => item.id === itemSpace)?.name} / {data.folders.find(item => item.id === itemFolder && item.spaceId === itemSpace)?.name ?? '未分类（Space 根目录）'}。未分组表示当前文件夹内尚未归组的书签。</p>
-              <div className="url-fields"><label>内网 URL<input name="internalUrl" type="url" defaultValue={bookmark?.internalUrl ?? ''} placeholder="http://nas.local" /></label><label>外网 URL<input name="externalUrl" type="url" defaultValue={bookmark?.externalUrl ?? ''} placeholder="https://example.com" /></label></div>
+              <p className="field-hint">位置：{data.spaces.find(item => item.id === itemSpace)?.name} / {data.folders.find(item => item.id === itemFolder && item.spaceId === itemSpace)?.name ?? '未分类'}</p>
+              <div className="url-fields"><label>内网 URL<input name="internalUrl" type="url" defaultValue={bookmark?.internalUrl ?? ''} placeholder="http://nas.local" /></label><label>外网 URL<input name="externalUrl" type="url" defaultValue={bookmark?.externalUrl ?? editor.initialUrl ?? ''} placeholder="https://example.com" /></label></div>
               <p className="field-hint">至少填写一个地址；仅有一个地址时，内外网模式均使用该地址。</p>
-              <label>所属分组<select name="groupId" defaultValue={bookmark?.groupId ?? editor.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              {FEATURES.groups ? (
+                <label>所属分组<select name="groupId" defaultValue={bookmark?.groupId ?? editor.groupId ?? ''}><option value="">未分组</option>{availableGroups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              ) : (
+                <input type="hidden" name="groupId" value={bookmark?.groupId ?? editor.groupId ?? ''} />
+              )}
               
               <div className="tag-field-section">
                 <div className="tag-field-header">

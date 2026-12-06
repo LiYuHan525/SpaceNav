@@ -1,42 +1,54 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AppTheme, DisplayPatch, DisplayScope, NavData, SearchEngine, WallpaperSettings } from './data.js';
-import { SEARCH_ENGINES, THEMES } from './data.js';
-import { folderKey, getDisplayOverrides, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay } from './model.js';
+import { SEARCH_ENGINES } from './data.js';
+import { FEATURES } from './features.js';
+import { folderKey, getDisplayOverrides, migrateData, resolveDisplay, resolveGlobalDisplay, resolveSpaceDisplay } from './model.js';
 import { Icon } from './Icon.js';
 import { DisplaySettings } from './DisplaySettings.js';
 import { WallpaperControls } from './WallpaperControls.js';
-import { PanelOpacityControls } from './PanelOpacityControls.js';
-import { GlassBlurControls } from './GlassBlurControls.js';
+import {
+  changeServerPassword,
+  createServerHistorySnapshot,
+  createServerUser,
+  deleteServerUserAccount,
+  downloadExtensionPackage,
+  downloadServerBackupArchive,
+  fetchServerHistorySnapshots,
+  fetchServerSession,
+  fetchServerSnapshotRecord,
+  fetchServerUsers,
+  hasServerPermission,
+  isServerMode,
+  loginServer,
+  logoutServer,
+  normalizeServerUrl,
+  pushServerNavigation,
+  requestServerPermission,
+  restoreServerSnapshotRecord,
+  setActiveRemoteConnection,
+  syncWithRemoteServer,
+  updateServerAuthSettings,
+  type PublicUser,
+} from './apiClient.js';
 import {
   loadLastSyncTime,
+  loadServerConnection,
   loadSyncStatus,
-  loadWebDavConfig,
   saveLastSyncTime,
+  saveServerConnection,
   saveSyncStatus,
-  saveWebDavConfig,
+  type ServerConnectionConfig,
+  type SyncStatusRecord,
 } from './storage.js';
-import type { SyncStatusRecord, WebDavConfig } from './storage.js';
 import {
-  hasWebDavPermission,
-  requestWebDavPermission,
-  resolveWebDavUrls,
-  syncWebDav,
-  testWebDav,
-  extractSyncPayload,
-} from './webdav.js';
-import {
-  listHistorySnapshots,
-  fetchHistorySnapshot,
   computeSnapshotDiff,
-  executeRestoreSnapshot,
-  uploadSnapshotToWebDav,
   type HistoryItemSummary,
   type HistorySnapshotRecord,
   type SnapshotDiffPreview,
 } from './historySnapshot.js';
 import './SettingsDialog.css';
 
-export type SettingsTab = 'appearance' | 'display' | 'search' | 'sync';
+export type SettingsTab = 'general' | 'display' | 'sync';
 
 export interface SettingsDialogProps {
   initialTab?: SettingsTab;
@@ -46,38 +58,34 @@ export interface SettingsDialogProps {
   folderId: string | null;
   groupId?: string | null;
   theme: AppTheme;
-  wallpaper: {
+  wallpaper?: {
     settings: WallpaperSettings;
     status: string;
     upload: (file: File) => Promise<void>;
     change: (patch: Partial<Omit<WallpaperSettings, 'updatedAt'>>) => void;
     flushDisplay: () => void;
   };
-  panelOpacity?: number;
-  panelOpacityRevision?: number;
-  glassBlur?: number;
-  glassBlurRevision?: number;
-  ready: boolean;
   onThemeChange: (theme: AppTheme) => void;
-  onCommitPanelOpacity: (value: number | undefined) => void;
-  onCommitGlassBlur: (value: number | undefined) => void;
   onSearchEngineChange: (engine: SearchEngine) => void;
+  openInNewTab?: boolean;
+  onOpenInNewTabChange?: (next: boolean) => void;
   onDisplayChange: (scope: DisplayScope, patch: DisplayPatch) => void;
   onApplyData: (newData: NavData) => void;
-  onWallpaperSync?: (config: WebDavConfig, snapshot?: WallpaperSettings, forcePublish?: boolean) => void;
+  onWallpaperSync?: () => void;
+  currentUser?: PublicUser | null;
+  onLockSession?: () => void;
   onNotify: (msg: string) => void;
   onClose: () => void;
 }
 
-const TABS: { id: SettingsTab; label: string; icon: string; description: string }[] = [
-  { id: 'appearance', label: '外观', icon: 'settings', description: '主题、壁纸与面板材质' },
-  { id: 'display', label: '书签显示', icon: 'grid', description: '视图模式、列数与密度继承' },
-  { id: 'search', label: '搜索', icon: 'search', description: '默认引擎与快捷操作' },
-  { id: 'sync', label: '数据与同步', icon: 'cloud', description: 'WebDAV 云端双向备份' },
+const TABS: { id: SettingsTab; label: string; icon: string }[] = [
+  { id: 'general', label: '通用', icon: 'settings' },
+  { id: 'display', label: '显示', icon: 'grid' },
+  { id: 'sync', label: '同步与账号', icon: 'cloud' },
 ];
 
 export function SettingsDialog({
-  initialTab = 'appearance',
+  initialTab = 'general',
   initialDisplayScope,
   data,
   spaceId,
@@ -85,40 +93,60 @@ export function SettingsDialog({
   groupId,
   theme,
   wallpaper,
-  panelOpacity,
-  panelOpacityRevision,
-  glassBlur,
-  glassBlurRevision,
-  ready,
   onThemeChange,
-  onCommitPanelOpacity,
-  onCommitGlassBlur,
   onSearchEngineChange,
+  openInNewTab = false,
+  onOpenInNewTabChange,
   onDisplayChange,
   onApplyData,
   onWallpaperSync,
+  currentUser,
+  onLockSession,
   onNotify,
   onClose,
 }: SettingsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
+  const serverMode = typeof isServerMode === 'function' ? isServerMode() : false;
+
+  // Password change state (for current authenticated user in server mode)
+  const [currentPwd, setCurrentPwd] = useState('');
+  const [newPwd, setNewPwd] = useState('');
+  const [pwdBusy, setPwdBusy] = useState(false);
+  const [pwdFeedback, setPwdFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+
+  // Admin user management state
+  const [adminUsers, setAdminUsers] = useState<PublicUser[] | null>(null);
+  const [allowRegistration, setAllowRegistration] = useState(true);
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserPwd, setNewUserPwd] = useState('');
+  const [newUserRole, setNewUserRole] = useState<'user' | 'admin'>('user');
+  const [userMgmtBusy, setUserMgmtBusy] = useState(false);
+  const [userMgmtFeedback, setUserMgmtFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [serverBackupBusy, setServerBackupBusy] = useState(false);
+  const [serverBackupFeedback, setServerBackupFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [extDownloadBusy, setExtDownloadBusy] = useState(false);
+  const [extDownloadFeedback, setExtDownloadFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [remoteVerifiedRole, setRemoteVerifiedRole] = useState<'admin' | 'user' | null>(null);
+
+  // Extension remote server connection state
+  const [savedConn, setSavedConn] = useState<ServerConnectionConfig | null>(null);
+  const [connUrl, setConnUrl] = useState('');
+  const [connUsername, setConnUsername] = useState('');
+  const [connPassword, setConnPassword] = useState('');
+  const [connAutoSync, setConnAutoSync] = useState(true);
+  const [lastSync, setLastSync] = useState<number | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatusRecord | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [connFeedback, setConnFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   // Display scope tab inside 'display' category
   const [displayScopeKind, setDisplayScopeKind] = useState<'global' | 'space' | 'folder' | 'group'>(() => {
     if (initialDisplayScope) return initialDisplayScope.kind;
     return 'folder';
   });
-
-  // WebDAV state
-  const [serverUrl, setServerUrl] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [autoSync, setAutoSync] = useState(false);
-  const [lastSync, setLastSync] = useState<number | null>(null);
-  const [syncStatus, setSyncStatus] = useState<SyncStatusRecord | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
 
   // History Snapshot State
   const [historySnapshots, setHistorySnapshots] = useState<HistoryItemSummary[] | null>(null);
@@ -136,21 +164,55 @@ export function SettingsDialog({
   useEffect(() => {
     dialogRef.current?.showModal();
     let mounted = true;
-    Promise.all([loadWebDavConfig(), loadLastSyncTime(), loadSyncStatus()]).then(([config, syncTime, status]) => {
-      if (!mounted) return;
-      if (config) {
-        setServerUrl(config.serverUrl);
-        setUsername(config.username);
-        setPassword(config.password);
-        setAutoSync(config.autoSync);
+    if (serverMode) {
+      if (currentUser?.role === 'admin' && typeof fetchServerUsers === 'function') {
+        fetchServerUsers()
+          .then(res => {
+            if (!mounted) return;
+            setAdminUsers(res.users);
+            setAllowRegistration(res.allowRegistration);
+          })
+          .catch(() => undefined);
       }
-      setLastSync(syncTime);
-      setSyncStatus(status);
-    });
+    } else if (typeof loadServerConnection === 'function') {
+      Promise.all([loadServerConnection(), loadLastSyncTime(), loadSyncStatus()])
+        .then(([conn, syncTime, status]) => {
+          if (!mounted) return;
+          setSavedConn(conn);
+          if (conn) {
+            setConnUrl(conn.serverUrl);
+            setConnUsername(conn.username);
+            setConnAutoSync(conn.autoSync);
+            setActiveRemoteConnection?.({ serverUrl: conn.serverUrl, token: conn.token, username: conn.username });
+            if (conn.token && typeof fetchServerSession === 'function') {
+              void fetchServerSession(normalizeServerUrl(conn.serverUrl), conn.token)
+                .then(info => {
+                  if (!mounted) return;
+                  if (info.ok && info.serverMode && info.authenticated && info.user) {
+                    setRemoteVerifiedRole(info.user.role);
+                    if (conn.role !== info.user.role) {
+                      const refreshed = { ...conn, role: info.user.role };
+                      setSavedConn(refreshed);
+                      void saveServerConnection?.(refreshed);
+                    }
+                  } else if (info.ok && info.serverMode) {
+                    setRemoteVerifiedRole(null);
+                  }
+                })
+                .catch(() => undefined);
+            }
+          } else {
+            setRemoteVerifiedRole(null);
+          }
+          setLastSync(syncTime);
+          setSyncStatus(status);
+        })
+        .catch(() => undefined);
+    }
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [serverMode, currentUser?.role]);
 
   const currentSpace = data.spaces.find(item => item.id === spaceId) ?? data.spaces[0] ?? { id: spaceId, name: '当前 Space' };
   const currentFolder = data.folders.find(item => item.id === folderId);
@@ -160,144 +222,174 @@ export function SettingsDialog({
 
   const currentEngine = data.preferences.searchEngine ?? 'google';
   const globalDisplay = resolveGlobalDisplay(data);
+  const canUseServerHistory = serverMode || Boolean(savedConn);
 
-  // WebDAV helpers
-  function getFormConfig(): WebDavConfig {
-    return {
-      serverUrl: serverUrl.trim(),
-      username: username.trim(),
-      password,
-      autoSync,
-    };
+  async function ensurePermissionForUrl(rawUrl: string): Promise<string> {
+    const normalized = normalizeServerUrl(rawUrl);
+    const hasPerm = await hasServerPermission(normalized);
+    if (!hasPerm) {
+      const granted = await requestServerPermission(normalized);
+      if (!granted) {
+        throw new Error('未授予访问该服务端地址的网络权限。');
+      }
+    }
+    return normalized;
   }
 
-  async function handleSaveConfig() {
-    const config = getFormConfig();
-    if (!config.serverUrl) {
-      await saveWebDavConfig(null);
-      setTestResult({ ok: true, message: '已清除 WebDAV 配置。' });
+  async function handleTestServerConnection() {
+    setConnFeedback(null);
+    if (!connUrl.trim()) {
+      setConnFeedback({ ok: false, message: '请先填写服务端地址，例如 https://nav.example.com 或 http://192.168.1.10:3002' });
       return;
     }
-    try {
-      resolveWebDavUrls(config);
-      await saveWebDavConfig(config);
-      setTestResult({ ok: true, message: 'WebDAV 配置已保存到本机。' });
-    } catch (err: unknown) {
-      setTestResult({ ok: false, message: err instanceof Error ? err.message : String(err) });
-    }
-  }
-
-  async function handleTest() {
-    setTestResult(null);
-    const config = getFormConfig();
-    if (!config.serverUrl || !config.username) {
-      setTestResult({ ok: false, message: '请填写服务器 URL 和用户名。' });
-      return;
-    }
-
     setBusy(true);
     try {
-      resolveWebDavUrls(config);
-      const hasPerm = await hasWebDavPermission(config.serverUrl);
-      if (!hasPerm) {
-        const granted = await requestWebDavPermission(config.serverUrl);
-        if (!granted) {
-          setTestResult({ ok: false, message: '已取消网络访问权限，无法连接到该 WebDAV 服务器。' });
-          setBusy(false);
-          return;
-        }
+      const baseUrl = await ensurePermissionForUrl(connUrl);
+      const info = await fetchServerSession(baseUrl, savedConn?.token);
+      if (!info.serverMode) {
+        setConnFeedback({ ok: false, message: '目标地址不是有效的 SpaceNav 服务端，请检查端口与路径。' });
+      } else if (!info.initialized) {
+        setConnFeedback({ ok: true, message: '连接成功！服务端尚未初始化管理员账号，请先在网页端访问该地址创建管理员。' });
+      } else if (info.authenticated && info.user) {
+        setConnFeedback({ ok: true, message: `连接成功！当前凭证有效（用户：${info.user.username}）。` });
+      } else {
+        setConnFeedback({ ok: true, message: '服务端在线可达！输入用户名与密码后点击「登录并连接」。' });
       }
-
-      const res = await testWebDav(config);
-      setTestResult({ ok: res.ok, message: res.message });
-      if (res.ok) await saveWebDavConfig(config);
     } catch (err: unknown) {
-      setTestResult({ ok: false, message: err instanceof Error ? err.message : '连接发生错误' });
+      setConnFeedback({ ok: false, message: err instanceof Error ? err.message : '连接服务端失败' });
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleSync(mode: 'auto' | 'push' | 'pull' = 'auto') {
-    setTestResult(null);
-    const config = getFormConfig();
-    if (!config.serverUrl || !config.username) {
-      setTestResult({ ok: false, message: '请先填写服务器 URL、用户名和密码。' });
+  async function handleConnectServer() {
+    setConnFeedback(null);
+    if (!connUrl.trim() || !connUsername.trim() || !connPassword) {
+      setConnFeedback({ ok: false, message: '请填写服务端地址、用户名和密码。' });
       return;
     }
-
     setBusy(true);
     try {
-      const hasPerm = await hasWebDavPermission(config.serverUrl);
-      if (!hasPerm) {
-        const granted = await requestWebDavPermission(config.serverUrl);
-        if (!granted) {
-          setTestResult({ ok: false, message: '未获取网络访问权限，无法同步。' });
-          setBusy(false);
-          return;
-        }
+      const baseUrl = await ensurePermissionForUrl(connUrl);
+      const loginRes = await loginServer(connUsername.trim(), connPassword, baseUrl);
+      if (!loginRes.ok || !loginRes.token || !loginRes.user) {
+        setConnFeedback({ ok: false, message: loginRes.error || '登录验证失败，请检查用户名和密码。' });
+        return;
       }
 
-      await saveWebDavConfig(config);
-      if (mode !== 'pull') onWallpaperSync?.(config);
-      const result = await syncWebDav(config, data, {
-        mode,
-        lastSyncTime: lastSync ?? undefined,
-        lastEtag: syncStatus?.etag,
-      });
-
-      setLastSync(result.timestamp);
-      await saveLastSyncTime(result.timestamp);
-
-      const statusRecord: SyncStatusRecord = {
-        lastSyncTime: result.timestamp,
-        status: 'success',
-        message: result.message,
-        etag: result.etag,
+      const nextConn: ServerConnectionConfig = {
+        serverUrl: baseUrl,
+        username: loginRes.user.username,
+        token: loginRes.token,
+        role: loginRes.user.role,
+        autoSync: connAutoSync,
       };
-      setSyncStatus(statusRecord);
-      await saveSyncStatus(statusRecord);
+      await saveServerConnection(nextConn);
+      setActiveRemoteConnection({ serverUrl: nextConn.serverUrl, token: nextConn.token, username: nextConn.username });
+      setSavedConn(nextConn);
+      setRemoteVerifiedRole(loginRes.user.role);
+      setConnPassword('');
 
-      if (result.mergedData) {
-        onApplyData(result.mergedData);
-        if (result.mergedData.preferences.wallpaper?.asset) {
-          onWallpaperSync?.(config, result.mergedData.preferences.wallpaper, false);
-        }
+      // Perform immediate initial sync
+      const syncResult = await syncWithRemoteServer(nextConn, data, { mode: 'auto', lastEtag: syncStatus?.etag });
+      setLastSync(syncResult.timestamp);
+      await saveLastSyncTime(syncResult.timestamp);
+      const nextStatus: SyncStatusRecord = {
+        lastSyncTime: syncResult.timestamp,
+        status: 'success',
+        message: syncResult.message,
+        etag: syncResult.etag,
+      };
+      setSyncStatus(nextStatus);
+      await saveSyncStatus(nextStatus);
+      if (syncResult.mergedData) {
+        onApplyData(syncResult.mergedData);
       }
-
-      setTestResult({ ok: true, message: result.message });
-      onNotify(result.message);
+      onWallpaperSync?.();
+      setConnFeedback({ ok: true, message: `已连接账号「${nextConn.username}」，${syncResult.message}` });
+      onNotify(`已连接服务端账号 ${nextConn.username}`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '同步失败，请检查网络或配置。';
-      const statusRecord: SyncStatusRecord = {
+      setConnFeedback({ ok: false, message: err instanceof Error ? err.message : '连接或同步失败' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleAutoSync(nextAutoSync: boolean) {
+    setConnAutoSync(nextAutoSync);
+    if (!savedConn) return;
+    const updated: ServerConnectionConfig = { ...savedConn, autoSync: nextAutoSync };
+    await saveServerConnection(updated);
+    setSavedConn(updated);
+    onNotify(nextAutoSync ? '已开启自动双向同步' : '已关闭自动同步');
+  }
+
+  async function handleSyncNow(mode: 'auto' | 'push' | 'pull' = 'auto') {
+    if (!savedConn) return;
+    setConnFeedback(null);
+    setBusy(true);
+    try {
+      await ensurePermissionForUrl(savedConn.serverUrl);
+      const syncResult = await syncWithRemoteServer(savedConn, data, { mode, lastEtag: syncStatus?.etag });
+      setLastSync(syncResult.timestamp);
+      await saveLastSyncTime(syncResult.timestamp);
+      const nextStatus: SyncStatusRecord = {
+        lastSyncTime: syncResult.timestamp,
+        status: 'success',
+        message: syncResult.message,
+        etag: syncResult.etag,
+      };
+      setSyncStatus(nextStatus);
+      await saveSyncStatus(nextStatus);
+      if (syncResult.mergedData) {
+        onApplyData(syncResult.mergedData);
+      }
+      if (mode !== 'pull') onWallpaperSync?.();
+      setConnFeedback({ ok: true, message: syncResult.message });
+      onNotify(syncResult.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '同步失败';
+      const errStatus: SyncStatusRecord = {
         lastSyncTime: lastSync ?? Date.now(),
         status: 'error',
         message: msg,
       };
-      setSyncStatus(statusRecord);
-      await saveSyncStatus(statusRecord);
-      setTestResult({ ok: false, message: msg });
+      setSyncStatus(errStatus);
+      await saveSyncStatus(errStatus);
+      setConnFeedback({ ok: false, message: msg });
     } finally {
       setBusy(false);
     }
   }
 
+  async function handleDisconnectServer() {
+    await saveServerConnection(null);
+    setActiveRemoteConnection(null);
+    setSavedConn(null);
+    setRemoteVerifiedRole(null);
+    setServerBackupFeedback(null);
+    setHistorySnapshots(null);
+    setSelectedSnapshot(null);
+    setPreviewRecord(null);
+    setPreviewDiff(null);
+    onNotify('已退出当前服务端账号');
+    onClose();
+    onLockSession?.();
+  }
+
   async function handleLoadHistory() {
-    setHistoryError(null);
-    setRestoreFeedback(null);
-    const config = getFormConfig();
-    if (!config.serverUrl || !config.username) {
-      setHistoryError('请先填写并保存 WebDAV 地址与账号信息。');
+    if (!canUseServerHistory) {
+      setHistoryError('请先登录或连接 SpaceNav 服务端。');
       return;
     }
-
+    setHistoryError(null);
+    setRestoreFeedback(null);
     setLoadingHistory(true);
     try {
-      resolveWebDavUrls(config);
-      const items = await listHistorySnapshots(config);
+      const items = await fetchServerHistorySnapshots();
       setHistorySnapshots(items);
       if (items.length === 0) {
-        setHistoryError('未在 WebDAV 的 history/ 目录下检测到历史快照。');
+        setHistoryError('当前用户空间暂无历史快照。');
       }
     } catch (err: unknown) {
       setHistoryError(err instanceof Error ? err.message : '获取历史快照列表失败');
@@ -307,24 +399,20 @@ export function SettingsDialog({
   }
 
   async function handleManualCreateSnapshot() {
-    setHistoryError(null);
-    setRestoreFeedback(null);
-    const config = getFormConfig();
-    if (!config.serverUrl || !config.username) {
-      setHistoryError('请先填写并保存 WebDAV 地址与账号信息。');
+    if (!canUseServerHistory) {
+      setHistoryError('请先登录或连接 SpaceNav 服务端。');
       return;
     }
-
+    setHistoryError(null);
+    setRestoreFeedback(null);
     setBusy(true);
     try {
-      const payload = extractSyncPayload(data, Date.now());
-      const res = await uploadSnapshotToWebDav(config, payload, 'manual');
-      onNotify('已成功创建不可变历史快照备份！');
-      setRestoreFeedback({ ok: true, message: `手动快照创建成功：${res.snapshotId}` });
+      const res = await createServerHistorySnapshot();
+      onNotify('已在服务器端创建不可变历史快照备份！');
+      setRestoreFeedback({ ok: true, message: `服务端快照创建成功：${res.snapshotId}` });
       await handleLoadHistory();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '创建快照失败';
-      setHistoryError(msg);
+      setHistoryError(err instanceof Error ? err.message : '创建服务端快照失败');
     } finally {
       setBusy(false);
     }
@@ -338,29 +426,26 @@ export function SettingsDialog({
     setPreviewDiff(null);
     setRestoreFeedback(null);
 
-    const config = getFormConfig();
     try {
-      const record = await fetchHistorySnapshot(config, item.filename);
+      const record = await fetchServerSnapshotRecord(item.filename);
       const diff = computeSnapshotDiff(data, record.data);
       setPreviewRecord(record);
       setPreviewDiff(diff);
     } catch (err: unknown) {
-      setPreviewError(err instanceof Error ? err.message : '下载并校验快照失败');
+      setPreviewError(err instanceof Error ? err.message : '读取并校验快照失败');
     } finally {
       setLoadingPreview(false);
     }
   }
 
   async function handleConfirmRestore() {
-    if (!previewRecord) return;
-    const config = getFormConfig();
+    if (!previewRecord || !selectedSnapshot) return;
     setRestoring(true);
     setPreviewError(null);
     try {
-      const result = await executeRestoreSnapshot(config, data, previewRecord, async (nextData) => {
-        onApplyData(nextData);
-      });
-      const successMsg = `快照恢复成功！已重新确立本地与云端基线。${result.backupSnapshotId ? ` (原数据已灾备归档为: ${result.backupSnapshotId})` : ''}`;
+      const result = await restoreServerSnapshotRecord(selectedSnapshot.filename);
+      onApplyData(migrateData(result.restoredData));
+      const successMsg = `快照恢复成功！${result.backupSnapshotId ? ` (恢复前数据已自动归档为: ${result.backupSnapshotId})` : ''}`;
       setRestoreFeedback({ ok: true, message: successMsg });
       onNotify('历史快照恢复成功！');
       setSelectedSnapshot(null);
@@ -371,6 +456,162 @@ export function SettingsDialog({
       setPreviewError(err instanceof Error ? err.message : '恢复快照失败');
     } finally {
       setRestoring(false);
+    }
+  }
+
+  async function handleSaveServerPassword() {
+    setPwdFeedback(null);
+    setPwdBusy(true);
+    try {
+      const res = await changeServerPassword(currentPwd, newPwd);
+      if (!res.ok) {
+        setPwdFeedback({ ok: false, message: res.error || '密码更新失败。' });
+      } else {
+        setCurrentPwd('');
+        setNewPwd('');
+        setPwdFeedback({ ok: true, message: res.message || '密码已更新。' });
+        onNotify(res.message || '密码已更新');
+      }
+    } catch (err: unknown) {
+      setPwdFeedback({ ok: false, message: err instanceof Error ? err.message : '操作失败' });
+    } finally {
+      setPwdBusy(false);
+    }
+  }
+
+  async function handleCreateUser() {
+    if (!newUserName.trim() || !newUserPwd.trim()) return;
+    setUserMgmtFeedback(null);
+    setUserMgmtBusy(true);
+    try {
+      const res = await createServerUser(newUserName.trim(), newUserPwd, newUserRole);
+      setAdminUsers(res.users);
+      setNewUserName('');
+      setNewUserPwd('');
+      setUserMgmtFeedback({ ok: true, message: `已新增用户「${res.user.username}」` });
+      onNotify(`已新增用户 ${res.user.username}`);
+    } catch (err: unknown) {
+      setUserMgmtFeedback({ ok: false, message: err instanceof Error ? err.message : '新增用户失败' });
+    } finally {
+      setUserMgmtBusy(false);
+    }
+  }
+
+  async function handleToggleRegistration(next: boolean) {
+    setUserMgmtFeedback(null);
+    setUserMgmtBusy(true);
+    try {
+      const res = await updateServerAuthSettings({ allowRegistration: next });
+      setAllowRegistration(res.allowRegistration);
+      onNotify(res.allowRegistration ? '已允许登录页自助注册' : '已关闭自助注册，仅管理员可创建账号');
+    } catch (err: unknown) {
+      setUserMgmtFeedback({ ok: false, message: err instanceof Error ? err.message : '更新设置失败' });
+    } finally {
+      setUserMgmtBusy(false);
+    }
+  }
+
+  async function handleDeleteUser(user: PublicUser) {
+    if (!window.confirm(`确定要删除用户「${user.username}」及其全部书签与壁纸数据吗？此操作不可恢复。`)) return;
+    setUserMgmtFeedback(null);
+    setUserMgmtBusy(true);
+    try {
+      const users = await deleteServerUserAccount(user.id);
+      setAdminUsers(users);
+      setUserMgmtFeedback({ ok: true, message: `已删除用户「${user.username}」` });
+      onNotify(`已删除用户 ${user.username}`);
+    } catch (err: unknown) {
+      setUserMgmtFeedback({ ok: false, message: err instanceof Error ? err.message : '删除用户失败' });
+    } finally {
+      setUserMgmtBusy(false);
+    }
+  }
+
+  async function handleLogoutAccount() {
+    await logoutServer();
+    onClose();
+    onLockSession?.();
+  }
+
+  const canExportServerBackup = (serverMode && currentUser?.role === 'admin')
+    || (!serverMode && Boolean(savedConn?.token) && remoteVerifiedRole === 'admin');
+
+  function triggerBlobDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleDownloadServerBackup() {
+    setServerBackupFeedback(null);
+    setServerBackupBusy(true);
+    try {
+      const overrideConn = !serverMode && savedConn
+        ? { serverUrl: normalizeServerUrl(savedConn.serverUrl), token: savedConn.token }
+        : undefined;
+      const { filename, blob } = await downloadServerBackupArchive(overrideConn);
+      triggerBlobDownload(blob, filename);
+      setServerBackupFeedback({ ok: true, message: `已下载服务端完整备份：${filename}` });
+      onNotify(`已导出服务端完整备份：${filename}`);
+    } catch (err: unknown) {
+      setServerBackupFeedback({
+        ok: false,
+        message: err instanceof Error ? err.message : '导出服务端备份失败',
+      });
+    } finally {
+      setServerBackupBusy(false);
+    }
+  }
+
+  async function handleDownloadExtensionZip() {
+    setExtDownloadFeedback(null);
+    setExtDownloadBusy(true);
+    try {
+      const { filename, blob } = await downloadExtensionPackage();
+      triggerBlobDownload(blob, filename);
+      setExtDownloadFeedback({ ok: true, message: `已下载扩展安装包：${filename}` });
+      onNotify(`已下载浏览器扩展压缩包：${filename}`);
+    } catch (err: unknown) {
+      setExtDownloadFeedback({
+        ok: false,
+        message: err instanceof Error ? err.message : '下载扩展压缩包失败',
+      });
+    } finally {
+      setExtDownloadBusy(false);
+    }
+  }
+
+  function handleExportJson() {
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json; charset=utf-8' });
+    const dateStr = new Date().toISOString().slice(0, 10);
+    triggerBlobDownload(blob, `spacenav-backup-${dateStr}.json`);
+    onNotify('已导出全量 JSON 备份文件');
+  }
+
+  async function handleImportJsonFile(file: File) {
+    try {
+      const text = await file.text();
+      const raw = JSON.parse(text);
+      const payload = raw && typeof raw === 'object' && raw.data && raw.metadata ? raw.data : raw;
+      const imported = migrateData(payload);
+      if (serverMode && typeof pushServerNavigation === 'function') {
+        const saved = await pushServerNavigation(imported, { mode: 'replace' });
+        onApplyData(migrateData(saved.data));
+      } else {
+        onApplyData(imported);
+      }
+      onNotify(`成功导入 ${imported.bookmarks.length} 个书签与 ${imported.spaces.length} 个空间！`);
+    } catch (err: unknown) {
+      setConnFeedback({
+        ok: false,
+        message: `导入 JSON 失败：${err instanceof Error ? err.message : '文件格式无效'}`,
+      });
     }
   }
 
@@ -402,7 +643,6 @@ export function SettingsDialog({
       </div>
 
       <div className="settings-dialog-body">
-        {/* Left Category Navigation */}
         <nav className="settings-sidebar-nav" aria-label="设置分类">
           {TABS.map(tab => (
             <button
@@ -421,74 +661,111 @@ export function SettingsDialog({
           ))}
         </nav>
 
-        {/* Right Content Area */}
         <div className="settings-content-area" role="tabpanel" aria-label={TABS.find(t => t.id === activeTab)?.label}>
-          {/* TAB 1: 外观 */}
-          {activeTab === 'appearance' && (
+          {/* TAB 1: 通用 */}
+          {activeTab === 'general' && (
             <div className="settings-tab-panel">
-              {/* Group 1: 主题 */}
               <div className="settings-section">
                 <div className="settings-section-header">
-                  <h3 className="settings-section-title">主题选择</h3>
-                  <p className="settings-section-desc">选择全局界面预设色彩搭配与材质基调</p>
+                  <h3 className="settings-section-title">外观配色</h3>
+                  <p className="settings-section-desc">选择界面配色方案</p>
                 </div>
-                <div className="settings-theme-grid" role="radiogroup" aria-label="主题选择">
-                  {THEMES.map(t => (
+                <div className="settings-mode-grid" role="radiogroup" aria-label="外观配色">
+                  {([
+                    { id: 'ocean-glass', label: '炭黑森林', swatch: 'forest' },
+                    { id: 'graphite-glass', label: '暖炭琥珀', swatch: 'amber' },
+                    { id: 'deep-indigo', label: '深海石板', swatch: 'slate' },
+                    { id: 'warm-gray', label: '宣纸暖白', swatch: 'light' },
+                  ] as const).map(opt => (
                     <button
-                      key={t.id}
+                      key={opt.id}
                       type="button"
                       role="radio"
-                      aria-checked={theme === t.id}
-                      className={`theme-option-card ${theme === t.id ? 'active' : ''}`}
-                      onClick={() => onThemeChange(t.id)}
-                      title={t.name}
+                      aria-checked={theme === opt.id}
+                      className={`mode-option-card ${theme === opt.id ? 'active' : ''}`}
+                      onClick={() => onThemeChange(opt.id)}
                     >
-                      <div className="theme-preview-palette" style={{ background: t.previewBg }}>
-                        <span className="palette-dot" style={{ background: t.primaryColor }} />
-                        <span className="palette-dot" style={{ background: t.accentColor }} />
-                      </div>
-                      <span className="theme-name">{t.name}</span>
+                      <span className={`mode-swatch mode-swatch-${opt.swatch}`} aria-hidden="true" />
+                      <span className="mode-option-name">{opt.label}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Group 2: 背景图片 */}
+              {wallpaper && (
+                <div className="settings-section">
+                  <div className="settings-section-header">
+                    <h3 className="settings-section-title">背景图片</h3>
+                    <p className="settings-section-desc">上传自定义壁纸，调节位置、亮度、虚化与遮罩</p>
+                  </div>
+                  <WallpaperControls
+                    settings={wallpaper.settings}
+                    status={wallpaper.status}
+                    onUpload={wallpaper.upload}
+                    onChange={wallpaper.change}
+                    onCommit={wallpaper.flushDisplay}
+                  />
+                </div>
+              )}
+
               <div className="settings-section">
                 <div className="settings-section-header">
-                  <h3 className="settings-section-title">背景图片</h3>
-                  <p className="settings-section-desc">上传自定义壁纸，并独立调节背景平移、亮度、壁纸虚化与遮罩</p>
+                  <h3 className="settings-section-title">默认搜索引擎</h3>
+                  <p className="settings-section-desc">输入关键字直接回车或按 Alt+Enter 时使用（仅保存在本机）</p>
                 </div>
-                <WallpaperControls
-                  settings={wallpaper.settings}
-                  status={wallpaper.status}
-                  onUpload={wallpaper.upload}
-                  onChange={wallpaper.change}
-                  onCommit={wallpaper.flushDisplay}
-                />
+                <div className="search-engine-grid" role="radiogroup" aria-label="默认搜索引擎">
+                  {(['google', 'bing'] as const).map(engId => (
+                    <button
+                      key={engId}
+                      type="button"
+                      role="radio"
+                      aria-checked={currentEngine === engId}
+                      className={`search-engine-card ${currentEngine === engId ? 'active' : ''}`}
+                      onClick={() => onSearchEngineChange(engId)}
+                      title={`设为默认搜索引擎：${SEARCH_ENGINES[engId].name}`}
+                    >
+                      <span className="search-engine-badge" data-engine={engId}>
+                        {engId === 'google' ? 'G' : 'b'}
+                      </span>
+                      <span className="search-engine-name">{SEARCH_ENGINES[engId].name}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Group 3: 面板材质 */}
               <div className="settings-section">
                 <div className="settings-section-header">
-                  <h3 className="settings-section-title">面板材质</h3>
-                  <p className="settings-section-desc">调节中央工作区透明度与玻璃磨砂，与底层壁纸模糊完全解耦</p>
+                  <h3 className="settings-section-title">书签打开方式</h3>
+                  <p className="settings-section-desc">设置点击书签卡片或搜索结果时的默认打开方式（仅保存在本机）</p>
                 </div>
-                <div className="settings-material-group">
-                  <PanelOpacityControls
-                    value={panelOpacity}
-                    revision={panelOpacityRevision}
-                    theme={theme}
-                    hasWallpaper={wallpaper.settings.enabled && !!wallpaper.settings.asset}
-                    ready={ready}
-                    onCommit={onCommitPanelOpacity}
-                  />
-                  <GlassBlurControls
-                    value={glassBlur}
-                    revision={glassBlurRevision}
-                    ready={ready}
-                    onCommit={onCommitGlassBlur}
-                  />
+                <div className="search-engine-grid" role="radiogroup" aria-label="书签打开方式">
+                  {[
+                    { value: false, label: '当前标签页', badge: '本页' },
+                    { value: true, label: '新标签页', badge: '新页' },
+                  ].map(option => (
+                    <button
+                      key={String(option.value)}
+                      type="button"
+                      role="radio"
+                      aria-checked={openInNewTab === option.value}
+                      className={`search-engine-card ${openInNewTab === option.value ? 'active' : ''}`}
+                      onClick={() => onOpenInNewTabChange?.(option.value)}
+                    >
+                      <span className="search-engine-badge">{option.badge}</span>
+                      <span className="search-engine-name">{option.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="settings-section">
+                <div className="settings-section-header">
+                  <h3 className="settings-section-title">快捷键与搜索</h3>
+                </div>
+                <div className="search-info-card">
+                  <div className="search-info-item"><span><kbd>/</kbd> 或 <kbd>Ctrl+K</kbd> 聚焦搜索框，<kbd>Esc</kbd> 清空或关闭</span></div>
+                  <div className="search-info-item"><span>支持中文拼音及首字母搜索（如 <code>blbl</code> 匹配哔哩哔哩）</span></div>
+                  <div className="search-info-item"><span>输入域名或 URL 直接按 <kbd>↵</kbd> 访问，<kbd>Alt+↵</kbd> 直接联网搜索</span></div>
                 </div>
               </div>
             </div>
@@ -498,13 +775,12 @@ export function SettingsDialog({
           {activeTab === 'display' && (
             <div className="settings-tab-panel">
               <div className="settings-section-header">
-                <h3 className="settings-section-title">书签展示设置与继承</h3>
+                <h3 className="settings-section-title">书签展示设置</h3>
                 <p className="settings-section-desc">
-                  展示配置遵循 <code>全局 → Space → 文件夹 → 分组</code> 逐级继承与覆盖机制
+                  遵循 <code>全局 → Space → 文件夹{FEATURES.groups ? ' → 分组' : ''}</code> 逐级继承与覆盖
                 </p>
               </div>
 
-              {/* Scope Switcher */}
               <div className="display-scope-nav" role="tablist" aria-label="设置作用范围">
                 <button
                   type="button"
@@ -533,7 +809,7 @@ export function SettingsDialog({
                 >
                   <Icon name="folder" size={13} /> 文件夹 · {currentFolderName}
                 </button>
-                {currentGroup && (
+                {FEATURES.groups && currentGroup && (
                   <button
                     type="button"
                     className={`display-scope-btn ${displayScopeKind === 'group' ? 'active' : ''}`}
@@ -546,7 +822,6 @@ export function SettingsDialog({
                 )}
               </div>
 
-              {/* Context Scope Info Banner */}
               <div className="display-scope-info-banner">
                 <span className="display-scope-info-text">
                   当前设置范围：
@@ -571,7 +846,6 @@ export function SettingsDialog({
                 </span>
               </div>
 
-              {/* Scope Display Form */}
               {displayScopeKind === 'global' && (
                 <DisplaySettings
                   label="全局默认"
@@ -603,7 +877,7 @@ export function SettingsDialog({
                 />
               )}
 
-              {displayScopeKind === 'group' && currentGroup && (
+              {FEATURES.groups && displayScopeKind === 'group' && currentGroup && (
                 <DisplaySettings
                   label={`分组 · ${currentGroup.name}`}
                   overrides={getDisplayOverrides(currentGroup)}
@@ -616,372 +890,600 @@ export function SettingsDialog({
             </div>
           )}
 
-          {/* TAB 3: 搜索 */}
-          {activeTab === 'search' && (
-            <div className="settings-tab-panel">
-              <div className="settings-section">
-                <div className="settings-section-header">
-                  <h3 className="settings-section-title">默认搜索引擎</h3>
-                  <p className="settings-section-desc">输入关键字直接回车或按快捷键时使用的默认搜索服务（本机专属设置）</p>
-                </div>
-                <div className="search-engine-grid" role="radiogroup" aria-label="默认搜索引擎">
-                  {(['google', 'bing'] as const).map(engId => (
-                    <button
-                      key={engId}
-                      type="button"
-                      role="radio"
-                      aria-checked={currentEngine === engId}
-                      className={`search-engine-card ${currentEngine === engId ? 'active' : ''}`}
-                      onClick={() => onSearchEngineChange(engId)}
-                      title={`设为默认搜索引擎：${SEARCH_ENGINES[engId].name}`}
-                    >
-                      <span className="search-engine-badge" data-engine={engId}>
-                        {engId === 'google' ? 'G' : 'b'}
-                      </span>
-                      <span className="search-engine-name">{SEARCH_ENGINES[engId].name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="settings-section">
-                <div className="settings-section-header">
-                  <h3 className="settings-section-title">快捷操作与能力说明</h3>
-                  <p className="settings-section-desc">SpaceNav 提供的内建高效搜索操作体系</p>
-                </div>
-                <div className="search-info-card">
-                  <div className="search-info-item">
-                    <span>⚡ <strong>快捷聚焦搜索</strong>：在主页面任何位置按下 <kbd>/</kbd> 键，即可快速聚焦并激活顶部搜索框。</span>
-                  </div>
-                  <div className="search-info-item">
-                    <span>🌐 <strong>网址直达</strong>：直接输入完整网址（如 <code>github.com</code>），按 <kbd>↵ Enter</kbd> 可快速访问。</span>
-                  </div>
-                  <div className="search-info-item">
-                    <span>🔍 <strong>引擎检索</strong>：输入搜索词后按 <kbd>↵ Enter</kbd> 或 <kbd>Alt+↵</kbd>，直接在默认搜索引擎中打开查询。</span>
-                  </div>
-                  <div className="search-info-item">
-                    <span>🔤 <strong>拼音联想</strong>：自动支持中文书签名称的全拼与首字母联想（如 <code>blbl</code> 检索哔哩哔哩），索引持久化缓存于本机，无需任何手动维护。</span>
-                  </div>
-                  <div className="search-info-item">
-                    <span>💻 <strong>多设备隔离</strong>：搜索引擎偏好仅保存在当前设备，不会跟随 WebDAV 覆盖其他设备的浏览习惯。</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: 数据与同步 */}
+          {/* TAB 3: 同步与账号 */}
           {activeTab === 'sync' && (
             <div className="settings-tab-panel">
-              <div className="settings-section-header">
-                <h3 className="settings-section-title">WebDAV 云端同步配置</h3>
-                <p className="settings-section-desc">
-                  支持标准 HTTP 及 HTTPS WebDAV 服务器（如坚果云、Nextcloud、群晖、Alist 等）。密码仅保存在本机 Chrome 存储中，不会上传。
-                </p>
-              </div>
+              {serverMode ? (
+                <>
+                  <div className="settings-section" style={{ marginBottom: '20px' }}>
+                    <div className="settings-section-header">
+                      <h3 className="settings-section-title">
+                        <Icon name="lock" size={16} /> 当前账号与直连服务端
+                      </h3>
+                      <p className="settings-section-desc">
+                        当前登录用户：<strong>{currentUser?.username ?? '未知用户'}</strong>
+                        （{currentUser?.role === 'admin' ? '管理员' : '普通用户'}）— 所有书签、分类、主题与壁纸均实时直存在服务器专属空间目录，手机/桌面登录同账号即可实时同步。
+                      </p>
+                    </div>
 
-              <div className="webdav-form">
-                <label>
-                  WebDAV 地址 (支持 http:// 与 https://，可包含目录)
-                  <input
-                    type="text"
-                    value={serverUrl}
-                    onChange={e => setServerUrl(e.target.value)}
-                    placeholder="如: https://dav.jianguoyun.com/dav/SpaceNav/ 或 http://192.168.1.10:5005/SpaceNav/"
-                    disabled={busy}
-                  />
-                  <span className="field-hint">
-                    直接填写 WebDAV 完整目录 URL，数据将保存在该目录下的 <code>spacenav-data.json</code>（若未指定子目录则默认使用 <code>/SpaceNav/</code>）
-                  </span>
-                </label>
+                    <div className="webdav-form" style={{ marginBottom: '12px' }}>
+                      <div className="url-fields">
+                        <label>
+                          当前密码
+                          <input
+                            type="password"
+                            value={currentPwd}
+                            onChange={e => setCurrentPwd(e.target.value)}
+                            placeholder="输入当前登录密码"
+                            disabled={pwdBusy}
+                          />
+                        </label>
+                        <label>
+                          新密码 (至少 4 位)
+                          <input
+                            type="password"
+                            value={newPwd}
+                            onChange={e => setNewPwd(e.target.value)}
+                            placeholder="输入新的登录密码"
+                            disabled={pwdBusy}
+                          />
+                        </label>
+                      </div>
 
-                <div className="url-fields">
-                  <label>
-                    用户名
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={e => setUsername(e.target.value)}
-                      placeholder="WebDAV 用户名"
-                      disabled={busy}
-                    />
-                  </label>
-                  <label>
-                    密码 / Token
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      placeholder="WebDAV 授权密码"
-                      disabled={busy}
-                    />
-                  </label>
-                </div>
+                      {pwdFeedback && (
+                        <div className={`webdav-status-badge ${pwdFeedback.ok ? 'status-ok' : 'status-err'}`} style={{ marginTop: '10px' }}>
+                          {pwdFeedback.ok ? '✓ ' : '✕ '} {pwdFeedback.message}
+                        </div>
+                      )}
 
-                <label style={{ flexDirection: 'row', alignItems: 'center', gap: '8px', cursor: 'pointer', margin: '14px 0 8px' }}>
-                  <input
-                    type="checkbox"
-                    checked={autoSync}
-                    onChange={e => setAutoSync(e.target.checked)}
-                    disabled={busy}
-                    style={{ width: 'auto' }}
-                  />
-                  <span>启用自动双向同步（打开新标签页及本地数据修改后自动同步）</span>
-                </label>
-
-                <div className="sync-status-panel">
-                  <div className="sync-status-header">
-                    <span>上次同步时间：{lastSync ? new Date(lastSync).toLocaleString() : '尚未同步'}</span>
-                    <span className={`sync-status-indicator status-${syncStatus?.status ?? 'idle'}`}>
-                      {syncStatus?.status === 'syncing' ? '同步中…' : syncStatus?.status === 'success' ? '已同步' : syncStatus?.status === 'error' ? '同步失败' : '空闲'}
-                    </span>
+                      <div className="webdav-actions-bar" style={{ display: 'flex', gap: '10px', marginTop: '14px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="button primary"
+                          onClick={handleSaveServerPassword}
+                          disabled={pwdBusy || !currentPwd.trim() || newPwd.trim().length < 4}
+                        >
+                          {pwdBusy ? '正在保存…' : '修改当前密码'}
+                        </button>
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={handleLogoutAccount}
+                          disabled={pwdBusy}
+                        >
+                          <Icon name="lock" size={15} /> 退出登录 / 切换账号
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  {syncStatus?.status === 'error' && (
-                    <div className="sync-status-error">
-                      错误详情：{syncStatus.message}
+
+                  {currentUser && (
+                    <div className="settings-section" style={{ marginBottom: '20px' }}>
+                      <div className="settings-section-header">
+                        <h3 className="settings-section-title">浏览器扩展安装包</h3>
+                        <p className="settings-section-desc">
+                          下载 Chrome / Edge 扩展压缩包，解压后在浏览器扩展管理页开启「开发者模式」并加载已解压目录，即可在新标签页连接本服务端同步使用。
+                        </p>
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="button button-primary"
+                          onClick={() => void handleDownloadExtensionZip()}
+                          disabled={extDownloadBusy}
+                        >
+                          {extDownloadBusy ? '正在打包下载…' : '下载插件安装包 (.zip)'}
+                        </button>
+                      </div>
+                      {extDownloadFeedback && (
+                        <div
+                          className={`webdav-status-badge ${extDownloadFeedback.ok ? 'status-ok' : 'status-err'}`}
+                          style={{ marginTop: '10px' }}
+                        >
+                          {extDownloadFeedback.ok ? '✓ ' : '✕ '} {extDownloadFeedback.message}
+                        </div>
+                      )}
                     </div>
                   )}
-                </div>
 
-                {testResult && (
-                  <div className={`webdav-status-badge ${testResult.ok ? 'status-ok' : 'status-err'}`}>
-                    {testResult.ok ? '✓ ' : '✕ '} {testResult.message}
-                  </div>
-                )}
+                  {currentUser?.role === 'admin' && (
+                    <div className="settings-section" style={{ marginBottom: '20px' }}>
+                      <div className="settings-section-header">
+                        <h3 className="settings-section-title">多用户空间管理</h3>
+                        <p className="settings-section-desc">
+                          每个用户拥有完全隔离的书签、壁纸与历史快照空间。
+                        </p>
+                      </div>
 
-                <div className="webdav-actions-bar" style={{ display: 'flex', gap: '10px', marginTop: '18px', flexWrap: 'wrap' }}>
-                  <button type="button" className="button" onClick={handleTest} disabled={busy}>
-                    {busy ? '请稍候…' : '测试连接'}
-                  </button>
-                  <button type="button" className="button primary" onClick={() => handleSync('auto')} disabled={busy}>
-                    <Icon name="sync" size={16} /> {busy ? '正在同步…' : '立即双向同步'}
-                  </button>
-                  <button type="button" className="button" onClick={handleSaveConfig} disabled={busy}>
-                    保存配置
-                  </button>
-                  <button
-                    type="button"
-                    className="button button-text-subtle"
-                    onClick={() => setShowAdvanced(!showAdvanced)}
-                  >
-                    {showAdvanced ? '收起高级选项' : '高级覆盖选项 ▾'}
-                  </button>
-                </div>
+                      <div className="webdav-form">
+                        <label style={{ flexDirection: 'row', alignItems: 'center', gap: '8px', cursor: 'pointer', margin: '0 0 12px' }}>
+                          <input
+                            type="checkbox"
+                            checked={allowRegistration}
+                            onChange={e => void handleToggleRegistration(e.target.checked)}
+                            disabled={userMgmtBusy}
+                            style={{ width: 'auto' }}
+                          />
+                          <span>允许在登录页自助注册新账号</span>
+                        </label>
 
-                {showAdvanced && (
-                  <div className="webdav-advanced">
-                    <p className="field-hint" style={{ marginBottom: '10px' }}>
-                      单向强制覆盖（日常使用推荐「立即双向同步」自动合并）：
-                    </p>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        className="button"
-                        style={{ fontSize: '11px' }}
-                        onClick={() => {
-                          if (window.confirm('确定要将本地数据强制上传并覆盖云端备份吗？云端独立修改将被替换。')) {
-                            handleSync('push');
-                          }
-                        }}
-                        disabled={busy}
-                      >
-                        用本地覆盖云端
-                      </button>
-                      <button
-                        type="button"
-                        className="button"
-                        style={{ fontSize: '11px' }}
-                        onClick={() => {
-                          if (window.confirm('确定要用云端备份强制覆盖当前本地数据吗？本地尚未同步的改动将丢失。')) {
-                            handleSync('pull');
-                          }
-                        }}
-                        disabled={busy}
-                      >
-                        从云端下载覆盖本地
-                      </button>
+                        <div className="url-fields">
+                          <label>
+                            新用户名
+                            <input
+                              type="text"
+                              value={newUserName}
+                              onChange={e => setNewUserName(e.target.value)}
+                              placeholder="2-32 个字符"
+                              disabled={userMgmtBusy}
+                            />
+                          </label>
+                          <label>
+                            初始密码
+                            <input
+                              type="password"
+                              value={newUserPwd}
+                              onChange={e => setNewUserPwd(e.target.value)}
+                              placeholder="至少 4 位"
+                              disabled={userMgmtBusy}
+                            />
+                          </label>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '12px', flexWrap: 'wrap' }}>
+                          <select
+                            value={newUserRole}
+                            onChange={e => setNewUserRole(e.target.value === 'admin' ? 'admin' : 'user')}
+                            disabled={userMgmtBusy}
+                            style={{ padding: '7px 10px', borderRadius: '6px' }}
+                          >
+                            <option value="user">普通用户</option>
+                            <option value="admin">管理员</option>
+                          </select>
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => void handleCreateUser()}
+                            disabled={userMgmtBusy || newUserName.trim().length < 2 || newUserPwd.trim().length < 4}
+                          >
+                            新增用户
+                          </button>
+                        </div>
+
+                        {userMgmtFeedback && (
+                          <div className={`webdav-status-badge ${userMgmtFeedback.ok ? 'status-ok' : 'status-err'}`} style={{ marginTop: '10px' }}>
+                            {userMgmtFeedback.ok ? '✓ ' : '✕ '} {userMgmtFeedback.message}
+                          </div>
+                        )}
+
+                        {adminUsers && adminUsers.length > 0 && (
+                          <div className="history-table-container" style={{ marginTop: '12px' }}>
+                            <table className="history-table">
+                              <thead>
+                                <tr>
+                                  <th>用户名</th>
+                                  <th>角色</th>
+                                  <th>操作</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {adminUsers.map(u => (
+                                  <tr key={u.id}>
+                                    <td>{u.username}{u.id === currentUser.id ? ' (当前)' : ''}</td>
+                                    <td>{u.role === 'admin' ? '管理员' : '普通用户'}</td>
+                                    <td>
+                                      <button
+                                        type="button"
+                                        className="button button-small"
+                                        disabled={u.id === currentUser.id || userMgmtBusy}
+                                        onClick={() => void handleDeleteUser(u)}
+                                      >
+                                        删除
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-
-              {/* S19: 历史快照与安全灾备恢复 */}
-              <div className="history-snapshot-section">
-                <div className="history-section-header">
-                  <div>
-                    <h4 className="history-title">
-                      <Icon name="history" size={16} /> 历史快照与安全恢复 (灾难备份)
-                    </h4>
-                    <p className="history-subtitle">
-                      在可能覆盖远端的同步前，系统会自动创建不可变历史快照。支持在数据丢失时安全完整恢复。
+                  )}
+                </>
+              ) : (
+                <div className="settings-section" style={{ marginBottom: '20px' }}>
+                  <div className="settings-section-header">
+                    <h3 className="settings-section-title">
+                      <Icon name="cloud" size={16} /> 连接 SpaceNav 服务端
+                    </h3>
+                    <p className="settings-section-desc">
+                      直连你部署的 SpaceNav 服务端，不再依赖第三方 WebDAV。插件本地依然完整缓存书签与壁纸，断网可正常离线使用，联网后自动双向合并同步。
                     </p>
                   </div>
-                  <div className="history-header-actions">
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={handleLoadHistory}
-                      disabled={loadingHistory || busy || restoring}
-                      title="从 WebDAV 查询已有快照"
-                    >
-                      {loadingHistory ? '正在查询…' : '查看历史快照'}
-                    </button>
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={handleManualCreateSnapshot}
-                      disabled={busy || restoring}
-                      title="手动为当前书签数据创建备份"
-                    >
-                      立即创建快照
-                    </button>
-                  </div>
-                </div>
 
-                {restoreFeedback && (
-                  <div className={`webdav-status-badge ${restoreFeedback.ok ? 'status-ok' : 'status-err'}`}>
-                    {restoreFeedback.ok ? '✓ ' : '✕ '} {restoreFeedback.message}
-                  </div>
-                )}
+                  <div className="webdav-form">
+                    {savedConn ? (
+                      <div className="display-scope-info-banner" style={{ marginBottom: '12px' }}>
+                        <span className="display-scope-info-text">
+                          已绑定账号：<strong>{savedConn.username}</strong> @ <code>{savedConn.serverUrl}</code>
+                        </span>
+                        <button
+                          type="button"
+                          className="button button-small"
+                          onClick={() => void handleDisconnectServer()}
+                          disabled={busy}
+                        >
+                          退出连接
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <label>
+                          服务端地址 (支持 http:// 与 https://)
+                          <input
+                            type="text"
+                            value={connUrl}
+                            onChange={e => setConnUrl(e.target.value)}
+                            placeholder="如: https://nav.example.com 或 http://192.168.1.10:3002"
+                            disabled={busy}
+                          />
+                        </label>
 
-                {historyError && (
-                  <div className="history-error-hint">
-                    {historyError}
-                  </div>
-                )}
+                        <div className="url-fields">
+                          <label>
+                            用户名
+                            <input
+                              type="text"
+                              value={connUsername}
+                              onChange={e => setConnUsername(e.target.value)}
+                              placeholder="服务端账号用户名"
+                              disabled={busy}
+                            />
+                          </label>
+                          <label>
+                            密码
+                            <input
+                              type="password"
+                              value={connPassword}
+                              onChange={e => setConnPassword(e.target.value)}
+                              placeholder="登录密码"
+                              disabled={busy}
+                            />
+                          </label>
+                        </div>
+                      </>
+                    )}
 
-                {/* 快照列表 */}
-                {historySnapshots && historySnapshots.length > 0 && (
-                  <div className="history-table-container">
-                    <table className="history-table">
-                      <thead>
-                        <tr>
-                          <th>快照时间</th>
-                          <th>标识符</th>
-                          <th>文件大小</th>
-                          <th>操作</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {historySnapshots.map(item => (
-                          <tr key={item.filename} className={selectedSnapshot?.filename === item.filename ? 'selected-row' : ''}>
-                            <td className="history-cell-time">{item.createdAt || item.snapshotId}</td>
-                            <td className="history-cell-id" title={item.filename}>{item.snapshotId}</td>
-                            <td className="history-cell-size">{(item.byteSize / 1024).toFixed(1)} KB</td>
-                            <td>
-                              <button
-                                type="button"
-                                className="button button-small"
-                                onClick={() => handleSelectSnapshot(item)}
-                                disabled={loadingPreview || restoring}
-                              >
-                                {selectedSnapshot?.filename === item.filename && loadingPreview ? '加载中…' : '查看差异与恢复'}
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                    <label style={{ flexDirection: 'row', alignItems: 'center', gap: '8px', cursor: 'pointer', margin: '14px 0 8px' }}>
+                      <input
+                        type="checkbox"
+                        checked={connAutoSync}
+                        onChange={e => void handleToggleAutoSync(e.target.checked)}
+                        disabled={busy}
+                        style={{ width: 'auto' }}
+                      />
+                      <span>启用自动双向同步（打开新标签页、恢复联网及修改后自动同步）</span>
+                    </label>
 
-                {/* 快照详情与差异预览面板 */}
-                {selectedSnapshot && (
-                  <div className="history-preview-panel">
-                    <div className="preview-header">
-                      <h5>快照差异与安全恢复预览</h5>
-                      <button
-                        type="button"
-                        className="button-link-subtle"
-                        onClick={() => {
-                          setSelectedSnapshot(null);
-                          setPreviewRecord(null);
-                          setPreviewDiff(null);
-                        }}
-                      >
-                        ✕ 关闭预览
-                      </button>
+                    <div className="sync-status-panel">
+                      <div className="sync-status-header">
+                        <span>上次同步时间：{lastSync ? new Date(lastSync).toLocaleString() : '尚未同步'}</span>
+                        <span className={`sync-status-indicator status-${syncStatus?.status ?? 'idle'}`}>
+                          {syncStatus?.status === 'syncing' ? '同步中…' : syncStatus?.status === 'success' ? '已同步' : syncStatus?.status === 'error' ? '同步失败' : '未连接'}
+                        </span>
+                      </div>
+                      {syncStatus?.status === 'error' && (
+                        <div className="sync-status-error">
+                          错误详情：{syncStatus.message}
+                        </div>
+                      )}
                     </div>
 
-                    {loadingPreview && <div className="preview-loading">正在下载并验证快照完整性 (SHA-256)…</div>}
+                    {connFeedback && (
+                      <div className={`webdav-status-badge ${connFeedback.ok ? 'status-ok' : 'status-err'}`}>
+                        {connFeedback.ok ? '✓ ' : '✕ '} {connFeedback.message}
+                      </div>
+                    )}
 
-                    {previewError && <div className="sync-status-error">{previewError}</div>}
+                    <div className="webdav-actions-bar" style={{ display: 'flex', gap: '10px', marginTop: '18px', flexWrap: 'wrap' }}>
+                      <button type="button" className="button" onClick={() => void handleTestServerConnection()} disabled={busy}>
+                        {busy ? '请稍候…' : '测试连接'}
+                      </button>
+                      {!savedConn ? (
+                        <button type="button" className="button primary" onClick={() => void handleConnectServer()} disabled={busy}>
+                          <Icon name="sync" size={16} /> {busy ? '正在连接…' : '登录并连接服务端'}
+                        </button>
+                      ) : (
+                        <>
+                          <button type="button" className="button primary" onClick={() => void handleSyncNow('auto')} disabled={busy}>
+                            <Icon name="sync" size={16} /> {busy ? '正在同步…' : '立即双向同步'}
+                          </button>
+                          <button
+                            type="button"
+                            className="button button-text-subtle"
+                            onClick={() => setShowAdvanced(!showAdvanced)}
+                          >
+                            {showAdvanced ? '收起高级选项' : '高级覆盖选项 ▾'}
+                          </button>
+                        </>
+                      )}
+                    </div>
 
-                    {previewRecord && previewDiff && (
-                      <div className="preview-content">
-                        <div className="preview-meta-row">
-                          <span className="badge badge-success">✓ SHA-256 完整性校验通过</span>
-                          <span className="preview-meta-item">快照 ID: <code>{previewRecord.metadata.snapshotId}</code></span>
-                          <span className="preview-meta-item">生成时间: {previewRecord.metadata.createdAt}</span>
-                          {previewRecord.metadata.reason && (
-                            <span className="badge badge-info">{previewRecord.metadata.reason}</span>
-                          )}
-                        </div>
-
-                        <div className="diff-stats-grid">
-                          <div className="diff-stat-card">
-                            <div className="diff-stat-val">{previewDiff.snapshotStats.bookmarks}</div>
-                            <div className="diff-stat-label">快照书签总数 (当前: {previewDiff.currentStats.bookmarks})</div>
-                          </div>
-                          <div className="diff-stat-card">
-                            <div className="diff-stat-val text-green">+{previewDiff.diff.addedBookmarks}</div>
-                            <div className="diff-stat-label">恢复后新增书签</div>
-                          </div>
-                          <div className="diff-stat-card">
-                            <div className="diff-stat-val text-red">-{previewDiff.diff.removedBookmarks}</div>
-                            <div className="diff-stat-label">将被覆盖的书签</div>
-                          </div>
-                          <div className="diff-stat-card">
-                            <div className="diff-stat-val text-blue">{previewDiff.diff.modifiedBookmarks}</div>
-                            <div className="diff-stat-label">内容变更书签</div>
-                          </div>
-                          <div className="diff-stat-card">
-                            <div className="diff-stat-val">{previewDiff.diff.unchangedBookmarks}</div>
-                            <div className="diff-stat-label">完全一致书签</div>
-                          </div>
-                        </div>
-
-                        <div className="preview-entity-stats">
-                          <span>Spaces: {previewDiff.snapshotStats.spaces}</span>
-                          <span>Folders: {previewDiff.snapshotStats.folders}</span>
-                          <span>Groups: {previewDiff.snapshotStats.groups}</span>
-                          <span>Tags: {previewDiff.snapshotStats.tags}</span>
-                          <span>壁纸状态: {previewDiff.wallpaper.hasAsset ? '含自定义壁纸引用' : '无自定义壁纸'}</span>
-                        </div>
-
-                        <div className="restore-confirm-box">
-                          <p className="restore-warning-text">
-                            ⚠️ <strong>安全提示</strong>：恢复操作将使用该快照完整替换当前书签及同步配置。
-                            执行恢复前系统会自动为当前本地数据创建灾备快照。如备份失败，将中止恢复。
-                          </p>
-                          <div className="restore-actions">
-                            <button
-                              type="button"
-                              className="button danger-button"
-                              onClick={handleConfirmRestore}
-                              disabled={restoring}
-                            >
-                              {restoring ? '正在执行安全恢复…' : '确认完整恢复此快照'}
-                            </button>
-                            <button
-                              type="button"
-                              className="button"
-                              onClick={() => {
-                                setSelectedSnapshot(null);
-                                setPreviewRecord(null);
-                                setPreviewDiff(null);
-                              }}
-                              disabled={restoring}
-                            >
-                              取消
-                            </button>
-                          </div>
+                    {savedConn && showAdvanced && (
+                      <div className="webdav-advanced">
+                        <p className="field-hint" style={{ marginBottom: '10px' }}>
+                          单向强制覆盖（日常使用推荐「立即双向同步」自动合并）：
+                        </p>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="button"
+                            style={{ fontSize: '11px' }}
+                            onClick={() => {
+                              if (window.confirm('确定要将本机数据强制推送并覆盖服务端数据吗？服务端独立修改将被替换。')) {
+                                void handleSyncNow('push');
+                              }
+                            }}
+                            disabled={busy}
+                          >
+                            用本地覆盖服务端
+                          </button>
+                          <button
+                            type="button"
+                            className="button"
+                            style={{ fontSize: '11px' }}
+                            onClick={() => {
+                              if (window.confirm('确定要用服务端数据强制覆盖当前本地缓存吗？本地未同步改动将丢失。')) {
+                                void handleSyncNow('pull');
+                              }
+                            }}
+                            disabled={busy}
+                          >
+                            从服务端拉取覆盖本地
+                          </button>
                         </div>
                       </div>
                     )}
                   </div>
-                )}
+                </div>
+              )}
+
+              <div className="settings-section" style={{ marginBottom: '20px' }}>
+                <div className="settings-section-header">
+                  <h3 className="settings-section-title">本地 JSON 数据备份与迁移</h3>
+                  <p className="settings-section-desc">
+                    一键导出当前空间的全部书签与分类为 JSON 文件，或从导出的 JSON 备份恢复数据。
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <button type="button" className="button" onClick={handleExportJson}>
+                    导出 JSON 备份
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => importInputRef.current?.click()}
+                  >
+                    导入 JSON 备份
+                  </button>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    style={{ display: 'none' }}
+                    onChange={e => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (file) void handleImportJsonFile(file);
+                    }}
+                  />
+                </div>
               </div>
+
+              {canExportServerBackup && (
+                <div className="settings-section" style={{ marginBottom: '20px' }}>
+                  <div className="settings-section-header">
+                    <h3 className="settings-section-title">服务端完整备份（管理员）</h3>
+                    <p className="settings-section-desc">
+                      一键将服务端全部用户账号、书签、壁纸原图与历史快照打包为 ZIP 压缩包下载，迁移服务器时可直接解压覆盖新服务端的 data 目录。
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="button button-primary"
+                      onClick={() => void handleDownloadServerBackup()}
+                      disabled={serverBackupBusy}
+                    >
+                      {serverBackupBusy ? '正在打包备份…' : '导出服务端完整备份 (.zip)'}
+                    </button>
+                  </div>
+                  {serverBackupFeedback && (
+                    <div
+                      className={`webdav-status-badge ${serverBackupFeedback.ok ? 'status-ok' : 'status-err'}`}
+                      style={{ marginTop: '10px' }}
+                    >
+                      {serverBackupFeedback.ok ? '✓ ' : '✕ '} {serverBackupFeedback.message}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {canUseServerHistory && (
+                <div className="history-snapshot-section">
+                  <div className="history-section-header">
+                    <div>
+                      <h4 className="history-title">
+                        <Icon name="history" size={16} /> 服务端历史快照与安全恢复
+                      </h4>
+                      <p className="history-subtitle">
+                        服务器会在你的专属空间自动或按需保存不可变历史快照，支持差异对比与一键回滚。
+                      </p>
+                    </div>
+                    <div className="history-header-actions">
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={handleLoadHistory}
+                        disabled={loadingHistory || busy || restoring}
+                      >
+                        {loadingHistory ? '正在查询…' : '查看历史快照'}
+                      </button>
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={handleManualCreateSnapshot}
+                        disabled={busy || restoring}
+                      >
+                        立即创建快照
+                      </button>
+                    </div>
+                  </div>
+
+                  {restoreFeedback && (
+                    <div className={`webdav-status-badge ${restoreFeedback.ok ? 'status-ok' : 'status-err'}`}>
+                      {restoreFeedback.ok ? '✓ ' : '✕ '} {restoreFeedback.message}
+                    </div>
+                  )}
+
+                  {historyError && (
+                    <div className="history-error-hint">
+                      {historyError}
+                    </div>
+                  )}
+
+                  {historySnapshots && historySnapshots.length > 0 && (
+                    <div className="history-table-container">
+                      <table className="history-table">
+                        <thead>
+                          <tr>
+                            <th>快照时间</th>
+                            <th>标识符</th>
+                            <th>文件大小</th>
+                            <th>操作</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {historySnapshots.map(item => (
+                            <tr key={item.filename} className={selectedSnapshot?.filename === item.filename ? 'selected-row' : ''}>
+                              <td className="history-cell-time">{item.createdAt || item.snapshotId}</td>
+                              <td className="history-cell-id" title={item.filename}>{item.snapshotId}</td>
+                              <td className="history-cell-size">{(item.byteSize / 1024).toFixed(1)} KB</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="button button-small"
+                                  onClick={() => handleSelectSnapshot(item)}
+                                  disabled={loadingPreview || restoring}
+                                >
+                                  {selectedSnapshot?.filename === item.filename && loadingPreview ? '加载中…' : '查看差异与恢复'}
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {selectedSnapshot && (
+                    <div className="history-preview-panel">
+                      <div className="preview-header">
+                        <h5>快照差异与安全恢复预览</h5>
+                        <button
+                          type="button"
+                          className="button-link-subtle"
+                          onClick={() => {
+                            setSelectedSnapshot(null);
+                            setPreviewRecord(null);
+                            setPreviewDiff(null);
+                          }}
+                        >
+                          ✕ 关闭预览
+                        </button>
+                      </div>
+
+                      {loadingPreview && <div className="preview-loading">正在读取并验证快照完整性 (SHA-256)…</div>}
+
+                      {previewError && <div className="sync-status-error">{previewError}</div>}
+
+                      {previewRecord && previewDiff && (
+                        <div className="preview-content">
+                          <div className="preview-meta-row">
+                            <span className="badge badge-success">✓ SHA-256 完整性校验通过</span>
+                            <span className="preview-meta-item">快照 ID: <code>{previewRecord.metadata.snapshotId}</code></span>
+                            <span className="preview-meta-item">生成时间: {previewRecord.metadata.createdAt}</span>
+                            {previewRecord.metadata.reason && (
+                              <span className="badge badge-info">{previewRecord.metadata.reason}</span>
+                            )}
+                          </div>
+
+                          <div className="diff-stats-grid">
+                            <div className="diff-stat-card">
+                              <div className="diff-stat-val">{previewDiff.snapshotStats.bookmarks}</div>
+                              <div className="diff-stat-label">快照书签总数 (当前: {previewDiff.currentStats.bookmarks})</div>
+                            </div>
+                            <div className="diff-stat-card">
+                              <div className="diff-stat-val text-green">+{previewDiff.diff.addedBookmarks}</div>
+                              <div className="diff-stat-label">恢复后新增书签</div>
+                            </div>
+                            <div className="diff-stat-card">
+                              <div className="diff-stat-val text-red">-{previewDiff.diff.removedBookmarks}</div>
+                              <div className="diff-stat-label">将被覆盖的书签</div>
+                            </div>
+                            <div className="diff-stat-card">
+                              <div className="diff-stat-val text-blue">{previewDiff.diff.modifiedBookmarks}</div>
+                              <div className="diff-stat-label">内容变更书签</div>
+                            </div>
+                            <div className="diff-stat-card">
+                              <div className="diff-stat-val">{previewDiff.diff.unchangedBookmarks}</div>
+                              <div className="diff-stat-label">完全一致书签</div>
+                            </div>
+                          </div>
+
+                          <div className="preview-entity-stats">
+                            <span>Spaces: {previewDiff.snapshotStats.spaces}</span>
+                            <span>Folders: {previewDiff.snapshotStats.folders}</span>
+                            <span>Groups: {previewDiff.snapshotStats.groups}</span>
+                            <span>Tags: {previewDiff.snapshotStats.tags}</span>
+                            <span>壁纸状态: {previewDiff.wallpaper.hasAsset ? '含自定义壁纸引用' : '无自定义壁纸'}</span>
+                          </div>
+
+                          <div className="restore-confirm-box">
+                            <p className="restore-warning-text">
+                              ⚠️ <strong>安全提示</strong>：恢复操作将使用该快照完整替换当前用户空间的书签数据。
+                              执行恢复前系统会自动为当前数据创建灾备快照。
+                            </p>
+                            <div className="restore-actions">
+                              <button
+                                type="button"
+                                className="button danger-button"
+                                onClick={handleConfirmRestore}
+                                disabled={restoring}
+                              >
+                                {restoring ? '正在执行安全恢复…' : '确认完整恢复此快照'}
+                              </button>
+                              <button
+                                type="button"
+                                className="button"
+                                onClick={() => {
+                                  setSelectedSnapshot(null);
+                                  setPreviewRecord(null);
+                                  setPreviewDiff(null);
+                                }}
+                                disabled={restoring}
+                              >
+                                取消
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -1,13 +1,86 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import http from 'node:http';
-import { once } from 'node:events';
+import os from 'node:os';
+import path from 'node:path';
+import { Readable } from 'node:stream';
 import { createHash } from 'node:crypto';
 import * as model from '../.test-build/model.js';
 import * as storage from '../.test-build/storage.js';
-import * as webdav from '../.test-build/webdav.js';
+import * as syncMerge from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
+import { createSpaceNavServer } from '../.server-build/server/index.js';
 import * as dragSort from '../.test-build/dragSort.js';
 import * as wallpaperModel from '../.test-build/wallpaperModel.js';
+
+function createInProcessFetch(server, baseUrl = 'http://spacenav.local') {
+  return async (input, init = {}) => {
+    const rawUrl = typeof input === 'string' ? input : input.url;
+    const parsed = new URL(rawUrl, baseUrl);
+    const method = (init.method || 'GET').toUpperCase();
+    const headers = {};
+    if (init.headers) {
+      const entries = init.headers instanceof Headers ? Array.from(init.headers.entries()) : Object.entries(init.headers);
+      for (const [k, v] of entries) headers[k.toLowerCase()] = String(v);
+    }
+    let bodyBuf = Buffer.alloc(0);
+    if (init.body !== undefined && init.body !== null) {
+      bodyBuf = Buffer.isBuffer(init.body) ? init.body : Buffer.from(String(init.body), 'utf-8');
+    }
+    const req = new http.IncomingMessage(null);
+    req.url = parsed.pathname + parsed.search;
+    req.method = method;
+    req.headers = headers;
+    Readable.from(bodyBuf.length > 0 ? [bodyBuf] : []).on('data', c => req.push(c)).on('end', () => req.push(null));
+
+    const res = new http.ServerResponse(req);
+    const bodyChunks = [];
+    const capturedHeaders = {};
+    const origSetHeader = res.setHeader.bind(res);
+    res.setHeader = (name, value) => {
+      capturedHeaders[name.toLowerCase()] = value;
+      return origSetHeader(name, value);
+    };
+    const origWriteHead = res.writeHead.bind(res);
+    res.writeHead = (statusCode, ...rest) => {
+      const hdrs = typeof rest[0] === 'object' && rest[0] !== null ? rest[0] : (typeof rest[1] === 'object' && rest[1] !== null ? rest[1] : null);
+      if (hdrs) {
+        for (const [k, v] of Object.entries(hdrs)) capturedHeaders[k.toLowerCase()] = v;
+      }
+      return origWriteHead(statusCode, ...rest);
+    };
+    let finished = false;
+    let resolveFinish;
+    const finishPromise = new Promise(r => { resolveFinish = r; });
+    res.write = (chunk, encoding, cb) => {
+      if (chunk) bodyChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf-8'));
+      if (typeof encoding === 'function') encoding();
+      else if (typeof cb === 'function') cb();
+      return true;
+    };
+    res.end = (chunk, encoding, cb) => {
+      if (typeof chunk === 'function') { cb = chunk; chunk = undefined; }
+      if (chunk) bodyChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf-8'));
+      if (typeof encoding === 'function') encoding();
+      else if (typeof cb === 'function') cb();
+      if (!finished) { finished = true; resolveFinish(); }
+      return res;
+    };
+    server.emit('request', req, res);
+    await finishPromise;
+    const responseHeaders = new Headers();
+    for (const [k, v] of Object.entries(capturedHeaders)) {
+      if (v === undefined) continue;
+      if (Array.isArray(v)) for (const item of v) responseHeaders.append(k, String(item));
+      else responseHeaders.set(k, String(v));
+    }
+    return new Response(res.statusCode === 204 || res.statusCode === 304 ? null : Buffer.concat(bodyChunks), {
+      status: res.statusCode,
+      headers: responseHeaders,
+    });
+  };
+}
 
 // ============================================================================
 // 一、通用工具与数据一致性断言 (Section XV: Data Consistency Assertions)
@@ -195,20 +268,20 @@ test('IV-1 ~ IV-4: 首次同步矩阵 (A有B空 / A空B有 / AB不同 / 部分�
   // 1. A 有数据，B 为全新空状态 (localNeverModified = true)
   const emptyB = model.createInitialData();
   delete emptyB.preferences.updatedAt;
-  const syncA1 = webdav.extractSyncPayload(dataA, 200);
-  const pulledB = webdav.mergeRemoteIntoLocal(emptyB, syncA1);
+  const syncA1 = syncMerge.extractSyncPayload(dataA, 200);
+  const pulledB = syncMerge.mergeRemoteIntoLocal(emptyB, syncA1);
   assertDataIntegrity(pulledB);
   assert.equal(pulledB.bookmarks.length, dataA.bookmarks.length);
   assert.equal(pulledB.spaces.length, dataA.spaces.length);
 
   // 2. A 为空，B 有数据：对称逻辑，B 覆盖上传至云端，A 拉取
-  const syncB1 = webdav.extractSyncPayload(dataB, 200);
-  const pulledA = webdav.mergeRemoteIntoLocal(emptyB, syncB1);
+  const syncB1 = syncMerge.extractSyncPayload(dataB, 200);
+  const pulledA = syncMerge.mergeRemoteIntoLocal(emptyB, syncB1);
   assertDataIntegrity(pulledA);
   assert.equal(pulledA.bookmarks.length, dataB.bookmarks.length);
 
   // 3. A 和 B 都有不同数据：双向智能合并
-  const mergedAB = webdav.smartMerge(dataA, syncB1);
+  const mergedAB = syncMerge.smartMerge(dataA, syncB1);
   assertDataIntegrity(mergedAB);
   // 所有书签被完整保留
   assert.equal(mergedAB.bookmarks.length, dataA.bookmarks.length + dataB.bookmarks.length);
@@ -222,7 +295,7 @@ test('IV-1 ~ IV-4: 首次同步矩阵 (A有B空 / A空B有 / AB不同 / 部分�
   conflictB.bookmarks[1].name = 'Modified On B (older)';
   conflictB.bookmarks[1].updatedAt = 50;  // older than A (100)
 
-  const mergedConflict = webdav.smartMerge(dataA, webdav.extractSyncPayload(conflictB, 500));
+  const mergedConflict = syncMerge.smartMerge(dataA, syncMerge.extractSyncPayload(conflictB, 500));
   assertDataIntegrity(mergedConflict);
   assert.equal(mergedConflict.bookmarks.find(b => b.id === dataA.bookmarks[0].id).name, 'Modified On B (newer)');
   assert.equal(mergedConflict.bookmarks.find(b => b.id === dataA.bookmarks[1].id).name, dataA.bookmarks[1].name);
@@ -301,15 +374,15 @@ test('V: 双设备断网并发新增 (Bookmarks, Spaces, Folders, Groups, Tags) 
 
   // 3. 模拟 A -> B -> A 循环同步
   // Step 1: A 上传至 WebDAV
-  let remoteServerData = webdav.extractSyncPayload(clientA.getData(), 300);
+  let remoteServerData = syncMerge.extractSyncPayload(clientA.getData(), 300);
 
   // Step 2: B 拉取并合并云端数据，提交本地，再推送回云端
-  const mergedOnB = webdav.reconcileSyncResult(clientB.getData(), remoteServerData);
+  const mergedOnB = syncMerge.reconcileSyncResult(clientB.getData(), remoteServerData);
   clientB.setData(mergedOnB);
-  remoteServerData = webdav.extractSyncPayload(clientB.getData(), 400);
+  remoteServerData = syncMerge.extractSyncPayload(clientB.getData(), 400);
 
   // Step 3: A 拉取并合并云端数据
-  const mergedOnA = webdav.reconcileSyncResult(clientA.getData(), remoteServerData);
+  const mergedOnA = syncMerge.reconcileSyncResult(clientA.getData(), remoteServerData);
   clientA.setData(mergedOnA);
 
   // 4. 验证最终收敛与完整性
@@ -356,7 +429,7 @@ test('VI-1: Case 1 - 不同字段并发修改 (A改名称，B改URL)：整条实
   devB.bookmarks[0] = { ...devB.bookmarks[0], externalUrl: 'https://url-from-device-b.test', updatedAt: 300 };
 
   // smartMerge 执行整条实体 LWW
-  const merged = webdav.smartMerge(devA, webdav.extractSyncPayload(devB, 300));
+  const merged = syncMerge.smartMerge(devA, syncMerge.extractSyncPayload(devB, 300));
   assertDataIntegrity(merged);
 
   const resBm = merged.bookmarks.find(b => b.id === targetId);
@@ -377,8 +450,8 @@ test('VI-2: Case 2 - 相同字段并发修改 (A改名A1，B改名B1)：时间�
   const devB = structuredClone(base);
   devB.bookmarks[0] = { ...devB.bookmarks[0], name: 'Title B1', updatedAt: 500 };
 
-  const mergedOnA = webdav.smartMerge(devA, webdav.extractSyncPayload(devB, 500));
-  const mergedOnB = webdav.smartMerge(devB, webdav.extractSyncPayload(devA, 400));
+  const mergedOnA = syncMerge.smartMerge(devA, syncMerge.extractSyncPayload(devB, 500));
+  const mergedOnB = syncMerge.smartMerge(devB, syncMerge.extractSyncPayload(devA, 400));
 
   assert.equal(mergedOnA.bookmarks.find(b => b.id === targetId).name, 'Title B1');
   assert.equal(mergedOnB.bookmarks.find(b => b.id === targetId).name, 'Title B1');
@@ -398,7 +471,7 @@ test('VI-3: Case 3 - 内容与排序并发 (A修改书签名称，B调整拖拽�
   // B 调整排序 (updatedAt = 300)
   const devB = model.reorderBookmark(base, bm1, bm2, 'after');
 
-  const reconciled = webdav.reconcileSyncResult(devB, webdav.extractSyncPayload(devA, 200));
+  const reconciled = syncMerge.reconcileSyncResult(devB, syncMerge.extractSyncPayload(devA, 200));
   assertDataIntegrity(reconciled);
 
   // 排序保持 B 的调整（bm1 排在 bm2 之后）
@@ -419,7 +492,7 @@ test('VI-4: Case 4 - Tag 与内容并发 (A绑定Tag，B修改URL)', () => {
   const devB = structuredClone(base);
   devB.bookmarks[0] = { ...devB.bookmarks[0], externalUrl: 'https://new-url-b.test', updatedAt: 200 };
 
-  const merged = webdav.smartMerge(devB, webdav.extractSyncPayload(devA, 400));
+  const merged = syncMerge.smartMerge(devB, syncMerge.extractSyncPayload(devA, 400));
   assertDataIntegrity(merged);
 
   const bm = merged.bookmarks.find(b => b.id === bmId);
@@ -444,7 +517,7 @@ test('VII-1: A 删除书签 X，B 离线在此之后编辑 X -> 书签按 LWW �
   const devB = structuredClone(base);
   devB.bookmarks[0] = { ...devB.bookmarks[0], name: 'Edited Offline After Delete', updatedAt: now - 500 };
 
-  const merged = webdav.smartMerge(devA, webdav.extractSyncPayload(devB, now - 500));
+  const merged = syncMerge.smartMerge(devA, syncMerge.extractSyncPayload(devB, now - 500));
   assertDataIntegrity(merged);
 
   const x = merged.bookmarks.find(b => b.id === xId);
@@ -465,7 +538,7 @@ test('VII-2: A 删除书签 X，B 未修改停留旧时间戳 -> X 保持删除�
   const devB = structuredClone(base);
   devB.bookmarks[0] = { ...devB.bookmarks[0], updatedAt: now - 5000 };
 
-  const merged = webdav.smartMerge(devB, webdav.extractSyncPayload(devA, now - 1000));
+  const merged = syncMerge.smartMerge(devB, syncMerge.extractSyncPayload(devA, now - 1000));
   assertDataIntegrity(merged);
 
   assert.equal(merged.bookmarks.some(b => b.id === xId), false, '旧快照绝不得复活已删除书签');
@@ -480,7 +553,7 @@ test('VII-3 ~ VII-5: 父容器删除冲突安全营救 (Group删除/Folder删除
 
   // 1. Group 被删除，书签未删除：groupId 归一化为 null
   const devAGroupDel = model.deleteGroup(base, targetBm.groupId);
-  const mergedGroup = webdav.smartMerge(devAGroupDel, webdav.extractSyncPayload(base, now));
+  const mergedGroup = syncMerge.smartMerge(devAGroupDel, syncMerge.extractSyncPayload(base, now));
   assertDataIntegrity(mergedGroup);
   const bmGroupRescued = mergedGroup.bookmarks.find(b => b.id === targetBm.id);
   assert.ok(bmGroupRescued, '书签不能丢失');
@@ -488,7 +561,7 @@ test('VII-3 ~ VII-5: 父容器删除冲突安全营救 (Group删除/Folder删除
 
   // 2. Folder 被删除，书签未删除：folderId 归一化为 null
   const devAFolderDel = model.deleteFolder(base, targetBm.folderId);
-  const mergedFolder = webdav.smartMerge(devAFolderDel, webdav.extractSyncPayload(base, now));
+  const mergedFolder = syncMerge.smartMerge(devAFolderDel, syncMerge.extractSyncPayload(base, now));
   assertDataIntegrity(mergedFolder);
   const bmFolderRescued = mergedFolder.bookmarks.find(b => b.id === targetBm.id);
   assert.ok(bmFolderRescued, '书签不能丢失');
@@ -508,7 +581,7 @@ test('VII-3 ~ VII-5: 父容器删除冲突安全营救 (Group删除/Folder删除
     createdAt: now,
     updatedAt: now,
   });
-  const mergedSpace = webdav.smartMerge(devASpaceDel, webdav.extractSyncPayload(devBNewBm, now));
+  const mergedSpace = syncMerge.smartMerge(devASpaceDel, syncMerge.extractSyncPayload(devBNewBm, now));
   assertDataIntegrity(mergedSpace);
   const bmSpaceRescued = mergedSpace.bookmarks.find(b => b.id === 'bm-b-in-deleted-space');
   assert.ok(bmSpaceRescued, 'Space被删除后，B在该Space新增的书签必须被安全营救而绝不静默丢失');
@@ -519,7 +592,7 @@ test('VII-3 ~ VII-5: 父容器删除冲突安全营救 (Group删除/Folder删除
   const devATagDel = model.removeTag(base, tagToDel.id);
   const devBSetTag = structuredClone(base);
   devBSetTag.bookmarks[0] = { ...devBSetTag.bookmarks[0], tagId: tagToDel.id, updatedAt: now - 500 };
-  const mergedTag = webdav.smartMerge(devATagDel, webdav.extractSyncPayload(devBSetTag, now));
+  const mergedTag = syncMerge.smartMerge(devATagDel, syncMerge.extractSyncPayload(devBSetTag, now));
   assertDataIntegrity(mergedTag);
   assert.equal(mergedTag.tags?.some(t => t.id === tagToDel.id), false, '已删除 Tag 绝不复活');
   assert.equal(mergedTag.bookmarks.find(b => b.id === devBSetTag.bookmarks[0].id).tagId ?? null, null, '已删除 Tag 的引用安全解绑为 null/undefined');
@@ -530,7 +603,7 @@ test('VII-6: 墓碑 90 天老化淘汰策略', () => {
   const oldTombstone = { id: 'old-1', type: 'bookmark', deletedAt: now - 91 * 86400 * 1000 };
   const freshTombstone = { id: 'fresh-1', type: 'bookmark', deletedAt: now - 10 * 86400 * 1000 };
 
-  const merged = webdav.mergeTombstones([oldTombstone, freshTombstone], []);
+  const merged = syncMerge.mergeTombstones([oldTombstone, freshTombstone], []);
   assert.equal(merged.some(t => t.id === 'old-1'), false, '超过 90 天的墓碑必须被自动修剪');
   assert.equal(merged.some(t => t.id === 'fresh-1'), true, '90 天内的墓碑必须保留');
 });
@@ -539,63 +612,50 @@ test('VII-6: 墓碑 90 天老化淘汰策略', () => {
 // 六、Section IX & X: HTTP 条件请求 ETag 与网络故障恢复
 // ============================================================================
 
-test('IX: WebDAV ETag If-Match 并发写入冲突 (HTTP 412) 自动重拉合并并成功重试，上限 2 次', async t => {
-  let fileContent = JSON.stringify(webdav.extractSyncPayload(createSampleData('etag', 2), 100));
-  let etag = '"etag-1"';
-  let putAttempts = 0;
-
-  const server = http.createServer(async (req, res) => {
-    if (req.method === 'GET') {
-      res.writeHead(200, { 'Content-Type': 'application/json', ETag: etag });
-      res.end(fileContent);
-      return;
-    }
-    if (req.method === 'PUT') {
-      putAttempts++;
-      const ifMatch = req.headers['if-match'];
-      if (ifMatch && ifMatch !== etag) {
-        res.writeHead(412, 'Precondition Failed').end();
-        return;
-      }
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      fileContent = Buffer.concat(chunks).toString();
-      etag = `"etag-${putAttempts + 1}"`;
-      res.writeHead(201, { ETag: etag }).end();
-      return;
-    }
-    res.writeHead(405).end();
-  });
-
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
+test('IX: 服务端 ETag If-Match 并发写入冲突自动在服务端合并，双端书签均不丢失', async t => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'spacenav-s1122-etag-'));
+  const server = await createSpaceNavServer({ dataDir });
+  const baseUrl = 'http://spacenav.local';
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = createInProcessFetch(server, baseUrl);
   t.after(async () => {
-    server.closeAllConnections();
-    await new Promise(r => server.close(r));
+    globalThis.fetch = prevFetch;
+    server.close();
+    await fs.rm(dataDir, { recursive: true, force: true });
   });
 
-  const config = {
-    serverUrl: `http://127.0.0.1:${server.address().port}/SpaceNav/`,
-    username: 'u', password: 'p', autoSync: true,
-  };
+  const regRes = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin', password: 'etag-password-123' }),
+  });
+  const { token } = await regRes.json();
+  const config = { serverUrl: baseUrl, username: 'admin', token, autoSync: true };
 
-  // 设备 A 和 B 同时拉取到了 etag-1
+  await fetch(`${baseUrl}/api/nav`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ data: createSampleData('etag', 2), mode: 'replace' }),
+  });
+
+  // 设备 A 和 B 同时基于早期版本各自离线添加不同书签
   const localA = createSampleData('deviceA', 3);
   const localB = createSampleData('deviceB', 3);
 
-  // 1. A 先提交成功，etag 变为 etag-2
-  const syncA = await webdav.syncWebDav(config, localA, { mode: 'auto' });
+  // 1. A 先提交成功
+  const syncA = await syncWithRemoteServer(config, localA, { mode: 'auto' });
   assert.equal(syncA.status, 'success');
   assert.equal(syncA.action, 'merged');
 
-  // 2. B 发起同步（携带之前过期的 etag-1），服务端返回 412
-  // syncWebDav 应自动捕获 412，重新拉取最新快照重新合并并二次上传成功
-  const syncB = await webdav.syncWebDav(config, localB, { mode: 'auto' });
+  // 2. B 发起同步，即使云端已更新也完整保留 A 和 B 的全部书签
+  const syncB = await syncWithRemoteServer(config, localB, { mode: 'auto' });
   assert.equal(syncB.status, 'success');
   assert.equal(syncB.action, 'merged');
 
-  // 验证两端书签在云端均完整存在
-  const finalRemote = JSON.parse(fileContent);
+  const navRes = await fetch(`${baseUrl}/api/nav`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const finalRemote = await navRes.json();
   assert.ok(localA.bookmarks.every(b => finalRemote.bookmarks.some(r => r.id === b.id)));
   assert.ok(localB.bookmarks.every(b => finalRemote.bookmarks.some(r => r.id === b.id)));
 });
@@ -603,25 +663,19 @@ test('IX: WebDAV ETag If-Match 并发写入冲突 (HTTP 412) 自动重拉合并�
 test('X: 故障恢复矩阵 (401/403/404/409/429/500/503/网络中断/无效JSON) 本地数据均不损坏', async t => {
   const local = createSampleData('net-fail', 4);
   const testCodes = [401, 403, 429, 500, 503];
+  const prevFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = prevFetch; });
 
   for (const status of testCodes) {
-    const server = http.createServer((req, res) => {
-      res.writeHead(status).end();
-    });
-    server.listen(0, '127.0.0.1');
-    await once(server, 'listening');
-
+    globalThis.fetch = async () => new Response('Error', { status });
     const config = {
-      serverUrl: `http://127.0.0.1:${server.address().port}/SpaceNav/`,
-      username: 'u', password: 'p', autoSync: true,
+      serverUrl: 'https://nav.test.invalid',
+      username: 'u', token: 't', autoSync: true,
     };
 
     await assert.rejects(async () => {
-      await webdav.syncWebDav(config, local, { mode: 'auto' });
+      await syncWithRemoteServer(config, local, { mode: 'auto' });
     });
-
-    server.closeAllConnections();
-    await new Promise(r => server.close(r));
   }
 });
 
@@ -641,8 +695,8 @@ test('XI: Tag 跨设备完整生命周期 (新建 -> 同步 -> 修改颜色 -> �
   });
 
   // 2. B 同步获得标签
-  const payloadA1 = webdav.extractSyncPayload(clientA.getData(), 200);
-  clientB.setData(webdav.reconcileSyncResult(clientB.getData(), payloadA1));
+  const payloadA1 = syncMerge.extractSyncPayload(clientA.getData(), 200);
+  clientB.setData(syncMerge.reconcileSyncResult(clientB.getData(), payloadA1));
   assert.ok(clientB.getData().tags.some(t => t.id === 'tag-k8s'));
   assert.equal(clientB.getData().bookmarks.find(b => b.id === 'bm-tag-life-01').tagId, 'tag-k8s');
 
@@ -650,24 +704,24 @@ test('XI: Tag 跨设备完整生命周期 (新建 -> 同步 -> 修改颜色 -> �
   clientB.transact(cur => model.saveTag(cur, { id: 'tag-k8s', spaceId: 'work', name: 'K8S', color: 'green' }));
 
   // 4. A 同步后颜色一致
-  const payloadB1 = webdav.extractSyncPayload(clientB.getData(), 300);
-  clientA.setData(webdav.reconcileSyncResult(clientA.getData(), payloadB1));
+  const payloadB1 = syncMerge.extractSyncPayload(clientB.getData(), 300);
+  clientA.setData(syncMerge.reconcileSyncResult(clientA.getData(), payloadB1));
   assert.equal(clientA.getData().tags.find(t => t.id === 'tag-k8s').color, 'green');
 
   // 5. A 重命名标签为 Kubernetes
   clientA.transact(cur => model.saveTag(cur, { id: 'tag-k8s', spaceId: 'work', name: 'Kubernetes', color: 'green' }));
 
   // 6. B 同步后名称一致
-  const payloadA2 = webdav.extractSyncPayload(clientA.getData(), 400);
-  clientB.setData(webdav.reconcileSyncResult(clientB.getData(), payloadA2));
+  const payloadA2 = syncMerge.extractSyncPayload(clientA.getData(), 400);
+  clientB.setData(syncMerge.reconcileSyncResult(clientB.getData(), payloadA2));
   assert.equal(clientB.getData().tags.find(t => t.id === 'tag-k8s').name, 'Kubernetes');
 
   // 7. B 删除标签
   clientB.transact(cur => model.removeTag(cur, 'tag-k8s'));
 
   // 8. A 同步后所有关联正确解除，无孤立 tagId
-  const payloadB2 = webdav.extractSyncPayload(clientB.getData(), 500);
-  clientA.setData(webdav.reconcileSyncResult(clientA.getData(), payloadB2));
+  const payloadB2 = syncMerge.extractSyncPayload(clientB.getData(), 500);
+  clientA.setData(syncMerge.reconcileSyncResult(clientA.getData(), payloadB2));
   assertDataIntegrity(clientA.getData());
   assert.equal(clientA.getData().tags.some(t => t.id === 'tag-k8s'), false);
   assert.equal(clientA.getData().bookmarks.find(b => b.id === 'bm-tag-life-01').tagId, undefined);
@@ -690,9 +744,9 @@ test('XII: 主题与展示偏好跨设备同步，而 searchEngine 作为本机�
   }));
 
   // 同步：A 上传
-  const payloadA = webdav.extractSyncPayload(clientA.getData(), 500);
+  const payloadA = syncMerge.extractSyncPayload(clientA.getData(), 500);
   // B 合并
-  clientB.setData(webdav.reconcileSyncResult(clientB.getData(), payloadA));
+  clientB.setData(syncMerge.reconcileSyncResult(clientB.getData(), payloadA));
 
   const finalB = clientB.getData();
   // 主题成功同步为 graphite-glass
@@ -715,7 +769,7 @@ test('XIII: 壁纸原图 SHA-256 跨设备一致性与安全发布凭证 (Public
   dataWithConfirmed.preferences.wallpaper = { asset: ref, enabled: true, brightness: 80, blur: 5, mask: 0.2 };
   dataWithConfirmed.preferences.wallpaperPublished = { asset: ref, enabled: true };
 
-  const payload = webdav.extractSyncPayload(dataWithConfirmed, 200);
+  const payload = syncMerge.extractSyncPayload(dataWithConfirmed, 200);
   assert.ok(payload.preferences.wallpaper?.asset);
   assert.equal(payload.preferences.wallpaper.asset.id, hash);
 
@@ -724,6 +778,6 @@ test('XIII: 壁纸原图 SHA-256 跨设备一致性与安全发布凭证 (Public
   dataUnconfirmed.preferences.wallpaper = { asset: ref, enabled: true };
   delete dataUnconfirmed.preferences.wallpaperPublished;
 
-  const payloadUnconfirmed = webdav.extractSyncPayload(dataUnconfirmed, 200);
+  const payloadUnconfirmed = syncMerge.extractSyncPayload(dataUnconfirmed, 200);
   assert.equal(payloadUnconfirmed.preferences.wallpaper, undefined, '未上传确认的壁纸绝不发布到云端 JSON');
 });

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES, DEFAULT_THEME } from '../.test-build/data.js';
 import { createInitialData, migrateData } from '../.test-build/model.js';
-import { extractSyncPayload, mergeRemoteIntoLocal, smartMerge, syncWebDav, retainNewerDisplay } from '../.test-build/webdav.js';
+import { extractSyncPayload, mergeRemoteIntoLocal, smartMerge, retainNewerDisplay } from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 
 test('theme configuration contains the original themes and deep-indigo with metadata', () => {
   assert.equal(DEFAULT_THEME, 'ocean-glass');
@@ -120,20 +121,25 @@ test('smartMerge syncs theme correctly across devices', () => {
   assert.equal(merged.preferences.theme, 'warm-gray');
 });
 
-test('theme survives WebDAV upload, download, and merge on a second device', async t => {
+test('theme survives server upload, download, and merge on a second device', async t => {
   const config = {
-    serverUrl: 'https://dav.example.com/SpaceNav/',
+    serverUrl: 'https://nav.example.com',
     username: 'user',
-    password: 'password',
+    token: 'test-token',
     autoSync: true,
   };
   let storedPayload;
-  t.mock.method(globalThis, 'fetch', async (_url, options) => {
-    if (options.method === 'PUT') {
-      storedPayload = options.body;
-      return new Response(null, { status: 204, headers: { ETag: '"theme-v1"' } });
+  t.mock.method(globalThis, 'fetch', async (_url, options = {}) => {
+    const method = (options.method || 'GET').toUpperCase();
+    if (method === 'PUT') {
+      const body = JSON.parse(options.body);
+      storedPayload = JSON.stringify(body.data);
+      return new Response(JSON.stringify({ ok: true, data: body.data, etag: '"theme-v1"', merged: false }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', ETag: '"theme-v1"' },
+      });
     }
-    assert.equal(options.method, 'GET');
+    assert.equal(method, 'GET');
     assert.ok(storedPayload, 'a remote payload must have been uploaded first');
     return new Response(storedPayload, {
       status: 200,
@@ -144,17 +150,17 @@ test('theme survives WebDAV upload, download, and merge on a second device', asy
   for (const { id: theme } of THEMES) {
     const firstDevice = createInitialData();
     firstDevice.preferences.theme = theme;
-    await syncWebDav(config, firstDevice, { mode: 'push' });
+    await syncWithRemoteServer(config, firstDevice, { mode: 'push' });
     assert.equal(JSON.parse(storedPayload).preferences.theme, theme);
 
     const secondDevice = createInitialData();
     secondDevice.preferences.theme = theme === 'warm-gray' ? 'graphite-glass' : 'warm-gray';
-    const pulled = await syncWebDav(config, secondDevice, { mode: 'pull' });
+    const pulled = await syncWithRemoteServer(config, secondDevice, { mode: 'pull' });
     assert.equal(pulled.action, 'pulled');
     assert.equal(pulled.mergedData.preferences.theme, theme);
 
     secondDevice.preferences.updatedAt = 100;
-    const merged = await syncWebDav(config, secondDevice, { mode: 'smart' });
+    const merged = await syncWithRemoteServer(config, secondDevice, { mode: 'auto' });
     assert.equal(merged.action, 'merged');
     assert.equal(merged.mergedData.preferences.theme, theme);
     assert.equal(JSON.parse(storedPayload).preferences.theme, theme);
@@ -179,20 +185,25 @@ test('theme revision survives storage migration and invalid revisions are omitte
 
 test('auto sync publishes a newer local theme and updates an older second device', async t => {
   const config = {
-    serverUrl: 'https://dav.example.com/SpaceNav/',
+    serverUrl: 'https://nav.example.com',
     username: 'user',
-    password: 'password',
+    token: 'test-token',
     autoSync: true,
   };
   const original = createInitialData();
   Object.assign(original.preferences, { theme: 'warm-gray', themeUpdatedAt: 10, updatedAt: 10 });
   let storedPayload = JSON.stringify(extractSyncPayload(original, 10));
-  t.mock.method(globalThis, 'fetch', async (_url, options) => {
-    if (options.method === 'PUT') {
-      storedPayload = options.body;
-      return new Response(null, { status: 204, headers: { ETag: '"theme-v2"' } });
+  t.mock.method(globalThis, 'fetch', async (_url, options = {}) => {
+    const method = (options.method || 'GET').toUpperCase();
+    if (method === 'PUT') {
+      const body = JSON.parse(options.body);
+      storedPayload = JSON.stringify(body.data);
+      return new Response(JSON.stringify({ ok: true, data: body.data, etag: '"theme-v2"', merged: false }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', ETag: '"theme-v2"' },
+      });
     }
-    assert.equal(options.method, 'GET');
+    assert.equal(method, 'GET');
     return new Response(storedPayload, {
       status: 200,
       headers: { 'Content-Type': 'application/json', ETag: '"theme-v1"' },
@@ -201,7 +212,7 @@ test('auto sync publishes a newer local theme and updates an older second device
 
   const firstDevice = structuredClone(original);
   Object.assign(firstDevice.preferences, { theme: 'graphite-glass', themeUpdatedAt: 20, updatedAt: 20 });
-  const firstSync = await syncWebDav(config, firstDevice, { mode: 'auto' });
+  const firstSync = await syncWithRemoteServer(config, firstDevice, { mode: 'auto' });
   assert.equal(firstSync.action, 'merged');
   assert.equal(firstSync.mergedData.preferences.theme, 'graphite-glass');
   assert.equal(firstSync.mergedData.preferences.themeUpdatedAt, 20);
@@ -210,7 +221,7 @@ test('auto sync publishes a newer local theme and updates an older second device
 
   const secondDevice = structuredClone(original);
   Object.assign(secondDevice.preferences, { theme: 'ocean-glass', themeUpdatedAt: 5 });
-  const secondSync = await syncWebDav(config, secondDevice, { mode: 'auto' });
+  const secondSync = await syncWithRemoteServer(config, secondDevice, { mode: 'auto' });
   assert.equal(secondSync.mergedData.preferences.theme, 'graphite-glass');
   assert.equal(secondSync.mergedData.preferences.themeUpdatedAt, 20);
   assert.equal(JSON.parse(storedPayload).preferences.themeUpdatedAt, 20);

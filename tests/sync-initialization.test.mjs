@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 
-// Execute the real App auto-sync effect; never access user storage or a DAV server.
+// Execute the real App auto-sync effect; never access user storage or a real server.
 const source = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const ast = ts.createSourceFile('App.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 let callback;
@@ -22,10 +22,12 @@ async function run({ queued = true, fail = false, initial = true, ready = true }
   }
   const dependencies = {
     ready, initialLoadedRef:{current:!initial},
-    loadWebDavConfig:async()=>({autoSync:true,serverUrl:'https://unit.test/',username:'qa'}),
+    isServerMode:()=>false,
+    loadServerConnection:async()=>({autoSync:true,serverUrl:'https://unit.test',username:'qa',token:'tok'}),
+    setActiveRemoteConnection:()=>{},
     loadLastSyncTime:async()=>null, loadSyncStatus:async()=>undefined,
     syncInProgressRef:{current:false}, syncQueuedRef:{current:queued}, syncTimerRef:{current:undefined},
-    syncWebDav:()=>{calls++;return fail ? TrackedPromise.reject(new Error('synthetic sync failure')) : TrackedPromise.resolve({timestamp:123,message:'ok'});},
+    syncWithRemoteServer:()=>{calls++;return fail ? TrackedPromise.reject(new Error('synthetic sync failure')) : TrackedPromise.resolve({timestamp:123,message:'ok'});},
     data:{}, saveLastSyncTime:()=>{}, saveSyncStatus:value=>statuses.push(value), setData:()=>{}, reconcileSyncResult:()=>{},
     window:{setTimeout:(fn,delay)=>{assert.equal(typeof fn,'function');timers.push({fn,delay});return timers.length;},clearTimeout:()=>{},addEventListener:(event,fn)=>listeners.set(event,fn),removeEventListener:event=>listeners.delete(event)},
   };

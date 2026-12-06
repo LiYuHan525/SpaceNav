@@ -11,7 +11,7 @@ import {
   getDisplayOverrides,
   folderKey,
 } from '../.test-build/model.js';
-import { extractSyncPayload } from '../.test-build/webdav.js';
+import { extractSyncPayload } from '../.test-build/syncMerge.js';
 
 test('S16.1: display inheritance chain correctly resolves Global -> Space -> Folder -> Group', () => {
   let data = createInitialData();
@@ -145,20 +145,18 @@ test('S16.1: SettingsDialog renders 4 categories and handles tab/scope state wit
   };
 
   const storageMocks = {
-    loadWebDavConfig: async () => null,
+    loadServerConnection: async () => null,
     loadLastSyncTime: async () => null,
     loadSyncStatus: async () => null,
-    saveWebDavConfig: async () => { writesCount++; },
+    saveServerConnection: async () => { writesCount++; },
     saveLastSyncTime: async () => { writesCount++; },
     saveSyncStatus: async () => { writesCount++; },
   };
 
-  const webdavMocks = {
-    hasWebDavPermission: async () => true,
-    requestWebDavPermission: async () => true,
-    resolveWebDavUrls: () => ({ targetFileUrl: '', targetDirUrl: '' }),
-    syncWebDav: async () => ({ timestamp: Date.now(), message: 'ok' }),
-    testWebDav: async () => ({ ok: true, message: 'ok' }),
+  const apiClientMocks = {
+    isServerMode: () => false,
+    setActiveRemoteConnection: () => {},
+    syncWithRemoteServer: async () => ({ timestamp: Date.now(), message: 'ok' }),
   };
 
   const iconMock = { Icon: () => ({ type: 'icon' }) };
@@ -175,7 +173,7 @@ test('S16.1: SettingsDialog renders 4 categories and handles tab/scope state wit
     if (id === './PanelOpacityControls.js' || id === './PanelOpacityControls') return childMock('PanelOpacityControls');
     if (id === './GlassBlurControls.js' || id === './GlassBlurControls') return childMock('GlassBlurControls');
     if (id === './storage.js' || id === './storage') return storageMocks;
-    if (id === './webdav.js' || id === './webdav') return webdavMocks;
+    if (id === './apiClient.js' || id === './apiClient') return apiClientMocks;
     if (id.endsWith('.css')) return {};
     return {};
   };

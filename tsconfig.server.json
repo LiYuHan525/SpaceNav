@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": ".server-build",
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": [
+    "server/node-env.d.ts",
+    "server/auth.ts",
+    "server/backup.ts",
+    "server/dataStore.ts",
+    "server/faviconService.ts",
+    "server/index.ts",
+    "src/sha256.ts",
+    "src/data.ts",
+    "src/model.ts",
+    "src/syncMerge.ts",
+    "src/historySnapshot.ts",
+    "src/wallpaperModel.ts",
+    "src/wallpaperImage.ts",
+    "src/wallpaperCache.ts",
+    "src/panelOpacity.ts",
+    "src/glassBlur.ts",
+    "src/dragSort.ts",
+    "src/storage.ts",
+    "src/apiClient.ts",
+    "src/chrome.d.ts"
+  ]
+}

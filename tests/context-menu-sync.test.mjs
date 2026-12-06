@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
 import {
   addGroup,
   createInitialData,
@@ -9,15 +8,8 @@ import {
   removeBookmark,
   restoreBookmark,
 } from '../.test-build/model.js';
-
-const webdavModuleUrl = new URL('../.test-build/webdav.js', import.meta.url);
-let webdav;
-try {
-  await access(webdavModuleUrl);
-  webdav = await import(webdavModuleUrl.href);
-} catch (error) {
-  if (error?.code !== 'ENOENT') throw error;
-}
+import { extractSyncPayload, smartMerge } from '../.test-build/syncMerge.js';
+import { syncWithRemoteServer } from '../.test-build/apiClient.js';
 
 const findBookmark = (data, id) => {
   const bookmark = data.bookmarks.find(item => item.id === id);
@@ -97,15 +89,15 @@ test('context-menu copy, move, delete, and Undo preserve bookmark IDs and valid 
   assert.ok(snapshots.restored.bookmarks.some(item => item.id === 'mdn-copy'));
 });
 
-test('WebDAV preserves copy, move, delete, and fresh Undo mutations across upload/download', { skip: !webdav }, async () => {
+test('Server sync preserves copy, move, delete, and fresh Undo mutations across push/pull', async () => {
   const snapshots = createContextMenuSnapshots();
   const deletionTombstone = snapshots.deleted.tombstones?.find(item => item.id === 'mdn-copy' && item.type === 'bookmark');
   assert.ok(deletionTombstone, 'deleting the copied bookmark must create its sync tombstone');
 
   const undoUpdatedAt = Math.max(Date.now(), deletionTombstone.deletedAt + 1);
   const restored = restoreBookmark(snapshots.deleted, { ...snapshots.undoSnapshot, updatedAt: undoUpdatedAt });
-  const deletedPayload = webdav.extractSyncPayload(snapshots.deleted, deletionTombstone.deletedAt);
-  const mergedAfterUndo = webdav.smartMerge(restored, deletedPayload);
+  const deletedPayload = extractSyncPayload(snapshots.deleted, deletionTombstone.deletedAt);
+  const mergedAfterUndo = smartMerge(restored, deletedPayload);
   assert.deepEqual(bookmarkLocation(findBookmark(mergedAfterUndo, 'mdn-copy')), {
     id: 'mdn-copy', spaceId: 'work', folderId: 'dev', groupId: 'context-menu-group',
   });
@@ -125,45 +117,46 @@ test('WebDAV preserves copy, move, delete, and fresh Undo mutations across uploa
   const response = (status, body, etag) => ({
     status,
     ok: status >= 200 && status < 300,
-    statusText: status === 201 ? 'Created' : 'OK',
+    statusText: 'OK',
     headers: { get: name => name.toLowerCase() === 'etag' ? etag : null },
     json: async () => structuredClone(body),
   });
 
-  globalThis.fetch = async (_input, init = {}) => {
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    assert.ok(url.endsWith('/api/nav'), `Unexpected URL: ${url}`);
     if (init.method === 'PUT') {
-      uploaded = JSON.parse(init.body);
-      return response(201, undefined, '"roundtrip-etag"');
+      const parsed = JSON.parse(init.body);
+      uploaded = parsed.data;
+      return response(200, { ok: true, data: uploaded, etag: '"roundtrip-etag"', merged: false }, '"roundtrip-etag"');
     }
     if (init.method === 'GET') {
-      return uploaded ? response(200, uploaded, '"roundtrip-etag"') : response(404, undefined, null);
+      return uploaded ? response(200, uploaded, '"roundtrip-etag"') : response(404, { error: 'not found' }, null);
     }
-    throw new Error(`Unexpected WebDAV method: ${init.method}`);
+    throw new Error(`Unexpected HTTP method: ${init.method}`);
   };
 
   try {
     const config = {
-      serverUrl: 'https://dav.example.test',
-      remoteDir: '/SpaceNav',
+      serverUrl: 'https://nav.example.test',
       username: 'test-user',
-      password: 'test-password',
+      token: 'test-token',
       autoSync: false,
     };
 
-    for (const [index, snapshot] of roundtrips.entries()) {
+    for (const snapshot of roundtrips) {
       uploaded = undefined;
-      const payload = webdav.extractSyncPayload(snapshot.data, 1730000000000 + index);
-      const uploadedEtag = await webdav.pushWebDav(config, payload);
-      const pulled = await webdav.pullWebDav(config);
+      const pushed = await syncWithRemoteServer(config, snapshot.data, { mode: 'push' });
+      const pulled = await syncWithRemoteServer(config, createInitialData(), { mode: 'pull' });
 
-      assert.equal(uploadedEtag, '"roundtrip-etag"', `${snapshot.name}: upload ETag`);
+      assert.equal(pushed.etag, '"roundtrip-etag"', `${snapshot.name}: upload ETag`);
       assert.ok(uploaded, `${snapshot.name}: payload was uploaded`);
-      assert.ok(pulled, `${snapshot.name}: payload was downloaded`);
+      assert.ok(pulled.mergedData, `${snapshot.name}: payload was downloaded`);
       assert.equal(pulled.etag, '"roundtrip-etag"', `${snapshot.name}: download ETag`);
       assert.equal(uploaded.version, 2, `${snapshot.name}: protocol version`);
 
       const uploadedCopy = uploaded.bookmarks.find(item => item.id === 'mdn-copy');
-      const downloadedCopy = pulled.data.bookmarks.find(item => item.id === 'mdn-copy');
+      const downloadedCopy = pulled.mergedData.bookmarks.find(item => item.id === 'mdn-copy');
       assert.equal(Boolean(uploadedCopy), Boolean(snapshot.location), `${snapshot.name}: uploaded bookmark presence`);
       assert.equal(Boolean(downloadedCopy), Boolean(snapshot.location), `${snapshot.name}: downloaded bookmark presence`);
       if (snapshot.location) {
@@ -172,9 +165,9 @@ test('WebDAV preserves copy, move, delete, and fresh Undo mutations across uploa
       }
       if (snapshot.hasTombstone) {
         assert.ok(uploaded.tombstones?.some(item => item.id === 'mdn-copy' && item.type === 'bookmark'), 'delete: uploaded tombstone');
-        assert.ok(pulled.data.tombstones?.some(item => item.id === 'mdn-copy' && item.type === 'bookmark'), 'delete: downloaded tombstone');
+        assert.ok(pulled.mergedData.tombstones?.some(item => item.id === 'mdn-copy' && item.type === 'bookmark'), 'delete: downloaded tombstone');
       }
-      assertValidReferences(pulled.data);
+      assertValidReferences(pulled.mergedData);
     }
   } finally {
     globalThis.fetch = originalFetch;

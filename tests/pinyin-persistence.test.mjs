@@ -6,7 +6,7 @@ import * as pinyinIndex from '../.test-build/pinyinIndex.js';
 import * as persistedIndex from '../.test-build/pinyinIndexStorage.js';
 import * as storage from '../.test-build/storage.js';
 import { createInitialData, migrateData } from '../.test-build/model.js';
-import { extractSyncPayload } from '../.test-build/webdav.js';
+import { extractSyncPayload } from '../.test-build/syncMerge.js';
 import { searchBookmarks } from '../.test-build/search.js';
 
 const serialTest = (name, run) => test(name, { concurrency: false }, run);
