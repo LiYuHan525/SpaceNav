@@ -55,11 +55,20 @@ import {
   STORAGE_KEY,
 } from './storage';
 import {
+  downloadExtensionPackage,
   fetchServerSession,
+  normalizeServerUrl,
   setActiveRemoteConnection,
   syncWithRemoteServer,
   type PublicUser,
 } from './apiClient';
+import {
+  checkForExtensionUpdate,
+  dismissUpdateVersion,
+  getDismissedUpdateVersion,
+  shouldShowUpdateBadge,
+  type ExtensionUpdateState,
+} from './extensionUpdate';
 import { LockScreen } from './LockScreen';
 import { SpaceLockDialog } from './SpaceLockDialog';
 import type { SpaceLockAction } from './SpaceLockDialog';
@@ -216,6 +225,9 @@ function WorkspaceApp({
   const [vaultMeta, setVaultMeta] = useState<VaultSyncMeta>({ etag: null, dirty: false, lastSyncedAt: null });
   const [vaultMode, setVaultMode] = useState<'server-web' | 'server-remote' | 'local'>('local');
   const [vaultServerUser, setVaultServerUser] = useState<string | undefined>(undefined);
+  const [extUpdate, setExtUpdate] = useState<ExtensionUpdateState | null>(null);
+  const [dismissedExtVersion, setDismissedExtVersion] = useState<string | null>(() => getDismissedUpdateVersion());
+  const [extUpdateDownloading, setExtUpdateDownloading] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -517,6 +529,54 @@ function WorkspaceApp({
       chrome.storage?.onChanged?.removeListener(onStorage);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isExtension() || isServerMode()) return;
+    let active = true;
+    const runVersionCheck = () => {
+      void loadServerConnection()
+        .then(conn => {
+          if (!active || !conn?.serverUrl || !conn?.token) return;
+          return checkForExtensionUpdate({ serverUrl: conn.serverUrl, token: conn.token }).then(state => {
+            if (active) setExtUpdate(state);
+          });
+        })
+        .catch(() => undefined);
+    };
+    runVersionCheck();
+    window.addEventListener('online', runVersionCheck);
+    window.addEventListener('spacenav:server-connection', runVersionCheck);
+    return () => {
+      active = false;
+      window.removeEventListener('online', runVersionCheck);
+      window.removeEventListener('spacenav:server-connection', runVersionCheck);
+    };
+  }, []);
+
+  const handleDownloadExtUpdate = useCallback(async () => {
+    if (extUpdateDownloading) return;
+    setExtUpdateDownloading(true);
+    try {
+      const conn = await loadServerConnection();
+      const overrideConn = conn?.serverUrl && conn?.token
+        ? { serverUrl: normalizeServerUrl(conn.serverUrl), token: conn.token }
+        : undefined;
+      const { filename, blob } = await downloadExtensionPackage(overrideConn);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setNotice(`已下载新版插件 ${filename}，解压原位覆盖旧目录后在 chrome://extensions 点击「重新加载」即可`);
+    } catch (err: unknown) {
+      setNotice(err instanceof Error ? err.message : '下载新版插件失败');
+    } finally {
+      setExtUpdateDownloading(false);
+    }
+  }, [extUpdateDownloading]);
+
+  const showExtUpdateBadge = shouldShowUpdateBadge(extUpdate, dismissedExtVersion);
 
   useEffect(() => {
     if (!ready || isServerMode()) return;
@@ -1288,6 +1348,32 @@ function WorkspaceApp({
               外网
             </button>
           </div>
+          {showExtUpdateBadge && extUpdate?.latestVersion && (
+            <span className="ext-update-pill" role="status">
+              <button
+                type="button"
+                className="ext-update-pill-main"
+                disabled={extUpdateDownloading}
+                title={`发现插件新版本 v${extUpdate.latestVersion}（当前 v${extUpdate.currentVersion ?? '?'}），点击下载最新压缩包`}
+                onClick={() => void handleDownloadExtUpdate()}
+              >
+                <span className="ext-update-dot" aria-hidden="true" />
+                {extUpdateDownloading ? '下载中…' : `新版 v${extUpdate.latestVersion}`}
+              </button>
+              <button
+                type="button"
+                className="ext-update-pill-close"
+                title="忽略此版本提醒"
+                aria-label="忽略此版本提醒"
+                onClick={() => {
+                  dismissUpdateVersion(extUpdate.latestVersion!);
+                  setDismissedExtVersion(extUpdate.latestVersion!);
+                }}
+              >
+                ×
+              </button>
+            </span>
+          )}
           <button
             type="button"
             className={`edit-toggle-btn ${isEditing ? 'active' : ''}`}
@@ -2041,6 +2127,8 @@ function WorkspaceApp({
           onApplyData={updated => setData(current => isServerMode() ? updated : reconcileSyncResult(current, updated))}
           onWallpaperSync={() => wallpaper.syncWithServer()}
           currentUser={currentUser}
+          extensionUpdate={extUpdate}
+          onExtensionUpdateChecked={setExtUpdate}
           onLockSession={onLockSession}
           onNotify={msg => setNotice(msg)}
           onClose={() => setSettingsConfig(null)}

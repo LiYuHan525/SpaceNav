@@ -154,6 +154,7 @@ test('S16.1: SettingsDialog renders 4 categories and handles tab/scope state wit
   };
 
   const apiClientMocks = {
+    DEFAULT_SERVER_URL: 'https://yuhub.323789.xyz:10443/nav',
     isServerMode: () => false,
     setActiveRemoteConnection: () => {},
     syncWithRemoteServer: async () => ({ timestamp: Date.now(), message: 'ok' }),
@@ -174,6 +175,10 @@ test('S16.1: SettingsDialog renders 4 categories and handles tab/scope state wit
     if (id === './GlassBlurControls.js' || id === './GlassBlurControls') return childMock('GlassBlurControls');
     if (id === './storage.js' || id === './storage') return storageMocks;
     if (id === './apiClient.js' || id === './apiClient') return apiClientMocks;
+    if (id === './extensionUpdate.js' || id === './extensionUpdate') return {
+      checkForExtensionUpdate: async () => ({ currentVersion: '1.0.6', latestVersion: '1.0.6', filename: null, available: true, hasUpdate: false, checkedAt: Date.now() }),
+      getInstalledExtensionVersion: () => '1.0.6',
+    };
     if (id.endsWith('.css')) return {};
     return {};
   };

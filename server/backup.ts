@@ -209,6 +209,39 @@ export async function createServerBackupArchive(
 
 const extensionArchiveCache = new Map<string, { signature: string; filename: string; buffer: Buffer }>();
 
+function parseManifestVersion(manifestText: string): string {
+  try {
+    const parsed = JSON.parse(manifestText) as { version?: unknown };
+    if (typeof parsed.version === 'string' && /^[a-zA-Z0-9._-]+$/.test(parsed.version)) {
+      return parsed.version;
+    }
+  } catch {
+    // Keep fallback version
+  }
+  return '1.0.0';
+}
+
+/** Read the built extension manifest version without zipping the dist directory. */
+export async function getExtensionVersionInfo(
+  distDir: string,
+): Promise<{ available: boolean; version: string | null; filename: string | null }> {
+  const manifestPath = path.join(distDir, 'manifest.json');
+  try {
+    const manifestText = await fs.readFile(manifestPath, 'utf8');
+    const version = parseManifestVersion(manifestText);
+    return {
+      available: true,
+      version,
+      filename: `spacenav-extension-v${version}.zip`,
+    };
+  } catch (err: unknown) {
+    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+      return { available: false, version: null, filename: null };
+    }
+    throw err;
+  }
+}
+
 /** Package the built dist/ browser extension files into a ready-to-load ZIP archive. */
 export async function createExtensionZipArchive(
   distDir: string,
@@ -230,15 +263,7 @@ export async function createExtensionZipArchive(
   await collectFilesRecursively(distDir, '', entries);
   if (entries.length === 0) return null;
 
-  let version = '1.0.0';
-  try {
-    const parsed = JSON.parse(manifestText) as { version?: unknown };
-    if (typeof parsed.version === 'string' && /^[a-zA-Z0-9._-]+$/.test(parsed.version)) {
-      version = parsed.version;
-    }
-  } catch {
-    // Keep fallback version
-  }
+  const version = parseManifestVersion(manifestText);
 
   const cacheKey = path.resolve(distDir);
   const signature = `${manifestStat.mtimeMs}:${entries.map(e => `${e.name}:${e.mtime?.getTime() ?? 0}:${e.data.length}`).join('|')}`;

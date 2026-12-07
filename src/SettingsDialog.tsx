@@ -7,6 +7,7 @@ import { Icon } from './Icon.js';
 import { DisplaySettings } from './DisplaySettings.js';
 import { WallpaperControls } from './WallpaperControls.js';
 import {
+  DEFAULT_SERVER_URL,
   changeServerPassword,
   createServerHistorySnapshot,
   createServerUser,
@@ -41,6 +42,11 @@ import {
   type SyncStatusRecord,
 } from './storage.js';
 import {
+  checkForExtensionUpdate,
+  getInstalledExtensionVersion,
+  type ExtensionUpdateState,
+} from './extensionUpdate.js';
+import {
   computeSnapshotDiff,
   type HistoryItemSummary,
   type HistorySnapshotRecord,
@@ -73,6 +79,8 @@ export interface SettingsDialogProps {
   onApplyData: (newData: NavData) => void;
   onWallpaperSync?: () => void;
   currentUser?: PublicUser | null;
+  extensionUpdate?: ExtensionUpdateState | null;
+  onExtensionUpdateChecked?: (state: ExtensionUpdateState) => void;
   onLockSession?: () => void;
   onNotify: (msg: string) => void;
   onClose: () => void;
@@ -101,6 +109,8 @@ export function SettingsDialog({
   onApplyData,
   onWallpaperSync,
   currentUser,
+  extensionUpdate,
+  onExtensionUpdateChecked,
   onLockSession,
   onNotify,
   onClose,
@@ -128,11 +138,21 @@ export function SettingsDialog({
   const [serverBackupFeedback, setServerBackupFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [extDownloadBusy, setExtDownloadBusy] = useState(false);
   const [extDownloadFeedback, setExtDownloadFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [extCheckBusy, setExtCheckBusy] = useState(false);
+  const [extUpdateState, setExtUpdateState] = useState<ExtensionUpdateState | null>(extensionUpdate ?? null);
+  const [extCheckFeedback, setExtCheckFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [remoteVerifiedRole, setRemoteVerifiedRole] = useState<'admin' | 'user' | null>(null);
 
   // Extension remote server connection state
   const [savedConn, setSavedConn] = useState<ServerConnectionConfig | null>(null);
-  const [connUrl, setConnUrl] = useState('');
+  const [connUrl, setConnUrl] = useState(() => {
+    const fallback = DEFAULT_SERVER_URL ?? 'https://yuhub.323789.xyz:10443/nav';
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem('spacenav_last_server_url') || fallback : fallback;
+    } catch {
+      return fallback;
+    }
+  });
   const [connUsername, setConnUsername] = useState('');
   const [connPassword, setConnPassword] = useState('');
   const [connAutoSync, setConnAutoSync] = useState(true);
@@ -568,13 +588,59 @@ export function SettingsDialog({
     }
   }
 
+  async function handleCheckExtensionUpdate() {
+    if (!savedConn) return;
+    setExtCheckFeedback(null);
+    setExtCheckBusy(true);
+    try {
+      await ensurePermissionForUrl(savedConn.serverUrl);
+      const state = await checkForExtensionUpdate({
+        serverUrl: savedConn.serverUrl,
+        token: savedConn.token,
+        force: true,
+      });
+      setExtUpdateState(state);
+      onExtensionUpdateChecked?.(state);
+      if (!state.available || !state.latestVersion) {
+        setExtCheckFeedback({ ok: false, message: '服务端尚未提供扩展安装包，请确认服务端已构建 dist/。' });
+      } else if (state.hasUpdate) {
+        setExtCheckFeedback({
+          ok: true,
+          message: `发现新版本 v${state.latestVersion}（当前 v${state.currentVersion ?? '未知'}），可点击下方按钮直接下载。`,
+        });
+      } else {
+        setExtCheckFeedback({
+          ok: true,
+          message: `当前已是最新版本（v${state.currentVersion ?? state.latestVersion}）。`,
+        });
+      }
+    } catch (err: unknown) {
+      setExtCheckFeedback({
+        ok: false,
+        message: err instanceof Error ? err.message : '检查插件更新失败',
+      });
+    } finally {
+      setExtCheckBusy(false);
+    }
+  }
+
   async function handleDownloadExtensionZip() {
     setExtDownloadFeedback(null);
     setExtDownloadBusy(true);
     try {
-      const { filename, blob } = await downloadExtensionPackage();
+      let overrideConn: { serverUrl: string; token: string } | undefined;
+      if (!serverMode && savedConn) {
+        await ensurePermissionForUrl(savedConn.serverUrl);
+        overrideConn = { serverUrl: normalizeServerUrl(savedConn.serverUrl), token: savedConn.token };
+      }
+      const { filename, blob } = await downloadExtensionPackage(overrideConn);
       triggerBlobDownload(blob, filename);
-      setExtDownloadFeedback({ ok: true, message: `已下载扩展安装包：${filename}` });
+      setExtDownloadFeedback({
+        ok: true,
+        message: serverMode
+          ? `已下载扩展安装包：${filename}`
+          : `已下载 ${filename}，解压原位覆盖旧目录后在 chrome://extensions 点击「重新加载」即可升级。`,
+      });
       onNotify(`已下载浏览器扩展压缩包：${filename}`);
     } catch (err: unknown) {
       setExtDownloadFeedback({
@@ -1125,7 +1191,7 @@ export function SettingsDialog({
                             type="text"
                             value={connUrl}
                             onChange={e => setConnUrl(e.target.value)}
-                            placeholder="如: https://nav.example.com 或 http://192.168.1.10:3002"
+                            placeholder={`如: ${DEFAULT_SERVER_URL ?? 'https://yuhub.323789.xyz:10443/nav'}`}
                             disabled={busy}
                           />
                         </label>
@@ -1246,6 +1312,62 @@ export function SettingsDialog({
                       </div>
                     )}
                   </div>
+                </div>
+              )}
+
+              {!serverMode && savedConn && (
+                <div className="settings-section" style={{ marginBottom: '20px' }}>
+                  <div className="settings-section-header">
+                    <h3 className="settings-section-title">插件版本与更新</h3>
+                    <p className="settings-section-desc">
+                      当前已安装：<code>v{extUpdateState?.currentVersion ?? (typeof getInstalledExtensionVersion === 'function' ? getInstalledExtensionVersion() : null) ?? '未知'}</code>
+                      {extUpdateState?.latestVersion && (
+                        <>
+                          {' · '}服务端最新：<code>v{extUpdateState.latestVersion}</code>
+                          {extUpdateState.hasUpdate ? '（有可用更新）' : '（已是最新）'}
+                        </>
+                      )}
+                      。下载新版压缩包后原位覆盖解压目录，再在 <code>chrome://extensions</code> 点击「重新加载」即可平滑升级（切勿移除扩展）。
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => void handleCheckExtensionUpdate()}
+                      disabled={extCheckBusy || extDownloadBusy}
+                    >
+                      {extCheckBusy ? '正在检查…' : '检查更新'}
+                    </button>
+                    <button
+                      type="button"
+                      className={extUpdateState?.hasUpdate ? 'button primary' : 'button'}
+                      onClick={() => void handleDownloadExtensionZip()}
+                      disabled={extDownloadBusy || extCheckBusy}
+                    >
+                      {extDownloadBusy
+                        ? '正在打包下载…'
+                        : extUpdateState?.hasUpdate && extUpdateState.latestVersion
+                          ? `下载新版 v${extUpdateState.latestVersion} (.zip)`
+                          : '下载最新插件包 (.zip)'}
+                    </button>
+                  </div>
+                  {extCheckFeedback && (
+                    <div
+                      className={`webdav-status-badge ${extCheckFeedback.ok ? 'status-ok' : 'status-err'}`}
+                      style={{ marginTop: '10px' }}
+                    >
+                      {extCheckFeedback.ok ? '✓ ' : '✕ '} {extCheckFeedback.message}
+                    </div>
+                  )}
+                  {extDownloadFeedback && (
+                    <div
+                      className={`webdav-status-badge ${extDownloadFeedback.ok ? 'status-ok' : 'status-err'}`}
+                      style={{ marginTop: '10px' }}
+                    >
+                      {extDownloadFeedback.ok ? '✓ ' : '✕ '} {extDownloadFeedback.message}
+                    </div>
+                  )}
                 </div>
               )}
 

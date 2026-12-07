@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from './Icon';
 import {
+  DEFAULT_SERVER_URL,
   fetchServerNavigation,
   loginServer,
   normalizeServerUrl,
@@ -28,9 +29,9 @@ export function LockScreen({ initialized, allowRegistration, extensionMode = fal
   const [serverUrl, setServerUrl] = useState(() => {
     if (!extensionMode) return '';
     try {
-      return localStorage.getItem(LAST_SERVER_URL_KEY) || '';
+      return localStorage.getItem(LAST_SERVER_URL_KEY) || DEFAULT_SERVER_URL;
     } catch {
-      return '';
+      return DEFAULT_SERVER_URL;
     }
   });
   const [username, setUsername] = useState('');
@@ -263,7 +264,7 @@ export function LockScreen({ initialized, allowRegistration, extensionMode = fal
               type="text"
               value={serverUrl}
               onChange={e => setServerUrl(e.target.value)}
-              placeholder="例如：https://nav.example.com 或 http://192.168.1.10:3002"
+              placeholder={`例如：${DEFAULT_SERVER_URL}`}
               autoComplete="url"
               disabled={busy}
               style={inputStyle}

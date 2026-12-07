@@ -3,6 +3,7 @@ declare const chrome: {
     id?: string;
     lastError?: { message?: string };
     getURL(path: string): string;
+    getManifest?(): { version?: string; name?: string };
     sendMessage<T = unknown>(message: unknown): Promise<T>;
     onMessage: {
       addListener(

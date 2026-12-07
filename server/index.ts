@@ -28,7 +28,7 @@ import {
   saveServerWallpaper,
 } from './dataStore.js';
 import { getOrFetchFavicon, saveUploadedFavicon } from './faviconService.js';
-import { createExtensionZipArchive, createServerBackupArchive } from './backup.js';
+import { createExtensionZipArchive, createServerBackupArchive, getExtensionVersionInfo } from './backup.js';
 import {
   deleteServerVaultEntry,
   readServerVault,
@@ -297,6 +297,12 @@ export async function createSpaceNavServer(options: SpaceNavServerOptions): Prom
             'Cache-Control': 'no-store',
           });
           res.end(archive.buffer);
+          return;
+        }
+
+        if (pathname === '/api/extension/version' && method === 'GET') {
+          const info = await getExtensionVersionInfo(distDir);
+          sendJson(res, 200, { ok: true, ...info }, { 'Cache-Control': 'no-store' });
           return;
         }
 

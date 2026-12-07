@@ -384,6 +384,63 @@ html[data-theme="warm-gray"][data-wallpaper="true"] .bookmarks.grid .bookmark-ti
   font-weight: 500;
 }
 
+.ext-update-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 42%, transparent);
+  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ext-update-pill-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px 4px 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ext-update-pill-main:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+.ext-update-pill-main:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ext-update-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-color);
+  flex-shrink: 0;
+}
+
+.ext-update-pill-close {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 8px 4px 4px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.ext-update-pill-close:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
 .icon-pill-btn {
   width: 32px;
   height: 32px;

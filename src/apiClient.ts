@@ -32,6 +32,8 @@ export interface RemoteSyncResult {
   etag?: string | null;
 }
 
+export const DEFAULT_SERVER_URL = 'https://yuhub.323789.xyz:10443/nav';
+
 let serverModeEnabled = false;
 let lastKnownEtag: string | null = null;
 let activeRemoteConnection: { serverUrl: string; token: string; username?: string } | null = null;
@@ -386,11 +388,49 @@ export async function downloadServerBackupArchive(
   );
 }
 
-export async function downloadExtensionPackage(): Promise<{ filename: string; blob: Blob }> {
+export interface ExtensionVersionInfo {
+  ok: boolean;
+  available: boolean;
+  version: string | null;
+  filename: string | null;
+}
+
+export async function fetchExtensionVersion(
+  overrideConn?: { serverUrl: string; token: string },
+): Promise<ExtensionVersionInfo> {
+  const res = await fetch(
+    buildUrl('/api/extension/version', overrideConn?.serverUrl),
+    buildFetchOptions('GET', {
+      overrideBaseUrl: overrideConn?.serverUrl,
+      overrideToken: overrideConn?.token,
+      cache: 'no-store',
+    }),
+  );
+  if (res.status === 401) {
+    if (!overrideConn) notifyAuthRequired();
+    throw new Error('登录状态已过期，请重新验证。');
+  }
+  if (!res.ok) {
+    const json = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(json.error || `检查扩展版本失败 (HTTP ${res.status})`);
+  }
+  const data = (await res.json()) as Partial<ExtensionVersionInfo>;
+  return {
+    ok: data.ok !== false,
+    available: Boolean(data.available && data.version),
+    version: typeof data.version === 'string' ? data.version : null,
+    filename: typeof data.filename === 'string' ? data.filename : null,
+  };
+}
+
+export async function downloadExtensionPackage(
+  overrideConn?: { serverUrl: string; token: string },
+): Promise<{ filename: string; blob: Blob }> {
   return downloadZipEndpoint(
     '/api/extension/download',
     'spacenav-extension.zip',
     '下载浏览器扩展包失败',
+    overrideConn,
   );
 }
 
