@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SpaceNav",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "按 Space、文件夹组织常用网站并集成服务端加密密码库的浏览器扩展。",
   "permissions": ["storage", "favicon", "activeTab", "tabs"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],

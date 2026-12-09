@@ -28,13 +28,30 @@ if (!fs.existsSync(path.join(distDir, 'manifest.json'))) {
 // Remove old zip if present
 if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
 
-// Create ZIP archive cross-platform (Windows .NET ZipFile / Linux & macOS zip CLI)
+// Create ZIP archive cross-platform (Windows .NET ZipFile / Linux & macOS zip CLI / python3 zipfile fallback)
 if (process.platform === 'win32') {
   // Use .NET ZipFile (avoids PowerShell Compress-Archive Write-Progress console buffer errors in non-interactive shells)
   const pwshCmd = `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${distDir}', '${zipPath}', [System.IO.Compression.CompressionLevel]::Optimal, $false)"`;
   execSync(pwshCmd, { stdio: 'inherit' });
 } else {
-  execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: distDir, stdio: 'inherit' });
+  try {
+    execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: distDir, stdio: 'inherit' });
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
+      execFileSync(
+        'python3',
+        [
+          '-c',
+          'import os, sys, zipfile; src, dst = sys.argv[1], sys.argv[2]\nwith zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zf:\n  for r, _, fs in os.walk(src):\n    for f in sorted(fs):\n      p = os.path.join(r, f)\n      zf.write(p, os.path.relpath(p, src))',
+          distDir,
+          zipPath,
+        ],
+        { stdio: 'inherit' },
+      );
+    } else {
+      throw err;
+    }
+  }
 }
 
 if (!fs.existsSync(zipPath)) {
@@ -76,7 +93,20 @@ if (process.platform === 'win32') {
   const parsed = JSON.parse(zipEntriesJson);
   zipEntries = Array.isArray(parsed) ? parsed : [parsed];
 } else {
-  const namesOutput = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' });
+  let namesOutput;
+  try {
+    namesOutput = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' });
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
+      namesOutput = execFileSync(
+        'python3',
+        ['-c', 'import sys, zipfile; print("\\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))', zipPath],
+        { encoding: 'utf8' },
+      );
+    } else {
+      throw err;
+    }
+  }
   const sizeByPath = new Map(fileList.map((f) => [f.path, f.sizeBytes]));
   zipEntries = namesOutput
     .split(/\r?\n/)
