@@ -469,9 +469,10 @@ export function PopupApp() {
     );
   }
 
+  const canFillCurrentTab = Boolean(tabInfo.id && currentHost);
   const displayList = search.trim()
-    ? searchResults.map(entry => ({ entry, matched: false }))
-    : currentMatches.map(m => ({ entry: m.entry, matched: true }));
+    ? searchResults
+    : currentMatches.map(m => m.entry);
 
   return (
     <div className="popup-shell">
@@ -731,7 +732,7 @@ export function PopupApp() {
                     : '暂无匹配凭证，可在上方搜索全部密码'}
               </div>
             ) : (
-              displayList.map(({ entry, matched }) => {
+              displayList.map(entry => {
                 const totp = entry.totpSecret ? generateTotpCode(entry.totpSecret, nowMs) : null;
                 return (
                 <div key={entry.id} className="popup-entry-card">
@@ -751,8 +752,13 @@ export function PopupApp() {
                     )}
                   </div>
                   <div className="popup-entry-actions">
-                    {matched && (
-                      <button type="button" className="popup-btn primary sm" onClick={() => handleFill(entry)}>
+                    {canFillCurrentTab && (entry.username || entry.password || entry.totpSecret) && (
+                      <button
+                        type="button"
+                        className="popup-btn primary sm"
+                        title="填充到当前网页"
+                        onClick={() => handleFill(entry)}
+                      >
                         填充
                       </button>
                     )}
