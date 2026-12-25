@@ -244,6 +244,14 @@ export function SettingsDialog({
   const globalDisplay = resolveGlobalDisplay(data);
   const canUseServerHistory = serverMode || Boolean(savedConn);
 
+  const installedVersion =
+    (typeof getInstalledExtensionVersion === 'function' ? getInstalledExtensionVersion() : null)
+    || (typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : null);
+  const buildDate = typeof __BUILD_DATE__ === 'string' && __BUILD_DATE__ ? __BUILD_DATE__ : null;
+  const buildMetaText = buildDate
+    ? (installedVersion ? `v${installedVersion} · 版本日期: ${buildDate}` : `版本日期: ${buildDate}`)
+    : (installedVersion ? `v${installedVersion}` : null);
+
   async function ensurePermissionForUrl(rawUrl: string): Promise<string> {
     const normalized = normalizeServerUrl(rawUrl);
     const hasPerm = await hasServerPermission(normalized);
@@ -697,15 +705,22 @@ export function SettingsDialog({
           <span>设置</span>
           <span className="settings-title-badge">{TABS.find(t => t.id === activeTab)?.label}</span>
         </h2>
-        <button
-          type="button"
-          className="settings-dialog-close"
-          aria-label="关闭设置"
-          title="关闭设置 (Esc)"
-          onClick={onClose}
-        >
-          <Icon name="close" size={18} />
-        </button>
+        <div className="settings-dialog-header-right">
+          {buildMetaText && (
+            <span className="settings-build-meta" title={buildMetaText}>
+              {buildMetaText}
+            </span>
+          )}
+          <button
+            type="button"
+            className="settings-dialog-close"
+            aria-label="关闭设置"
+            title="关闭设置 (Esc)"
+            onClick={onClose}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
       </div>
 
       <div className="settings-dialog-body">
